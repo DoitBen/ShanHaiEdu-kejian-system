@@ -39,10 +39,13 @@ test("母版剧本增加场次并刷新后保留", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`${workUrl}/master-script`);
   await page.getByRole("button", { name: "增加场次" }).click();
-  const title = page.getByLabel("场次 4 标题");
-  await title.fill("场次 4 · 回到课堂");
+  await page.getByRole("button", { name: "编辑" }).click();
+  const script = page.getByRole("textbox", { name: "母版剧本正文" });
+  await expect(script).toHaveValue(/## 场次 4｜新增场次/);
+  await script.fill((await script.inputValue()).replace("新增场次", "回到课堂"));
+  await page.getByRole("button", { name: "保存修改" }).click();
   await page.reload();
-  await expect(page.getByLabel("场次 4 标题")).toHaveValue("场次 4 · 回到课堂");
+  await expect(page.getByTestId("markdown-preview")).toContainText("场次 4｜回到课堂");
 });
 
 test("封面重新生成和下载预览均有结果", async ({ page }) => {

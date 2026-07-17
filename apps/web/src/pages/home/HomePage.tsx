@@ -51,12 +51,12 @@ export function HomePage() {
     : demoLessonId;
 
   return (
-    <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[image:var(--sh-workspace-gradient)] px-4 py-5 md:px-5">
+    <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[var(--sh-surface-canvas)] px-4 py-5 md:px-5">
       <div className="mx-auto grid max-w-[1540px] gap-5 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
         <CreatorRail className="sticky top-[calc(var(--sh-topbar-height)+20px)] hidden h-[calc(100vh-var(--sh-topbar-height)-40px)] xl:block" />
 
         <div className="min-w-0">
-          <header className="flex flex-col gap-4 rounded-[var(--sh-radius-lg)] border border-white/70 bg-[var(--sh-surface-elevated)]/72 px-5 py-5 shadow-[var(--sh-shadow-card)] backdrop-blur-sm sm:flex-row sm:items-end sm:justify-between">
+          <header className="flex flex-col gap-4 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-5 py-5 shadow-[var(--sh-shadow-card)] sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-medium text-[var(--sh-brand-600)]">
                 {session?.user.name ?? "老师"}，欢迎回到你的创作桌
@@ -98,7 +98,7 @@ export function HomePage() {
             <div className="grid gap-4 sm:grid-cols-3">
               {creativeEntries.map(({ detail, icon: Icon, title, to, type, variant }) => (
                 <Link
-                  className="group overflow-hidden rounded-[var(--sh-radius-lg)] border border-white/80 bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-floating)] transition-[transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-1 hover:shadow-[var(--sh-shadow-modal)]"
+                  className="group overflow-hidden rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-card)] transition-[transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:shadow-[var(--sh-shadow-hover)]"
                   key={to}
                   to={to}
                 >
@@ -141,7 +141,7 @@ export function HomePage() {
               </Link>
             </div>
             {currentProject ? (
-              <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] border border-white/80 bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-floating)] sm:grid-cols-[210px_minmax(0,1fr)]">
+              <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-card)] sm:grid-cols-[210px_minmax(0,1fr)]">
                 <div className="bg-[var(--sh-brand-50)] p-3">
                   <CreativeResultVisual type="presentation" variant={1} />
                 </div>

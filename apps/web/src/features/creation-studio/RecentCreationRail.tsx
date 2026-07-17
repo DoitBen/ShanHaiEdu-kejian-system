@@ -6,7 +6,7 @@ export function RecentCreationRail({ className = "" }: { className?: string }) {
   return (
     <aside
       aria-labelledby="recent-creations-title"
-      className={`rounded-[var(--sh-radius-lg)] border border-white/75 bg-[var(--sh-surface-elevated)]/90 p-4 shadow-[var(--sh-shadow-floating)] backdrop-blur-sm ${className}`}
+      className={`rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)] ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <div>
@@ -27,7 +27,7 @@ export function RecentCreationRail({ className = "" }: { className?: string }) {
       >
         <span className="absolute inset-x-7 bottom-0 top-5 rotate-[4deg] rounded-[var(--sh-radius-md)] bg-[var(--sh-accent-rose-soft)] shadow-[var(--sh-shadow-card)]" />
         <span className="absolute inset-x-4 bottom-2 top-3 -rotate-[2deg] rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-100)] shadow-[var(--sh-shadow-card)]" />
-        <span className="relative block overflow-hidden rounded-[var(--sh-radius-md)] border-[5px] border-[var(--sh-surface-elevated)] bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-floating)] transition-transform duration-[var(--sh-duration-normal)] group-hover:-translate-y-1">
+        <span className="relative block overflow-hidden rounded-[var(--sh-radius-md)] border-[5px] border-[var(--sh-surface-elevated)] bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-card)] transition-transform duration-[var(--sh-duration-normal)] group-hover:-translate-y-0.5">
           <CreativeResultVisual type="image" variant={0} />
         </span>
       </Link>

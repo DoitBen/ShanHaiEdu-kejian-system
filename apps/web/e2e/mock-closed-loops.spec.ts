@@ -72,15 +72,22 @@ test("项目里的备选作品可以切换", async ({ page }) => {
   );
 });
 
-test("教案修改保存后刷新仍保留", async ({ page }) => {
+test("教案完整稿件修改保存后刷新仍保留", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
-  const teachingContent = page.getByRole("textbox", { name: "教学内容" });
-  await teachingContent.fill("百分数的意义、读写与真实情境应用");
+  await page.getByRole("button", { name: "编辑" }).click();
+  const lessonDocument = page.getByRole("textbox", { name: "教案正文" });
+  const current = await lessonDocument.inputValue();
+  await lessonDocument.fill(
+    current.replace(
+      "理解百分数表示一个数是另一个数的百分之几",
+      "理解百分数的意义、读写与真实情境应用",
+    ),
+  );
   await page.getByRole("button", { name: "保存修改" }).click();
   await page.reload();
-  await expect(page.getByRole("textbox", { name: "教学内容" })).toHaveValue(
-    "百分数的意义、读写与真实情境应用",
+  await expect(page.getByTestId("markdown-preview")).toContainText(
+    "理解百分数的意义、读写与真实情境应用",
   );
 });
 
