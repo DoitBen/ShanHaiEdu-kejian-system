@@ -38,12 +38,14 @@ test("新老师可按首页引导进入并用课堂建议补全要求", async ({
   await expect(page.getByText("先从这一步开始")).toBeVisible();
 
   const description = page.getByLabel("画面内容");
+  await page.getByLabel("创作模型").selectOption("detail");
   await page.getByRole("button", { name: "+ 留出板书区" }).click();
   await page.getByRole("button", { name: "+ 留出板书区" }).click();
   const value = await description.inputValue();
   expect(value.match(/画面右侧留出干净的提问或板书空间。/g)).toHaveLength(1);
   await page.reload();
   await expect(page.getByLabel("画面内容")).toHaveValue(value);
+  await expect(page.getByLabel("创作模型")).toHaveValue("detail");
 });
 
 test("项目多作品页面只展示教师需要的操作和下一步", async ({ page }) => {
@@ -53,6 +55,26 @@ test("项目多作品页面只展示教师需要的操作和下一步", async ({
   await expect(page.locator("body")).not.toContainText(engineeringCopy);
   await page.getByRole("button", { name: /三张标签并排/ }).click();
   await expect(page.getByText(/先点击“重新制作这张”/)).toBeVisible();
+});
+
+test("图片、视频和 PPT 共用上下式创作布局", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 });
+  await loginAsTeacher(page);
+  for (const studio of [
+    { input: "画面内容", path: "/app/creation/images" },
+    { input: "画面怎样变化", path: "/app/creation/videos" },
+    { input: "课件主题与课堂用途", path: "/app/creation/presentations" },
+  ]) {
+    await page.goto(studio.path);
+    const outputBox = await page.getByTestId("creation-output-region").boundingBox();
+    const composerBox = await page.getByTestId("creation-composer-panel").boundingBox();
+    expect(outputBox).not.toBeNull();
+    expect(composerBox).not.toBeNull();
+    expect(composerBox?.y ?? 0).toBeGreaterThan(outputBox?.y ?? 0);
+    await expect(page.getByRole("textbox", { name: studio.input })).toBeInViewport();
+    await expect(page.getByLabel("创作模型")).toBeInViewport();
+    await expect(page.getByLabel("比例")).toBeInViewport();
+  }
 });
 
 test("图片结果可修改创作要求并经过稳定运行态重新创作", async ({ page }) => {
@@ -69,15 +91,15 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
   await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
   await expect(page.getByText("作品已完成", { exact: true })).toBeVisible();
   await expect(page.locator("body")).not.toContainText(engineeringCopy);
-  await expect(page.getByText(/先比较 3 张作品/)).toBeVisible();
+  await expect(page.getByText(/满意就选用；还想调整/)).toBeVisible();
   const visualBefore = await page.getByTestId("creation-main-visual").boundingBox();
   const prompt = page.getByRole("textbox", { name: "创作要求" });
   await page.getByRole("button", { name: "+ 留出板书区" }).click();
   await expect(prompt).toHaveValue(/画面右侧留出干净的提问或板书空间/);
   const revisedPrompt = "三瓶果汁靠近主视觉中央，使用柔和晨光，背景留出课堂提问空间。";
   await prompt.fill(revisedPrompt);
-  await expect(page.getByText("有新修改")).toBeVisible();
-  await expect(page.getByText(/下一步点击“按新要求再画一组”/)).toBeVisible();
+  await expect(page.getByText("有修改，重新创作后生效")).toBeVisible();
+  await expect(page.getByText(/下方要求已有修改/)).toBeVisible();
   await expect(page.getByRole("button", { name: "就用这张" })).toBeDisabled();
 
   await page.getByRole("button", { name: "按新要求再画一组" }).click();
@@ -95,7 +117,7 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
     2,
   );
 
-  await expect(page.getByText("新一组作品 · 当前第 1 张")).toBeVisible();
+  await expect(page.getByText("第 2 轮作品已完成")).toBeVisible();
   await expect(page.getByTestId("creation-main-visual")).toHaveAttribute(
     "data-render-generation",
     "2",
@@ -110,26 +132,40 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
   );
 });
 
-test("1440×900 首屏可看全预览候选指令和关键操作", async ({ page }) => {
+test("1440×900 使用上方展示区和底部悬浮输入台", async ({ page }) => {
   await page.setViewportSize({ height: 900, width: 1440 });
   await openReadyImageStudio(page);
 
+  const outputRegion = page.getByTestId("creation-output-region");
   const previewPanel = page.getByTestId("creation-preview-panel");
   const mainVisual = page.getByTestId("creation-main-visual");
-  const adjustPanel = page.getByRole("complementary", { name: "创作要求调整" });
+  const composerPanel = page.getByTestId("creation-composer-panel");
+  const prompt = page.getByRole("textbox", { name: "创作要求" });
+  const outputBox = await outputRegion.boundingBox();
   const previewBox = await previewPanel.boundingBox();
   const visualBox = await mainVisual.boundingBox();
-  const adjustBox = await adjustPanel.boundingBox();
+  const composerBox = await composerPanel.boundingBox();
+  const promptBox = await prompt.boundingBox();
+  expect(outputBox).not.toBeNull();
   expect(previewBox).not.toBeNull();
-  expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(448);
-  expect(adjustBox).not.toBeNull();
-  expect((adjustBox?.x ?? 0) - ((previewBox?.x ?? 0) + (previewBox?.width ?? 0))).toBe(16);
+  expect(composerBox).not.toBeNull();
+  expect(promptBox?.width ?? 0).toBeGreaterThanOrEqual(700);
+  expect(previewBox?.width ?? 0).toBeGreaterThanOrEqual(900);
+  expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(360);
+  expect(promptBox?.y ?? 0).toBeGreaterThan((visualBox?.y ?? 0) + (visualBox?.height ?? 0));
+  expect(composerBox?.y ?? 0).toBeGreaterThanOrEqual(
+    (outputBox?.y ?? 0) + (outputBox?.height ?? 0) - 1,
+  );
+  expect((composerBox?.y ?? 900) + (composerBox?.height ?? 0)).toBeLessThanOrEqual(900);
 
   for (const control of [
     page.getByRole("button", { name: "备选作品 1" }),
     page.getByRole("button", { name: "备选作品 2" }),
     page.getByRole("button", { name: "备选作品 3" }),
-    page.getByRole("textbox", { name: "创作要求" }),
+    prompt,
+    page.getByLabel("创作模型"),
+    page.getByLabel("比例"),
+    page.getByRole("button", { name: "按新要求再画一组" }),
     page.getByRole("button", { name: "就用这张" }),
   ]) {
     await expect(control).toBeInViewport();
@@ -139,7 +175,7 @@ test("1440×900 首屏可看全预览候选指令和关键操作", async ({ page
   await expectNoA11yViolations(page);
 });
 
-test("1280×800 首屏无需滚动即可完成选图和调整", async ({ page }) => {
+test("1280×800 首屏可查看结果并直接在底部调整", async ({ page }) => {
   await page.setViewportSize({ height: 800, width: 1280 });
   await openReadyImageStudio(page);
 
@@ -148,8 +184,10 @@ test("1280×800 首屏无需滚动即可完成选图和调整", async ({ page })
     page.getByRole("button", { name: "备选作品 2" }),
     page.getByRole("button", { name: "备选作品 3" }),
     page.getByRole("textbox", { name: "创作要求" }),
+    page.getByLabel("创作模型"),
+    page.getByLabel("比例"),
+    page.getByRole("button", { name: "按新要求再画一组" }),
     page.getByRole("button", { name: "就用这张" }),
-    page.getByRole("button", { name: "下载这张图片" }),
   ]) {
     await expect(control).toBeInViewport();
   }
@@ -164,18 +202,21 @@ test("1280×800 首屏无需滚动即可完成选图和调整", async ({ page })
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
 });
 
-test("390px 下画面细节在当前编辑区内切换", async ({ page }) => {
+test("390px 下输入台固定可用并能展开画面细节", async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 390 });
   await openReadyImageStudio(page);
   const visualBox = await page.getByTestId("creation-main-visual").boundingBox();
   expect(visualBox?.y ?? 0).toBeGreaterThanOrEqual(128);
-  expect((visualBox?.y ?? 844) + (visualBox?.height ?? 0)).toBeLessThanOrEqual(844);
+  expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(280);
+  const composerBox = await page.getByTestId("creation-composer-panel").boundingBox();
+  expect((composerBox?.y ?? 844) + (composerBox?.height ?? 0)).toBeLessThanOrEqual(844);
+  await expect(page.getByRole("textbox", { name: "创作要求" })).toBeInViewport();
   await page.getByRole("button", { name: "画面细节" }).click();
   await expect(page.getByRole("complementary", { name: "画面细节调整" })).toBeVisible();
   await expect(page.getByLabel("画面安排")).toBeInViewport();
   await expect(page.getByLabel("画面安排")).toBeFocused();
   await expectNoA11yViolations(page);
-  await page.getByRole("button", { name: "创作要求" }).click();
+  await page.getByRole("button", { name: "关闭画面细节" }).click();
   await expect(page.getByRole("textbox", { name: "创作要求" })).toBeVisible();
 });
 

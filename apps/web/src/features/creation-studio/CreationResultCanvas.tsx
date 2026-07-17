@@ -7,15 +7,18 @@ import { presentationPreviewPages, type StudioType } from "@/features/creation-s
 function PresentationResult({ variation }: { variation: number }) {
   const [page, setPage] = useState(2);
   return (
-    <div className="grid gap-3 sm:grid-cols-[116px_minmax(0,1fr)]">
-      <aside
-        aria-label="PPT 页面"
-        className="flex gap-2 overflow-x-auto pb-2 sm:block sm:space-y-2 sm:overflow-y-auto sm:pb-0"
-      >
+    <div className="flex flex-col gap-3">
+      <div className="mx-auto w-full max-w-[480px]">
+        <CreativeResultVisual type="presentation" variant={page + variation} />
+        <p className="mt-2 text-center text-xs text-[var(--sh-ink-muted)]">
+          第 {page + 1} 页 · {presentationPreviewPages[page]}
+        </p>
+      </div>
+      <aside aria-label="PPT 页面" className="mx-auto flex max-w-full gap-2 overflow-x-auto pb-1">
         {presentationPreviewPages.map((label, index) => (
           <button
             aria-pressed={page === index}
-            className={`w-24 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 text-left transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] sm:w-full ${page === index ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
+            className={`w-24 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 text-left transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] ${page === index ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
             key={label}
             onClick={() => setPage(index)}
             type="button"
@@ -27,12 +30,6 @@ function PresentationResult({ variation }: { variation: number }) {
           </button>
         ))}
       </aside>
-      <div className="min-w-0">
-        <CreativeResultVisual type="presentation" variant={page + variation} />
-        <p className="mt-2 text-center text-xs text-[var(--sh-ink-muted)]">
-          第 {page + 1} 页 · {presentationPreviewPages[page]}
-        </p>
-      </div>
     </div>
   );
 }
