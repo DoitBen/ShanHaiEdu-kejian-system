@@ -1,0 +1,231 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, FileText, Upload, X } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { z } from "zod";
+import { createProject } from "@/features/projects/api/projectsApi";
+import { projectKeys } from "@/features/projects/hooks/useProjectsQuery";
+import { Button } from "@/shared/ui/Button";
+import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+
+const projectSchema = z.object({
+  title: z.string().min(2, "请输入项目名称"),
+  knowledgePoint: z.string().min(2, "请输入本次要制作的知识点"),
+  grade: z.string().min(1, "请选择年级"),
+  textbookEdition: z.string().min(1, "请选择教材版本"),
+  automationMode: z.enum(["manual", "assisted", "automatic"]),
+});
+
+type ProjectForm = z.infer<typeof projectSchema>;
+
+export function NewProjectPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [file, setFile] = useState<File | null>(null);
+  const createProjectMutation = useMutation({ mutationFn: createProject });
+  const {
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+  } = useForm<ProjectForm>({
+    resolver: zodResolver(projectSchema),
+    defaultValues: {
+      automationMode: "assisted",
+      grade: "六年级",
+      textbookEdition: "人教版",
+    },
+  });
+
+  const submit = handleSubmit(async (values) => {
+    const project = await createProjectMutation.mutateAsync({
+      title: values.title,
+      knowledge_point: values.knowledgePoint,
+      grade: values.grade,
+      textbook_edition: values.textbookEdition,
+      automation_mode: values.automationMode,
+    });
+    await queryClient.invalidateQueries({ queryKey: projectKeys.all });
+    await navigate(`/app/projects/${project.id}/materials`);
+  });
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
+      <FocusPageHeader
+        description="上传一个小知识点的教材 PDF，系统会先检查文件和范围，再安排课时。"
+        eyebrow="新项目"
+        title="从教材开始一套课堂作品"
+      />
+
+      {createProjectMutation.isError ? (
+        <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-danger-soft)] p-4 text-sm text-[var(--sh-danger)]">
+          项目暂时无法创建，已保留你填写的内容。请检查网络后重试。
+        </div>
+      ) : null}
+
+      <form
+        className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]"
+        onSubmit={(event) => {
+          void submit(event);
+        }}
+      >
+        <section className="space-y-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-6 md:p-8">
+          <div>
+            <h2 className="text-lg font-semibold text-[var(--sh-ink-strong)]">项目信息</h2>
+            <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
+              先说明要讲什么，稍后仍可修改。
+            </p>
+          </div>
+
+          <label className="block">
+            <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">项目名称</span>
+            <input
+              aria-invalid={Boolean(errors.title)}
+              className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 outline-none focus:border-[var(--sh-brand-500)]"
+              placeholder="例如：认识百分数"
+              {...register("title")}
+            />
+            {errors.title ? (
+              <span className="mt-1 block text-sm text-[var(--sh-danger)]">
+                {errors.title.message}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">知识点</span>
+            <input
+              aria-invalid={Boolean(errors.knowledgePoint)}
+              className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 outline-none focus:border-[var(--sh-brand-500)]"
+              placeholder="这份教材主要讲什么？"
+              {...register("knowledgePoint")}
+            />
+            {errors.knowledgePoint ? (
+              <span className="mt-1 block text-sm text-[var(--sh-danger)]">
+                {errors.knowledgePoint.message}
+              </span>
+            ) : null}
+          </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">年级</span>
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                {...register("grade")}
+              >
+                {["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"].map((grade) => (
+                  <option key={grade}>{grade}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">教材版本</span>
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                {...register("textbookEdition")}
+              >
+                {["人教版", "北师大版", "苏教版", "冀教版"].map((edition) => (
+                  <option key={edition}>{edition}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <fieldset>
+            <legend className="text-sm font-semibold text-[var(--sh-ink-strong)]">制作方式</legend>
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              {[
+                ["manual", "手动", "每一步由你开始"],
+                ["assisted", "半自动", "系统准备，你来确认"],
+                ["automatic", "全自动", "在门槛内自动推进"],
+              ].map(([value, label, detail]) => (
+                <label
+                  className="cursor-pointer rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-3 has-[:checked]:border-[var(--sh-brand-500)] has-[:checked]:bg-[var(--sh-brand-50)]"
+                  key={value}
+                >
+                  <input
+                    className="sr-only"
+                    type="radio"
+                    value={value}
+                    {...register("automationMode")}
+                  />
+                  <span className="block text-sm font-semibold text-[var(--sh-ink-strong)]">
+                    {label}
+                  </span>
+                  <span className="mt-1 block text-xs text-[var(--sh-ink-muted)]">{detail}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+
+        <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-6 md:p-8">
+          <h2 className="text-lg font-semibold text-[var(--sh-ink-strong)]">教材文件</h2>
+          <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
+            支持 PDF，建议只包含当前知识点的相关页。
+          </p>
+
+          {file ? (
+            <div className="mt-6 rounded-[var(--sh-radius-sm)] border border-[var(--sh-success)] bg-[var(--sh-success-soft)] p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-md bg-white text-[var(--sh-success)]">
+                  <FileText aria-hidden="true" className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[var(--sh-ink-strong)]">
+                    {file.name}
+                  </p>
+                  <p className="text-xs text-[var(--sh-ink-muted)]">
+                    {(file.size / 1024 / 1024).toFixed(1)} MB
+                  </p>
+                </div>
+                <button
+                  aria-label="移除教材文件"
+                  className="grid size-9 place-items-center rounded-md hover:bg-white"
+                  onClick={() => setFile(null)}
+                  type="button"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              </div>
+              <p className="mt-4 flex items-center gap-2 text-xs text-[var(--sh-success)]">
+                <CheckCircle2 aria-hidden="true" className="size-4" />
+                文件将在创建项目后上传并检查
+              </p>
+            </div>
+          ) : (
+            <label className="mt-6 flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] bg-[var(--sh-surface-soft)] px-6 text-center hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)]">
+              <span className="grid size-12 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
+                <Upload aria-hidden="true" className="size-5" />
+              </span>
+              <strong className="mt-4 text-sm text-[var(--sh-ink-strong)]">选择教材 PDF</strong>
+              <span className="mt-1 text-xs text-[var(--sh-ink-muted)]">单个文件不超过 100 MB</span>
+              <input
+                accept="application/pdf"
+                className="sr-only"
+                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                type="file"
+              />
+            </label>
+          )}
+
+          <Button
+            className="mt-6 w-full"
+            disabled={!file || isSubmitting || createProjectMutation.isPending}
+            size="lg"
+            type="submit"
+          >
+            {isSubmitting || createProjectMutation.isPending
+              ? "正在创建项目"
+              : "创建项目并检查教材"}
+          </Button>
+          <p className="mt-3 text-center text-xs text-[var(--sh-ink-faint)]">
+            创建后不会立即生成教案，你可以先确认教材范围和课时。
+          </p>
+        </section>
+      </form>
+    </div>
+  );
+}

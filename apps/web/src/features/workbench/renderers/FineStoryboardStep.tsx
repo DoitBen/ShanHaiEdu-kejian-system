@@ -1,0 +1,138 @@
+import { Check, Clock3, Image, Play, RefreshCw, Volume2 } from "lucide-react";
+import { useState } from "react";
+import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
+import { Button } from "@/shared/ui/Button";
+import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
+import { requiredItem } from "@/shared/lib/requiredItem";
+
+const shots = [
+  {
+    id: "镜头 1",
+    duration: 10,
+    beat: "三瓶果汁依次落在桌面，建立比较对象",
+    movement: "固定中景，轻微向前推进",
+    status: "approved" as const,
+  },
+  {
+    id: "镜头 2",
+    duration: 10,
+    beat: "镜头依次靠近三张标签，人物发现数字不同",
+    movement: "从左向右平移",
+    status: "review_required" as const,
+  },
+  {
+    id: "镜头 3",
+    duration: 15,
+    beat: "人物按数字排序后发现总容量也不同",
+    movement: "俯拍转为人物近景",
+    status: "partially_completed" as const,
+  },
+  {
+    id: "镜头 4",
+    duration: 10,
+    beat: "完整标签并排，部分与整体信息同时可见",
+    movement: "稳定俯拍",
+    status: "ready" as const,
+  },
+  {
+    id: "镜头 5",
+    duration: 10,
+    beat: "人物停下选择，画面定格在课堂首问",
+    movement: "缓慢拉远后停住",
+    status: "not_ready" as const,
+  },
+];
+
+export function FineStoryboardStep() {
+  const [selected, setSelected] = useState(1);
+  const [adopted, setAdopted] = useState(false);
+  const shot = shots[selected] ?? requiredItem(shots, 0, "默认镜头");
+  return (
+    <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-8">
+      <FocusPageHeader
+        action={
+          <Button disabled={adopted} onClick={() => setAdopted(true)} size="lg">
+            <Check aria-hidden="true" />
+            {adopted ? "已采用这个片段" : "采用这个结果"}
+          </Button>
+        }
+        description="选择候选并保存成功后，才会显示为项目里的已采用片段。单个镜头失败不影响其他镜头。"
+        eyebrow="当前要做：检查并采用视频片段"
+        status={<StatusBadge status={shot.status} />}
+        title={`${shot.id} · ${String(shot.duration)} 秒`}
+      />
+      <div className="mt-6 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)_280px]">
+        <aside className="space-y-2">
+          {shots.map((item, index) => (
+            <button
+              aria-pressed={selected === index}
+              className={`w-full rounded-[var(--sh-radius-sm)] border p-3 text-left ${selected === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
+              key={item.id}
+              onClick={() => {
+                setSelected(index);
+                setAdopted(false);
+              }}
+              type="button"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-sm text-[var(--sh-ink-strong)]">{item.id}</strong>
+                <StatusBadge status={item.status} />
+              </div>
+              <p className="mt-2 line-clamp-2 text-xs text-[var(--sh-ink-muted)]">{item.beat}</p>
+            </button>
+          ))}
+        </aside>
+        <section className="min-w-0">
+          <div className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-3 md:p-5">
+            <VideoScenePreview />
+          </div>
+          <div className="mt-3 flex gap-2 overflow-x-auto">
+            {[1, 2, 3].map((candidate) => (
+              <button
+                className={`w-32 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${candidate === 1 ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
+                key={candidate}
+                type="button"
+              >
+                <div className="aspect-video rounded bg-[var(--sh-art-blue)]" />
+                <span className="mt-1 block text-xs font-semibold">候选 {candidate}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5">
+          <h2 className="font-semibold text-[var(--sh-ink-strong)]">镜头内容</h2>
+          <div className="mt-4 space-y-4 text-sm">
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--sh-ink-muted)]">
+                <Play aria-hidden="true" className="size-3.5" />
+                主要画面
+              </p>
+              <textarea
+                className="mt-1 min-h-24 w-full resize-y rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 outline-none focus:border-[var(--sh-brand-500)]"
+                value={shot.beat}
+                readOnly
+              />
+            </div>
+            <p className="flex items-start gap-2">
+              <Clock3 aria-hidden="true" className="mt-0.5 size-4 text-[var(--sh-brand-600)]" />
+              {shot.duration} 秒 · {shot.movement}
+            </p>
+            <p className="flex items-start gap-2">
+              <Image aria-hidden="true" className="mt-0.5 size-4 text-[var(--sh-brand-600)]" />2
+              张已批准参考画面
+            </p>
+            <p className="flex items-start gap-2">
+              <Volume2 aria-hidden="true" className="mt-0.5 size-4 text-[var(--sh-brand-600)]" />
+              旁白稍后独立制作
+            </p>
+          </div>
+          <Button className="mt-5 w-full" variant="secondary">
+            <RefreshCw aria-hidden="true" />
+            只重做这个镜头
+          </Button>
+        </aside>
+      </div>
+    </div>
+  );
+}

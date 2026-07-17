@@ -1,0 +1,68 @@
+# 路由、页面、组件与 API 映射
+
+责任人：前端承接方
+读者：前端、后端联调与测试人员
+规范路径：`apps/web/docs/ROUTES_AND_API.md`
+替换规则：现行路由或合同变化时原位更新
+
+## 教师端路由
+
+| 路由                                                       | 页面/布局                               | 主要能力                             |
+| ---------------------------------------------------------- | --------------------------------------- | ------------------------------------ |
+| `/login`                                                   | `LoginPage`                             | 登录入口                             |
+| `/app`                                                     | `HomePage`                              | 品牌首屏、继续创作、快捷创作、待处理 |
+| `/app/projects`                                            | `ProjectsPage`                          | 项目查询、错误回退、新建入口         |
+| `/app/projects/new`                                        | `NewProjectPage`                        | PDF 选择、项目表单、创建请求         |
+| `/app/projects/:projectId`                                 | `ProjectOverviewPage`                   | 课时、分支、预算暂停、继续工作       |
+| `/app/projects/:projectId/materials`                       | `ProjectMaterialsPage`                  | 教材状态、课时增删排序和批准         |
+| `/app/projects/:projectId/lessons`                         | `LessonsPage`                           | 课时卡与分支状态                     |
+| `/app/projects/:projectId/lessons/:lessonId`               | 重定向                                  | 恢复到当前教案步骤                   |
+| `/app/projects/:projectId/lessons/:lessonId/work/:stepKey` | `ProjectWorkbenchLayout` + 注册表渲染器 | 教案、导入、PPT、视频和交付步骤      |
+| `/app/projects/:projectId/results`                         | `ProjectResultsPage`                    | 当前成果、素材筛选、版本与替换       |
+| `/app/projects/:projectId/tasks`                           | `ProjectTasksPage`                      | 项目任务                             |
+| `/app/projects/:projectId/delivery`                        | `DeliveryPage`                          | 最终文件与交付包                     |
+| `/app/creation`                                            | `CreationHomePage`                      | 三类创作入口、项目批次、最近作品     |
+| `/app/creation/images`                                     | `CreationStudioPage`                    | 独立图片创作                         |
+| `/app/creation/videos`                                     | `CreationStudioPage`                    | 独立视频创作                         |
+| `/app/creation/presentations`                              | `CreationStudioPage`                    | 独立 PPT 创作                        |
+| `/app/creation/batches/:batchId`                           | `CreationBatchPage`                     | 项目包批量创作与原子保存             |
+| `/app/tasks`                                               | `TasksPage`                             | 全局长任务、SSE 恢复、局部重试       |
+
+## 管理端路由
+
+| 路由               | 页面                 | 主要能力                             |
+| ------------------ | -------------------- | ------------------------------------ |
+| `/admin/content`   | `AdminContentPage`   | 上传、检查、预览、试运行、发布内容包 |
+| `/admin/workflows` | `AdminWorkflowsPage` | 步骤、上下文、门禁、预算和发布检查   |
+| `/admin/models`    | `AdminModelsPage`    | 逻辑能力、主备服务和连接测试         |
+| `/admin/usage`     | `AdminUsagePage`     | 积压、失败、费用与异常操作           |
+| `/admin/users`     | `AdminUsersPage`     | 角色与资源范围                       |
+| `/admin/audit`     | `AdminAuditPage`     | 发布、批准、保存、替换和下载记录     |
+
+## 注册表
+
+| 注册表                    | 路径                                                        | 扩展对象                        |
+| ------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| `nodeRendererRegistry`    | `pages/projects/WorkStepPage.tsx`                           | 课时工作台步骤渲染器            |
+| `fieldRegistry`           | `features/content-definition/ContentDefinitionRenderer.tsx` | 动态内容字段                    |
+| `artifactPreviewRegistry` | `features/project-results/artifactPreviewRegistry.tsx`      | 图片、视频、PPT、文档、音频预览 |
+| `studioRegistry`          | `features/creation-studio/registry.ts`                      | 图片、视频、PPT 创作能力        |
+
+## 核心 API 映射
+
+| 操作         | 合同端点                                               | 前端入口                               |
+| ------------ | ------------------------------------------------------ | -------------------------------------- |
+| 查询项目     | `GET /projects`                                        | `features/projects/api/projectsApi.ts` |
+| 创建项目     | `POST /projects`                                       | `NewProjectPage`                       |
+| 项目工作台   | `GET /projects/{project_id}/workflow`                  | MSW/后端联调面                         |
+| 三类九套     | `GET /lessons/{lesson_id}/intro-options`               | 导入方案步骤                           |
+| 选择导入方案 | `POST /lessons/{lesson_id}/intro-selections`           | 导入方案主操作                         |
+| 生成指令预览 | `GET /node-runs/{node_run_id}/prompt-preview`          | `ContextDrawer`                        |
+| 启动长任务   | `POST /node-runs/{node_run_id}/start`                  | 工作台主操作                           |
+| 创建创作包   | `POST /node-runs/{node_run_id}/creation-packages`      | 项目到创作中心                         |
+| 创建创作批次 | `POST /creation-batches`                               | 独立/项目创作                          |
+| 批量生成     | `POST /creation-batches/{batch_id}/generate`           | 候选生成                               |
+| 保存回项目   | `POST /generation-results/{result_id}/save-to-project` | `SaveToProjectDialog`                  |
+| 项目事件     | `GET /projects/{project_id}/events/stream`             | `useProjectEvents`                     |
+
+组件不拼接 URL；请求通过 `shared/api/client.ts`，DTO 经 feature mapper 转为视图模型。

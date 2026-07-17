@@ -1,0 +1,198 @@
+import { ArrowRight, Image, PlaySquare, Presentation, Sparkles, Upload } from "lucide-react";
+import { Link } from "react-router-dom";
+import { demoLessonId, demoProjectId, projects, taskItems } from "@/shared/data/mockData";
+import { Button, buttonVariants } from "@/shared/ui/Button";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
+import { requiredItem } from "@/shared/lib/requiredItem";
+import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
+import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
+
+const creativeEntries = [
+  {
+    title: "画一张教学图片",
+    detail: "情境图、教具、数学关系图",
+    icon: Image,
+    to: "/app/creation/images",
+    className: "bg-[var(--sh-success-soft)] text-[var(--sh-success)]",
+  },
+  {
+    title: "做一段课堂视频",
+    detail: "参考画面到完整片段",
+    icon: PlaySquare,
+    to: "/app/creation/videos",
+    className: "bg-[var(--sh-brand-50)] text-[var(--sh-brand-700)]",
+  },
+  {
+    title: "制作一套教学 PPT",
+    detail: "白底图像化课堂课件",
+    icon: Presentation,
+    to: "/app/creation/presentations",
+    className: "bg-[var(--sh-warning-soft)] text-[var(--sh-warning)]",
+  },
+];
+
+export function HomePage() {
+  const currentProject = requiredItem(projects, 0, "默认项目");
+
+  return (
+    <div className="bg-[var(--sh-surface-canvas)]">
+      <section className="overflow-hidden border-b border-[var(--sh-line-subtle)] bg-[image:var(--sh-hero-gradient)]">
+        <div className="mx-auto grid min-h-[400px] max-w-[1440px] items-center gap-10 px-5 py-12 md:grid-cols-[0.92fr_1.08fr] md:px-10 lg:px-16">
+          <div className="max-w-xl">
+            <p className="mb-3 text-sm font-semibold text-[var(--sh-brand-600)]">林老师，上午好</p>
+            <h1 className="text-[36px] font-bold leading-[1.2] text-[var(--sh-ink-strong)] md:text-[42px]">
+              把一份教材，变成完整的课堂作品
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-7 text-[var(--sh-ink-muted)]">
+              从课时、教案到 PPT 和课堂导入视频，围绕同一个知识点持续创作。
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/app/projects/new">
+                  <Upload aria-hidden="true" />
+                  上传教材，创建项目
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link to={`/app/projects/${demoProjectId}`}>
+                  继续上次创作
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-2xl pb-7 pt-3">
+            <div className="ml-auto w-[78%] rotate-[1.5deg]">
+              <PercentSlidePreview />
+            </div>
+            <div className="absolute bottom-0 left-0 w-[48%] -rotate-2">
+              <VideoScenePreview />
+            </div>
+            <div className="absolute bottom-2 right-0 w-[31%] rounded-[var(--sh-radius-sm)] border border-white/80 bg-white p-4 shadow-[var(--sh-shadow-floating)]">
+              <p className="text-[10px] font-semibold text-[var(--sh-brand-600)]">课堂首问</p>
+              <p className="mt-2 text-sm font-semibold leading-5 text-[var(--sh-ink-strong)]">
+                为什么同一杯果汁，会有不同的甜度表示？
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1440px] space-y-12 px-5 py-10 md:px-10 lg:px-16">
+        <section aria-labelledby="continue-title">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-[var(--sh-ink-strong)]" id="continue-title">
+                继续创作
+              </h2>
+              <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">从最需要你确认的地方继续</p>
+            </div>
+            <Link
+              className="text-sm font-semibold text-[var(--sh-brand-600)] hover:text-[var(--sh-brand-700)]"
+              to="/app/projects"
+            >
+              查看全部项目
+            </Link>
+          </div>
+          <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] bg-white shadow-[var(--sh-shadow-card)] md:grid-cols-[0.78fr_1.22fr]">
+            <div className="bg-[var(--sh-brand-50)] p-6 md:p-8">
+              <PercentSlidePreview compact />
+            </div>
+            <div className="flex flex-col justify-center p-6 md:p-9">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm font-medium text-[var(--sh-ink-muted)]">
+                  {currentProject.grade} · {currentProject.textbookEdition}
+                </span>
+                <StatusBadge status="review_required" />
+              </div>
+              <h3 className="mt-3 text-2xl font-bold text-[var(--sh-ink-strong)]">
+                {currentProject.title}
+              </h3>
+              <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
+                {currentProject.currentLesson}
+              </p>
+              <div className="mt-6 border-l-2 border-[var(--sh-brand-300)] pl-4">
+                <p className="text-xs font-semibold text-[var(--sh-brand-600)]">下一件事</p>
+                <p className="mt-1 font-medium text-[var(--sh-ink-strong)]">
+                  {currentProject.nextAction}
+                </p>
+              </div>
+              <div className="mt-7">
+                <Link
+                  className={buttonVariants({ size: "lg" })}
+                  to={`/app/projects/${currentProject.id}/lessons/${demoLessonId}/work/lesson-plan`}
+                >
+                  继续制作
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section aria-labelledby="creative-title">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-full bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+              <Sparkles aria-hidden="true" className="size-4" />
+            </span>
+            <div>
+              <h2 className="text-2xl font-bold text-[var(--sh-ink-strong)]" id="creative-title">
+                今天想制作什么
+              </h2>
+              <p className="text-sm text-[var(--sh-ink-muted)]">
+                也可以不创建项目，直接开始一件作品
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {creativeEntries.map(({ className, detail, icon: Icon, title, to }) => (
+              <Link
+                className="group flex min-h-32 items-center gap-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 transition-[border-color,transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
+                key={to}
+                to={to}
+              >
+                <span
+                  className={`grid size-14 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] ${className}`}
+                >
+                  <Icon aria-hidden="true" className="size-6" />
+                </span>
+                <span className="min-w-0">
+                  <strong className="block text-lg text-[var(--sh-ink-strong)]">{title}</strong>
+                  <span className="mt-1 block text-sm text-[var(--sh-ink-muted)]">{detail}</span>
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="ml-auto size-5 shrink-0 text-[var(--sh-ink-faint)] transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="pending-title" className="pb-6">
+          <h2 className="text-2xl font-bold text-[var(--sh-ink-strong)]" id="pending-title">
+            等待处理
+          </h2>
+          <div className="mt-5 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white px-5">
+            {taskItems.map((task) => (
+              <Link
+                className="flex flex-wrap items-center gap-4 py-5 hover:text-[var(--sh-brand-600)]"
+                key={task.id}
+                to="/app/tasks"
+              >
+                <StatusBadge status={task.status} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-[var(--sh-ink-strong)]">{task.title}</p>
+                  <p className="mt-0.5 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
+                </div>
+                <span className="text-xs text-[var(--sh-ink-faint)]">{task.time}</span>
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

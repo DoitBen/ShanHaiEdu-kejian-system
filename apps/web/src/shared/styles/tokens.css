@@ -1,0 +1,68 @@
+:root {
+  color-scheme: light;
+  --sh-brand-50: #eef4ff;
+  --sh-brand-100: #dde8ff;
+  --sh-brand-300: #88a8ff;
+  --sh-brand-500: #315ef5;
+  --sh-brand-600: #2449d8;
+  --sh-brand-700: #1d3aaf;
+  --sh-ink-strong: #14213d;
+  --sh-ink-default: #334155;
+  --sh-ink-muted: #64748b;
+  --sh-ink-faint: #94a3b8;
+  --sh-surface-canvas: #f5f7fb;
+  --sh-surface-warm: #f8f6f1;
+  --sh-surface-base: #ffffff;
+  --sh-surface-soft: #f8fafc;
+  --sh-surface-inverse: #14213d;
+  --sh-surface-stage: #dfe4ea;
+  --sh-surface-player: #101923;
+  --sh-line-subtle: #e7ebf2;
+  --sh-line-default: #d7dee9;
+  --sh-line-strong: #b6c1d2;
+  --sh-success: #16855b;
+  --sh-success-soft: #eaf7f1;
+  --sh-warning: #b56a09;
+  --sh-warning-soft: #fff6e7;
+  --sh-danger: #c73543;
+  --sh-danger-strong: #a92b38;
+  --sh-danger-soft: #fff0f1;
+  --sh-hero-gradient: linear-gradient(135deg, #f7fbff 0%, #eef4ff 52%, #f8f6f1 100%);
+  --sh-art-navy: #143b62;
+  --sh-art-navy-deep: #193a56;
+  --sh-art-navy-muted: #274d5e;
+  --sh-art-blue: #244f69;
+  --sh-art-sea: #79bcb0;
+  --sh-art-sea-muted: #7eb7a8;
+  --sh-art-gold: #f3b73f;
+  --sh-art-gold-soft: #f4c55d;
+  --sh-art-coral: #de7956;
+  --sh-art-green: #73a47c;
+  --sh-art-paper-green: #dbece6;
+  --sh-art-paper-warm: #e9dfd1;
+  --sh-art-paper-blue: #dce8f1;
+  --sh-art-wood: #8e674e;
+  --sh-art-cream: #d9eef2;
+  --sh-art-glow: 0 0 0 10px rgb(255 255 255 / 12%);
+  --sh-radius-sm: 8px;
+  --sh-radius-md: 12px;
+  --sh-radius-lg: 16px;
+  --sh-shadow-card: 0 10px 30px rgb(20 33 61 / 8%);
+  --sh-shadow-floating: 0 18px 60px rgb(20 33 61 / 14%);
+  --sh-shadow-focus: 0 0 0 3px rgb(49 94 245 / 24%);
+  --sh-duration-fast: 120ms;
+  --sh-duration-normal: 200ms;
+  --sh-duration-slow: 320ms;
+  --sh-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sh-topbar-height: 64px;
+  --sh-project-sidebar-width: 248px;
+  --sh-advanced-drawer-width: 400px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sh-duration-fast: 0ms;
+    --sh-duration-normal: 0ms;
+    --sh-duration-slow: 0ms;
+  }
+}

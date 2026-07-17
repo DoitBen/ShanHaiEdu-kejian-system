@@ -1,0 +1,69 @@
+import { ArrowRight, CheckCircle2, Image, RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
+import { demoProjectId } from "@/shared/data/mockData";
+import { Button, buttonVariants } from "@/shared/ui/Button";
+import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
+
+const assets = [
+  ["人物", "观察标签的六年级学生", "已准备"],
+  ["场景", "自然光下的木质桌面", "已准备"],
+  ["道具", "三瓶不同标签的果汁", "需要生成"],
+  ["镜头关键帧", "三张完整标签并排", "需要生成"],
+];
+
+export function VideoAssetsStep() {
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
+      <FocusPageHeader
+        action={
+          <Link
+            className={buttonVariants({ size: "lg" })}
+            to={`/app/creation/batches/video-assets-${demoProjectId}`}
+          >
+            去图片创作台
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        }
+        description="已准备画面风格、参考图和 4 条生成要求。这里不复制完整生图工作台。"
+        eyebrow="当前要做：准备视频所需图片"
+        status={<StatusBadge status="ready" />}
+        title="需要生成 4 类图片资产"
+      />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {assets.map(([type, title, status], index) => (
+          <article
+            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5"
+            key={title}
+          >
+            <div className="flex items-center justify-between">
+              <span className="grid size-10 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+                <Image aria-hidden="true" className="size-5" />
+              </span>
+              {status === "已准备" ? (
+                <span className="flex items-center gap-1 text-xs font-semibold text-[var(--sh-success)]">
+                  <CheckCircle2 aria-hidden="true" className="size-4" />
+                  {status}
+                </span>
+              ) : (
+                <StatusBadge status="ready" />
+              )}
+            </div>
+            <p className="mt-4 text-xs font-semibold text-[var(--sh-brand-600)]">{type}</p>
+            <h2 className="mt-1 font-semibold text-[var(--sh-ink-strong)]">{title}</h2>
+            <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
+              来源：故事节拍 {Math.min(index + 1, 5)} · 使用统一画面风格
+            </p>
+          </article>
+        ))}
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button variant="secondary">
+          <RefreshCw aria-hidden="true" />
+          重新检查资产清单
+        </Button>
+        <Button variant="quiet">检查待生成内容</Button>
+      </div>
+    </div>
+  );
+}

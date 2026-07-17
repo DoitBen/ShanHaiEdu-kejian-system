@@ -1,0 +1,71 @@
+import type { ComponentType } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
+import { LockKeyhole } from "lucide-react";
+import { FineStoryboardStep } from "@/features/workbench/renderers/FineStoryboardStep";
+import { FinalVideoStep } from "@/features/workbench/renderers/FinalVideoStep";
+import { IntroOptionsStep } from "@/features/workbench/renderers/IntroOptionsStep";
+import { LessonPlanStep } from "@/features/workbench/renderers/LessonPlanStep";
+import { MasterScriptStep } from "@/features/workbench/renderers/MasterScriptStep";
+import { PptCoverStep } from "@/features/workbench/renderers/PptCoverStep";
+import { PptOutlineStep } from "@/features/workbench/renderers/PptOutlineStep";
+import { PptPagesStep } from "@/features/workbench/renderers/PptPagesStep";
+import { PreparationStep } from "@/features/workbench/renderers/PreparationStep";
+import { RoughStoryboardStep } from "@/features/workbench/renderers/RoughStoryboardStep";
+import { VideoAssetsStep } from "@/features/workbench/renderers/VideoAssetsStep";
+import { VideoStyleStep } from "@/features/workbench/renderers/VideoStyleStep";
+import { ScenarioStateNotice } from "@/features/workbench/components/ScenarioStateNotice";
+import { EmptyState } from "@/shared/ui/EmptyState";
+
+const MaterialsStep = () => <PreparationStep type="materials" />;
+const LessonDivisionStep = () => <PreparationStep type="lesson-division" />;
+
+const nodeRendererRegistry: Record<string, ComponentType> = {
+  materials: MaterialsStep,
+  "lesson-division": LessonDivisionStep,
+  "lesson-plan": LessonPlanStep,
+  "lesson-plan-review": LessonPlanStep,
+  "intro-options": IntroOptionsStep,
+  "intro-selection": IntroOptionsStep,
+  "ppt-outline": PptOutlineStep,
+  "ppt-cover": PptCoverStep,
+  "ppt-pages": PptPagesStep,
+  "ppt-export": PptPagesStep,
+  "master-script": MasterScriptStep,
+  "rough-storyboard": RoughStoryboardStep,
+  "video-style": VideoStyleStep,
+  "video-assets": VideoAssetsStep,
+  "fine-storyboard": FineStoryboardStep,
+  "final-video": FinalVideoStep,
+};
+
+export function WorkStepPage() {
+  const { stepKey = "lesson-plan" } = useParams();
+  const [searchParams] = useSearchParams();
+  const scenario = searchParams.get("scenario");
+  const Renderer = nodeRendererRegistry[stepKey];
+  if (scenario === "forbidden") {
+    return (
+      <EmptyState
+        description="你当前没有查看或修改这项作品的权限。如需继续，请联系项目负责人调整权限。"
+        icon={LockKeyhole}
+        title="没有访问权限"
+      />
+    );
+  }
+  if (!Renderer) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-16">
+        <h1 className="text-2xl font-bold text-[var(--sh-ink-strong)]">此制作步骤需要升级</h1>
+        <p className="mt-3 text-[var(--sh-ink-muted)]">
+          当前前端无法识别步骤“{stepKey}”。刷新后仍未恢复，请联系管理员更新前端版本。
+        </p>
+      </div>
+    );
+  }
+  return (
+    <>
+      <ScenarioStateNotice scenario={scenario} />
+      <Renderer />
+    </>
+  );
+}

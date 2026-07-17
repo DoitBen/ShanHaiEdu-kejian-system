@@ -1,0 +1,101 @@
+import { ArrowRight, BookOpen, Clock3, FolderPlus, Search } from "lucide-react";
+import { Link } from "react-router-dom";
+import { projects } from "@/shared/data/mockData";
+import { useProjectsQuery } from "@/features/projects/hooks/useProjectsQuery";
+import { buttonVariants } from "@/shared/ui/Button";
+import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+
+export function ProjectsPage() {
+  const projectQuery = useProjectsQuery();
+  const visibleProjects = projectQuery.data ?? projects;
+  return (
+    <div className="mx-auto max-w-[1440px] px-5 py-8 md:px-10 lg:px-16">
+      <FocusPageHeader
+        action={
+          <Link className={buttonVariants()} to="/app/projects/new">
+            <FolderPlus aria-hidden="true" />
+            创建项目
+          </Link>
+        }
+        description="一个项目对应一个小知识点教材，课时、教案和课堂作品都保留在这里。"
+        title="我的项目"
+      />
+
+      <div className="mt-7 flex max-w-md items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 focus-within:border-[var(--sh-brand-300)]">
+        <Search aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
+        <input
+          aria-label="搜索项目"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--sh-ink-faint)]"
+          placeholder="搜索项目或知识点"
+          type="search"
+        />
+      </div>
+
+      {projectQuery.isError ? (
+        <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-danger-soft)] p-4 text-sm text-[var(--sh-danger)]">
+          项目列表暂时无法更新，正在显示上次可用内容。请稍后刷新。
+        </div>
+      ) : null}
+      <div
+        className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+        aria-busy={projectQuery.isFetching}
+      >
+        {visibleProjects.map((project, index) => (
+          <article
+            className="group overflow-hidden rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white transition-[transform,border-color,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
+            key={project.id}
+          >
+            <div
+              className={
+                index === 0
+                  ? "h-2 bg-[var(--sh-brand-500)]"
+                  : index === 1
+                    ? "h-2 bg-[var(--sh-success)]"
+                    : "h-2 bg-[var(--sh-warning)]"
+              }
+            />
+            <div className="p-6">
+              <div className="flex items-start justify-between gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+                  <BookOpen aria-hidden="true" className="size-5" />
+                </span>
+                <span className="rounded-full bg-[var(--sh-warning-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--sh-warning)]">
+                  {project.progressLabel}
+                </span>
+              </div>
+              <h2 className="mt-5 text-xl font-bold text-[var(--sh-ink-strong)]">
+                {project.title}
+              </h2>
+              <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
+                {project.grade} · {project.textbookEdition}
+              </p>
+              <p className="mt-4 text-sm font-medium text-[var(--sh-ink-default)]">
+                {project.currentLesson}
+              </p>
+              <div className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4">
+                <p className="text-xs font-semibold text-[var(--sh-brand-600)]">下一件事</p>
+                <p className="mt-1 text-sm text-[var(--sh-ink-strong)]">{project.nextAction}</p>
+              </div>
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-xs text-[var(--sh-ink-faint)]">
+                  <Clock3 aria-hidden="true" className="size-3.5" />
+                  {project.updatedAt}
+                </span>
+                <Link
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--sh-brand-600)]"
+                  to={`/app/projects/${project.id}`}
+                >
+                  继续制作
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
