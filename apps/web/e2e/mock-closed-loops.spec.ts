@@ -58,14 +58,14 @@ test("批准文件可以下载示例交付物", async ({ page }) => {
   expect(download.suggestedFilename()).toContain("认识百分数");
 });
 
-test("项目批次候选可以切换", async ({ page }) => {
+test("项目里的备选作品可以切换", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/creation/batches/mock-batch");
-  const candidate = page.getByRole("button", { name: "候选 2" });
+  const candidate = page.getByRole("button", { name: "备选作品 2" });
   await candidate.click();
   await expect(candidate).toHaveAttribute("aria-pressed", "true");
   await page.reload();
-  await expect(page.getByRole("button", { name: "候选 2" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "备选作品 2" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -133,13 +133,13 @@ test("粗分镜排序、文字和确认刷新后仍保留", async ({ page }) => 
 test("保存到项目的候选会出现在素材与成果并保留版本历史", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/creation/images");
-  await page.getByRole("button", { name: "开始生成图片" }).click();
-  await page.getByRole("button", { name: "采用这个结果" }).click();
+  await page.getByRole("button", { name: "开始创作图片" }).click();
+  await page.getByRole("button", { name: "就用这张" }).click();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await page.getByRole("button", { name: "保存到这个位置" }).click();
   await page.goto(`/app/projects/${projectId}/results`);
-  await expect(page.getByText("图片创作台 · 候选 1")).toBeVisible();
-  await page.locator("button").filter({ hasText: "图片创作台 · 候选 1" }).click();
+  await expect(page.getByText("图片创作台 · 作品 1")).toBeVisible();
+  await page.locator("button").filter({ hasText: "图片创作台 · 作品 1" }).click();
   await page.getByRole("button", { name: "替换当前版本" }).click();
   await page.reload();
   await page.getByRole("button", { name: "查看历史版本" }).click();

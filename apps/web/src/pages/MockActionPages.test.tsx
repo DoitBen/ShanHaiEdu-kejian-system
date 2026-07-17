@@ -158,26 +158,26 @@ describe("成果与批次 Mock 操作", () => {
     anchorClick.mockRestore();
   });
 
-  it("切换候选、局部重试并查看生成指令", () => {
+  it("切换备选作品、重新制作并查看创作要求", () => {
     render(
       <MemoryRouter>
         <CreationBatchPage />
       </MemoryRouter>,
     );
-    const candidate = screen.getByRole("button", { name: "候选 2" });
+    const candidate = screen.getByRole("button", { name: "备选作品 2" });
     fireEvent.click(candidate);
     expect(candidate).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(screen.getByRole("button", { name: /三张标签并排/ }));
-    fireEvent.click(screen.getByRole("button", { name: "重试这一项" }));
-    expect(screen.getByText("局部重试已完成，请重新选择候选并确认。")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "重新制作这张" }));
+    expect(screen.getByText("这张已经重新做好，请从三张作品里挑一张。")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "提出修改" }));
-    expect(screen.getByRole("heading", { name: "修改要求" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "查看完整生成指令" }));
-    expect(screen.getByRole("heading", { name: "完整生成指令" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "想改一改" }));
+    expect(screen.getByRole("heading", { name: "想怎么改" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "查看完整创作要求" }));
+    expect(screen.getByRole("heading", { name: "完整创作要求" })).toBeInTheDocument();
     expect(
-      within(screen.getByRole("region", { name: "完整生成指令" })).getByText(/禁止出现文字/),
+      within(screen.getByRole("region", { name: "完整创作要求" })).getByText(/不出现文字/),
     ).toBeInTheDocument();
   });
 });

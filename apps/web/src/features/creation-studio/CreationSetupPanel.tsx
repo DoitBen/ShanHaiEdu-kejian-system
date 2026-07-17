@@ -1,5 +1,9 @@
 import { ImagePlus, Settings2, Sparkles } from "lucide-react";
 import type { StudioConfig, StudioType } from "@/features/creation-studio/model";
+import {
+  appendTeacherSuggestion,
+  teacherPromptSuggestions,
+} from "@/features/creation-studio/teacherPromptSuggestions";
 import { Button } from "@/shared/ui/Button";
 
 type CreationSetupPanelProps = {
@@ -40,7 +44,7 @@ export function CreationSetupPanel({
     <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 shadow-[var(--sh-shadow-card)] md:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-[var(--sh-brand-600)]">准备作品</p>
+          <p className="text-sm font-semibold text-[var(--sh-brand-600)]">开始创作</p>
           <h2 className="mt-1 text-2xl font-bold text-[var(--sh-ink-strong)]">
             {config.entryTitle}
           </h2>
@@ -48,6 +52,17 @@ export function CreationSetupPanel({
         <span className="grid size-12 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
           <Icon aria-hidden="true" className="size-6" />
         </span>
+      </div>
+      <div className="mt-5 flex gap-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-4">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
+          <Sparkles aria-hidden="true" className="size-4" />
+        </span>
+        <div>
+          <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">先从这一步开始</p>
+          <p className="mt-0.5 text-sm leading-6 text-[var(--sh-ink-default)]">
+            用一句话说清楚给谁看、做什么、课堂上怎么用。写好后点击下方的开始创作按钮。
+          </p>
+        </div>
       </div>
       <label className="mt-7 block">
         <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">
@@ -59,6 +74,23 @@ export function CreationSetupPanel({
           value={description}
         />
       </label>
+      <div className="mt-3">
+        <p className="text-xs font-semibold text-[var(--sh-ink-muted)]">
+          还想更具体？加一条课堂要求
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {teacherPromptSuggestions[type].map((suggestion) => (
+            <button
+              className="min-h-9 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-3 text-sm font-medium text-[var(--sh-brand-700)] transition-[background-color,border-color] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-white"
+              key={suggestion.label}
+              onClick={() => onDescriptionChange(appendTeacherSuggestion(description, suggestion))}
+              type="button"
+            >
+              + {suggestion.label}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">画面风格</span>
@@ -85,15 +117,15 @@ export function CreationSetupPanel({
           </select>
         </label>
         <label>
-          <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">数量</span>
+          <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">一次给几张</span>
           <select
             className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
             onChange={(event) => onSettingsChange({ candidateCount: event.target.value })}
             value={settings.candidateCount}
           >
-            <option value="3">3 个候选</option>
-            <option value="2">2 个候选</option>
-            <option value="4">4 个候选</option>
+            <option value="3">3 张备选</option>
+            <option value="2">2 张备选</option>
+            <option value="4">4 张备选</option>
           </select>
         </label>
         {type === "video" ? (
@@ -131,11 +163,11 @@ export function CreationSetupPanel({
           {config.primaryLabel}
         </Button>
         <Button onClick={onPrompt} variant="secondary">
-          查看和修改完整生成指令
+          查看完整创作要求
         </Button>
         <Button onClick={onAdvanced} variant="quiet">
           <Settings2 aria-hidden="true" />
-          进一步调整
+          画面细节
         </Button>
       </div>
     </section>

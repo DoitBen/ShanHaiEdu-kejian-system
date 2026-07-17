@@ -29,13 +29,13 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
   await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
 });
 
-test("独立创作按生成、采用、保存阶段推进", async ({ page }) => {
+test("独立创作按创作、选用、保存顺序推进", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/creation/images");
-  await page.getByRole("button", { name: "开始生成图片" }).click();
-  await expect(page.getByText("正在生成候选作品")).toBeVisible();
-  await expect(page.getByRole("button", { name: "采用这个结果" })).toBeVisible();
-  await page.getByRole("button", { name: "采用这个结果" }).click();
+  await page.getByRole("button", { name: "开始创作图片" }).click();
+  await expect(page.getByRole("status")).toContainText("正在创作新作品");
+  await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
+  await page.getByRole("button", { name: "就用这张" }).click();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await expect(page.getByRole("dialog", { name: "保存到项目" })).toBeVisible();
 });
@@ -117,10 +117,10 @@ test("空项目、部分成功和过期内容提供明确处理入口", async ({
 test("保存冲突显示替换和另存为选择", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/creation/batches/mock-batch");
-  await page.getByRole("button", { name: "采用这个结果" }).click();
+  await page.getByRole("button", { name: "就用这张" }).click();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await page.getByRole("button", { name: "保存到这个位置" }).click();
-  await expect(page.getByText("候选已保存，已进入目标项目的素材与成果。")).toBeVisible();
+  await expect(page.getByText("作品已经保存，可在目标项目的素材与成果中查看。")).toBeVisible();
   await page.getByRole("button", { name: /观察标签的学生/ }).click();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await page.getByRole("button", { name: "保存到这个位置" }).click();

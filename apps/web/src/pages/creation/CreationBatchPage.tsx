@@ -80,10 +80,18 @@ export function CreationBatchPage() {
   } = batchState;
   const baseItem = batchItems[selected] ?? requiredItem(batchItems, 0, "默认创作任务");
   const item = { ...baseItem, status: statuses[selected] ?? baseItem.status };
+  const nextAction =
+    item.status === "failed"
+      ? "这张画面需要调整。先点击“重新制作这张”，做好后再挑一张。"
+      : !adopted
+        ? "先比较下面三张作品，选中最合适的一张，再点击“就用这张”。"
+        : !saved
+          ? "这张已经选好了。下一步点击右上角“保存到项目”。"
+          : "这张已经放进项目，可以继续查看左侧的其他画面。";
   const retrySelected = () => {
     updateBatch({
       adopted: false,
-      message: "局部重试已完成，请重新选择候选并确认。",
+      message: "这张已经重新做好，请从三张作品里挑一张。",
       saved: false,
       savedTarget: undefined,
       selectedCandidate: 0,
@@ -101,7 +109,7 @@ export function CreationBatchPage() {
           <ChevronLeft aria-hidden="true" className="size-5" />
         </Link>
         <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">项目送来的待生成内容</p>
+          <p className="text-xs text-[var(--sh-ink-muted)]">项目里等你继续的作品</p>
           <h1 className="font-semibold text-[var(--sh-ink-strong)]">果汁标签侦探 · 视频图片资产</h1>
         </div>
         <span className="ml-auto hidden text-xs text-[var(--sh-ink-muted)] sm:block">
@@ -115,7 +123,7 @@ export function CreationBatchPage() {
         <aside className="border-r border-[var(--sh-line-subtle)] bg-white p-3">
           <div className="mb-3 flex items-center gap-2 px-2 py-1">
             <PackageOpen aria-hidden="true" className="size-4 text-[var(--sh-brand-600)]" />
-            <span className="text-sm font-semibold">4 项待生成内容</span>
+            <span className="text-sm font-semibold">4 个画面等你完成</span>
           </div>
           <div className="space-y-2">
             {batchItems.map((batchItem, index) => (
@@ -161,20 +169,24 @@ export function CreationBatchPage() {
               </div>
               <StatusBadge status={item.status} />
             </div>
+            <div className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-4">
+              <p className="text-xs font-semibold text-[var(--sh-brand-700)]">接下来</p>
+              <p className="mt-1 text-sm leading-6 text-[var(--sh-ink-default)]">{nextAction}</p>
+            </div>
             {item.status === "failed" ? (
               <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-danger-soft)] p-4 text-sm">
                 <CircleAlert aria-hidden="true" className="size-5 text-[var(--sh-danger)]" />
                 <span className="flex-1 text-[var(--sh-ink-default)]">
-                  画面检查未通过：三张标签粘连。只重试这一项，不影响其他图片。
+                  这张图里的三张标签粘在了一起，需要单独重新制作，其他图片不会受影响。
                 </span>
                 <Button onClick={retrySelected} size="sm" variant="secondary">
                   <RefreshCw aria-hidden="true" />
-                  重试这一项
+                  重新制作这张
                 </Button>
               </div>
             ) : null}
             <div className="mt-5 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-5 md:p-8">
-              <div className="mx-auto max-w-2xl">
+              <div className="mx-auto max-w-[520px]">
                 <CreativeResultVisual type="image" variant={selectedCandidate} />
               </div>
             </div>
@@ -187,16 +199,17 @@ export function CreationBatchPage() {
                   onClick={() => {
                     updateBatch({
                       adopted: false,
-                      message: `已选择候选 ${String(candidate + 1)}`,
+                      message: `已选中作品 ${String(candidate + 1)}`,
                       saved: false,
                       savedTarget: undefined,
                       selectedCandidate: candidate,
                     });
                   }}
                   type="button"
+                  aria-label={`备选作品 ${String(candidate + 1)}`}
                 >
                   <CreativeResultVisual type="image" variant={candidate} />
-                  <span className="mt-1 block text-xs font-semibold">候选 {candidate + 1}</span>
+                  <span className="mt-1 block text-xs font-semibold">作品 {candidate + 1}</span>
                 </button>
               ))}
             </div>
@@ -206,24 +219,24 @@ export function CreationBatchPage() {
                 onClick={() => {
                   updateBatch({
                     adopted: true,
-                    message: `已采用候选 ${String(selectedCandidate + 1)}`,
+                    message: `已选好作品 ${String(selectedCandidate + 1)}`,
                   });
                 }}
                 size="lg"
               >
                 <Check aria-hidden="true" />
-                {adopted ? "已采用这个结果" : "采用这个结果"}
+                {adopted ? "这张已选好" : "就用这张"}
               </Button>
               <Button onClick={() => setModificationOpen((open) => !open)} variant="secondary">
-                提出修改
+                想改一改
               </Button>
               <Button onClick={() => setPromptOpen((open) => !open)} variant="quiet">
-                查看完整生成指令
+                查看完整创作要求
               </Button>
             </div>
             {modificationOpen ? (
               <section className="mt-5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-4">
-                <h3 className="font-semibold text-[var(--sh-ink-strong)]">修改要求</h3>
+                <h3 className="font-semibold text-[var(--sh-ink-strong)]">想怎么改</h3>
                 <label className="mt-3 block text-sm font-semibold">
                   说明希望调整的画面
                   <textarea
@@ -242,27 +255,27 @@ export function CreationBatchPage() {
                       node_run_id: `${batchId}:${String(selected)}`,
                       progress: 0,
                       project_id: sourceProjectId ?? null,
-                      stage: "等待按修改要求重新制作",
+                      stage: "等待重新制作",
                       status: "queued",
-                      title: `${item.title} · 修改任务`,
+                      title: `${item.title} · 调整画面`,
                     });
-                    updateBatch({ message: "修改要求已提交，当前结果继续保留。" });
+                    updateBatch({ message: "已经记下你的要求，当前作品会继续保留。" });
                     setModificationOpen(false);
                   }}
                   size="sm"
                 >
-                  提交修改
+                  按要求重新制作
                 </Button>
               </section>
             ) : null}
             {promptOpen ? (
               <section
-                aria-label="完整生成指令"
+                aria-label="完整创作要求"
                 className="mt-5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] p-4"
               >
-                <h3 className="font-semibold text-[var(--sh-ink-strong)]">完整生成指令</h3>
+                <h3 className="font-semibold text-[var(--sh-ink-strong)]">完整创作要求</h3>
                 <p className="mt-2 text-sm leading-6 text-[var(--sh-ink-muted)]">
-                  生成一张小学数学课堂用教学图片：三瓶果汁标签清晰分离、并排放置于自然光木质桌面；构图简洁、比例准确，禁止出现文字、水印和无关道具。
+                  为小学数学课堂画一张教学图片：三瓶果汁标签清晰分离、并排放在自然光木质桌面上；画面简洁、比例准确，不出现文字、水印和无关道具。
                 </p>
               </section>
             ) : null}
@@ -275,9 +288,9 @@ export function CreationBatchPage() {
               </p>
             ) : null}
             {saved ? (
-              <p className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-4 text-sm font-semibold text-[var(--sh-success)]">
+              <p className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-4 text-sm font-semibold text-[var(--sh-ink-strong)]">
                 已保存到“{savedTarget ?? sourceProject?.title ?? "目标项目"}
-                ”，未采用候选不会进入素材与成果。
+                ”，其他没有选中的作品不会放进项目。
               </p>
             ) : null}
           </div>
@@ -290,7 +303,7 @@ export function CreationBatchPage() {
             (project) => project.id === savedResult.projectId,
           )?.title;
           updateBatch({
-            message: "候选已保存，已进入目标项目的素材与成果。",
+            message: "作品已经保存，可在目标项目的素材与成果中查看。",
             saved: true,
             savedTarget: `${projectTitle ?? "目标项目"} · ${savedResult.slotLabel}`,
           });
@@ -298,9 +311,9 @@ export function CreationBatchPage() {
         open={saveOpen}
         result={{
           id: `batch-${batchId}-item-${String(selected)}-candidate-${String(selectedCandidate + 1)}`,
-          title: `${item.title} · 候选 ${String(selectedCandidate + 1)}`,
+          title: `${item.title} · 作品 ${String(selectedCandidate + 1)}`,
           type: "image",
-          lessonLabel: sourceLessonId ? "当前课时" : "批次创作",
+          lessonLabel: sourceLessonId ? "当前课时" : "多张作品",
         }}
         sourceProjectId={sourceProjectId}
       />

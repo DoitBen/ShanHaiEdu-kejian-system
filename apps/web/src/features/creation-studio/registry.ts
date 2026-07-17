@@ -8,7 +8,7 @@ export const studioRegistry: Record<StudioType, StudioConfig> = {
     title: "图片创作台",
     entryTitle: "画一张教学图片",
     description: "制作教学情境、教具、角色、场景和数学关系图。",
-    primaryLabel: "开始生成图片",
+    primaryLabel: "开始创作图片",
     icon: Image,
   },
   video: {
@@ -16,8 +16,8 @@ export const studioRegistry: Record<StudioType, StudioConfig> = {
     path: "videos",
     title: "视频创作台",
     entryTitle: "做一段课堂视频",
-    description: "用参考画面说明怎样变化，生成可比较的视频候选。",
-    primaryLabel: "开始生成视频",
+    description: "用参考画面说明怎样变化，一次得到多段可比较的视频。",
+    primaryLabel: "开始创作视频",
     icon: PlaySquare,
   },
   presentation: {

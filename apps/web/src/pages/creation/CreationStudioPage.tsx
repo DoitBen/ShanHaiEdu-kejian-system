@@ -1,5 +1,5 @@
 import { ChevronLeft } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CreationAdvancedPanel } from "@/features/creation-studio/CreationAdvancedPanel";
 import type { CreationAdvancedSettings } from "@/features/creation-studio/CreationAdvancedPanel";
@@ -13,17 +13,8 @@ import {
   SaveToProjectDialog,
   type SaveResultDescriptor,
 } from "@/features/save-to-project/SaveToProjectDialog";
-import { Button } from "@/shared/ui/Button";
 import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { saveMockDraft, useMockRuntime } from "@/shared/api/mocks/runtime";
-
-const stageAction: Record<CreationStage, string> = {
-  draft: "开始生成",
-  running: "正在制作",
-  ready: "采用这个结果",
-  adopted: "保存到项目",
-  saved: "已保存到项目",
-};
 
 const creationStages: CreationStage[] = ["draft", "running", "ready", "adopted", "saved"];
 
@@ -32,6 +23,8 @@ type SavedCreation = {
   stage: CreationStage;
   candidate: number;
   description: string;
+  generation: number;
+  hasUnappliedChanges: boolean;
   settings: CreationSettings;
   savedTarget?: string;
 };
@@ -46,6 +39,49 @@ function getCreationDescription(type: StudioType) {
   return "三瓶不同标签的果汁放在自然光木桌上，纸艺微缩风格，标签不出现准确文字和数字。";
 }
 
+function getImageDimensions(ratio: string) {
+  if (ratio === "16:9") return { height: 900, width: 1600 };
+  if (ratio === "4:3") return { height: 900, width: 1200 };
+  return { height: 1024, width: 1024 };
+}
+
+function downloadCreationResult({
+  candidate,
+  ratio,
+  title,
+  type,
+}: {
+  candidate: number;
+  ratio: string;
+  title: string;
+  type: StudioType;
+}) {
+  const candidateLabel = String(candidate + 1);
+  if (type === "image") {
+    const { height, width } = getImageDimensions(ratio);
+    const fontSize = Math.round(Math.min(width, height) * 0.04);
+    const content = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="100%" height="100%" fill="#dceee8"/><ellipse cx="50%" cy="73%" rx="39%" ry="10%" fill="#9a6d44" opacity=".34"/><rect x="24%" y="28%" width="15%" height="42%" rx="48" fill="#f1b94b"/><rect x="42.5%" y="24%" width="15%" height="46%" rx="48" fill="#f29472"/><rect x="61%" y="28%" width="15%" height="42%" rx="48" fill="#64a992"/><text x="50%" y="92%" text-anchor="middle" fill="#17324d" font-size="${String(fontSize)}" font-family="sans-serif">${title} · 作品 ${candidateLabel}</text></svg>`;
+    downloadExampleFile(
+      `${title}_作品${candidateLabel}.svg`,
+      content,
+      "image/svg+xml;charset=utf-8",
+    );
+    return;
+  }
+  if (type === "video") {
+    downloadExampleFile(
+      `${title}_作品${candidateLabel}_预览说明.txt`,
+      `${title}视频预览说明\n作品：${candidateLabel}\n画幅：${ratio}\n可用来查看镜头、时长和画面。`,
+    );
+    return;
+  }
+  downloadExampleFile(
+    `${title}_作品${candidateLabel}_页面预览.html`,
+    `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>${title}页面预览</title><style>body{font-family:sans-serif;margin:48px;color:#17324d}section{aspect-ratio:16/9;border:1px solid #dbe3ec;margin:24px 0;padding:40px;background:white}</style><h1>${title} · 作品 ${candidateLabel}</h1><section><h2>认识百分数</h2><p>每页只承担一个教学任务。</p></section><section><h2>生活中的百分数</h2><p>从真实数据进入整体与部分的关系。</p></section></html>`,
+    "text/html;charset=utf-8",
+  );
+}
+
 export function CreationStudioPage({ type }: { type: StudioType }) {
   const config = studioRegistry[type];
   const runtime = useMockRuntime();
@@ -56,6 +92,8 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
     ? (stored?.stage as CreationStage)
     : "draft";
   const candidate = typeof stored?.candidate === "number" ? stored.candidate : 0;
+  const generation = typeof stored?.generation === "number" ? stored.generation : 0;
+  const hasUnappliedChanges = stored?.hasUnappliedChanges === true;
   const description =
     typeof stored?.description === "string" ? stored.description : fallbackDescription;
   const savedTarget = typeof stored?.savedTarget === "string" ? stored.savedTarget : undefined;
@@ -63,11 +101,11 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
     () => ({
       candidateCount: stored?.settings?.candidateCount ?? "3",
       duration: stored?.settings?.duration ?? "10",
-      ratio: stored?.settings?.ratio ?? "16:9",
+      ratio: stored?.settings?.ratio ?? (type === "image" ? "1:1" : "16:9"),
       referenceName: stored?.settings?.referenceName ?? "",
       style: stored?.settings?.style ?? "paper",
     }),
-    [stored?.settings],
+    [stored?.settings, type],
   );
   const advancedSettings = useMemo<CreationAdvancedSettings>(
     () => ({
@@ -84,6 +122,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
   const descriptionLabel =
     type === "video" ? "画面怎样变化" : type === "presentation" ? "课件主题与课堂用途" : "画面内容";
 
@@ -92,6 +131,8 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
       advancedSettings,
       candidate,
       description,
+      generation,
+      hasUnappliedChanges,
       settings,
       stage,
       ...patch,
@@ -105,15 +146,38 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
         advancedSettings,
         candidate,
         description,
+        generation,
+        hasUnappliedChanges: false,
         settings,
         stage: "ready",
       });
-    }, 650);
+    }, 1450);
     return () => window.clearTimeout(timer);
-  }, [advancedSettings, candidate, description, settings, stage, stateKey]);
+  }, [advancedSettings, candidate, description, generation, settings, stage, stateKey]);
 
-  const generate = () => {
-    updateCreation({ stage: "running" });
+  const generate = (nextDescription = description) => {
+    const normalizedDescription = nextDescription.trim();
+    if (!normalizedDescription) return;
+    setAdvancedOpen(false);
+    setPromptOpen(false);
+    updateCreation({
+      candidate: 0,
+      description: normalizedDescription,
+      generation: generation + 1,
+      hasUnappliedChanges: false,
+      savedTarget: undefined,
+      stage: "running",
+    });
+    window.requestAnimationFrame(() => {
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth";
+      window.scrollTo({ behavior, top: 0 });
+      mainRef.current?.scrollTo({
+        behavior,
+        top: 0,
+      });
+    });
   };
 
   const advance = () => {
@@ -130,13 +194,13 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
     updateCreation({
       candidate: nextCandidate,
       savedTarget: undefined,
-      stage: stage === "adopted" ? "ready" : stage,
+      stage: stage === "adopted" || stage === "saved" ? "ready" : stage,
     });
   };
 
   const result: SaveResultDescriptor = {
     id: `creation-${type}-candidate-${String(candidate + 1)}`,
-    title: `${config.title} · 候选 ${String(candidate + 1)}`,
+    title: `${config.title} · 作品 ${String(candidate + 1)}`,
     type: type === "presentation" ? "ppt_page" : type,
   };
 
@@ -154,19 +218,16 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
           <p className="text-xs text-[var(--sh-ink-muted)]">独立创作</p>
           <h1 className="truncate font-semibold text-[var(--sh-ink-strong)]">{config.title}</h1>
         </div>
-        <span className="ml-auto text-xs text-[var(--sh-success)]">草稿已保存</span>
-        {stage !== "draft" ? (
-          <Button disabled={stage === "running" || stage === "saved"} onClick={advance}>
-            {stageAction[stage]}
-          </Button>
-        ) : null}
+        <span className="ml-auto text-xs text-[var(--sh-success)]">
+          {stage === "running" ? "正在创作" : "草稿已保存"}
+        </span>
       </header>
 
       <div
-        className={`grid min-h-0 flex-1 ${advancedOpen ? "lg:grid-cols-[minmax(0,1fr)_380px]" : "grid-cols-1"}`}
+        className={`grid min-h-0 flex-1 ${advancedOpen && stage === "draft" ? "lg:grid-cols-[minmax(0,1fr)_380px]" : "grid-cols-1"}`}
       >
-        <main className="min-w-0 overflow-y-auto p-4 md:p-6">
-          <div className="mx-auto max-w-5xl">
+        <main className="min-w-0 overflow-y-auto p-4 md:px-5 md:py-2.5" ref={mainRef}>
+          <div className="mx-auto max-w-6xl">
             {stage === "draft" ? (
               <CreationSetupPanel
                 config={config}
@@ -186,33 +247,48 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
               />
             ) : (
               <CreationResultsPanel
+                advancedOpen={advancedOpen}
+                advancedPanel={
+                  <CreationAdvancedPanel
+                    embedded
+                    onChange={(patch) =>
+                      updateCreation({
+                        advancedSettings: { ...advancedSettings, ...patch },
+                        hasUnappliedChanges: true,
+                        savedTarget: undefined,
+                        stage: stage === "running" ? "running" : "ready",
+                      })
+                    }
+                    settings={advancedSettings}
+                  />
+                }
                 candidate={candidate}
-                onDownload={() => {
-                  const filename =
-                    type === "image"
-                      ? `${config.title}_候选${String(candidate + 1)}.svg`
-                      : type === "video"
-                        ? `${config.title}_候选${String(candidate + 1)}_预览说明.txt`
-                        : `${config.title}_候选${String(candidate + 1)}_页面预览.html`;
-                  const content =
-                    type === "image"
-                      ? `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#dceee8"/><rect x="120" y="610" width="784" height="180" rx="32" fill="#9a6d44"/><circle cx="350" cy="470" r="120" fill="#f1b94b"/><circle cx="512" cy="430" r="120" fill="#f29472"/><circle cx="674" cy="470" r="120" fill="#64a992"/><text x="512" y="900" text-anchor="middle" fill="#17324d" font-size="38" font-family="sans-serif">${config.title} · 候选 ${String(candidate + 1)}</text></svg>`
-                      : type === "video"
-                        ? `${config.title}视频候选预览说明\n候选：${String(candidate + 1)}\n画幅：16:9\n当前文件用于核对镜头、时长和状态。`
-                        : `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>${config.title}页面预览</title><style>body{font-family:sans-serif;margin:48px;color:#17324d}section{aspect-ratio:16/9;border:1px solid #dbe3ec;margin:24px 0;padding:40px;background:white}</style><h1>${config.title} · 候选 ${String(candidate + 1)}</h1><section><h2>认识百分数</h2><p>每页只承担一个教学任务。</p></section><section><h2>生活中的百分数</h2><p>从真实数据进入整体与部分的关系。</p></section></html>`;
-                  downloadExampleFile(
-                    filename,
-                    content,
-                    type === "image"
-                      ? "image/svg+xml;charset=utf-8"
-                      : type === "presentation"
-                        ? "text/html;charset=utf-8"
-                        : undefined,
-                  );
-                }}
+                candidateCount={Math.max(1, Number.parseInt(settings.candidateCount, 10) || 3)}
+                description={description}
+                generation={generation}
+                hasUnappliedChanges={hasUnappliedChanges}
+                onDownload={() =>
+                  downloadCreationResult({
+                    candidate,
+                    ratio: settings.ratio,
+                    title: config.title,
+                    type,
+                  })
+                }
+                onAdvance={advance}
+                onAdvancedOpenChange={setAdvancedOpen}
                 onCandidateChange={changeCandidate}
-                onModify={() => setAdvancedOpen(true)}
-                onRegenerate={generate}
+                onDescriptionChange={(nextDescription) =>
+                  updateCreation({
+                    description: nextDescription,
+                    hasUnappliedChanges: true,
+                    savedTarget: undefined,
+                    stage: stage === "running" ? "running" : "ready",
+                  })
+                }
+                onPromptReview={() => setPromptOpen(true)}
+                onRegenerate={() => generate()}
+                ratio={settings.ratio}
                 savedTarget={savedTarget}
                 stage={stage}
                 type={type}
@@ -220,7 +296,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
             )}
           </div>
         </main>
-        {advancedOpen ? (
+        {advancedOpen && stage === "draft" ? (
           <CreationAdvancedPanel
             onChange={(patch) =>
               updateCreation({ advancedSettings: { ...advancedSettings, ...patch } })
@@ -234,7 +310,19 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
       <PromptReviewDialog
         description={description}
         onOpenChange={setPromptOpen}
-        onSave={(nextDescription) => updateCreation({ description: nextDescription })}
+        onRegenerate={stage === "draft" ? undefined : generate}
+        onSave={(nextDescription) =>
+          updateCreation({
+            description: nextDescription,
+            ...(stage === "draft"
+              ? {}
+              : {
+                  hasUnappliedChanges: true,
+                  savedTarget: undefined,
+                  stage: stage === "running" ? "running" : "ready",
+                }),
+          })
+        }
         open={promptOpen}
       />
       <SaveToProjectDialog

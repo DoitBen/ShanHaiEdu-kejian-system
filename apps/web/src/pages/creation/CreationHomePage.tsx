@@ -11,10 +11,30 @@ export function CreationHomePage() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-10 px-5 py-8 md:px-10 lg:px-16">
       <FocusPageHeader
-        description="独立制作一件作品，或继续项目送来的待生成内容。"
+        description="从一张教学图到一段课堂视频，选一种开始；项目里没做完的作品也会放在这里。"
         eyebrow="创作中心"
         title="今天想创作什么"
       />
+      <section className="flex flex-col gap-4 rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-50)] p-5 sm:flex-row sm:items-center">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
+          <Sparkles aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-[var(--sh-ink-strong)]">
+            第一次使用？建议先画一张教学图片
+          </p>
+          <p className="mt-1 text-sm leading-6 text-[var(--sh-ink-default)]">
+            说清楚课堂上想展示什么，我们会准备几张作品供你挑选；满意后再保存到项目。
+          </p>
+        </div>
+        <Link
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-500)] px-4 text-sm font-semibold text-white hover:bg-[var(--sh-brand-600)]"
+          to="/app/creation/images"
+        >
+          去画一张
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </section>
       <section className="grid gap-5 md:grid-cols-3">
         {studios.map((studio, index) => {
           const Icon = studio.icon;
@@ -51,7 +71,7 @@ export function CreationHomePage() {
       <section className="grid gap-6 lg:grid-cols-[1fr_0.82fr]">
         <div>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[var(--sh-ink-strong)]">项目送来的待生成内容</h2>
+            <h2 className="text-xl font-bold text-[var(--sh-ink-strong)]">项目里等你继续的作品</h2>
             <span className="rounded-full bg-[var(--sh-warning-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--sh-warning)]">
               4 项
             </span>
@@ -66,7 +86,7 @@ export function CreationHomePage() {
             <span className="min-w-0 flex-1">
               <strong className="text-[var(--sh-ink-strong)]">果汁标签侦探 · 视频图片资产</strong>
               <span className="mt-1 block text-sm text-[var(--sh-ink-muted)]">
-                已准备画面风格、参考图和 4 条生成要求
+                已准备画面风格和参考图，还有 4 个画面等你完成
               </span>
               <span className="mt-3 flex items-center gap-1.5 text-xs text-[var(--sh-ink-faint)]">
                 <Clock3 aria-hidden="true" className="size-3.5" />
@@ -77,7 +97,7 @@ export function CreationHomePage() {
           </Link>
         </div>
         <div>
-          <h2 className="mb-4 text-xl font-bold text-[var(--sh-ink-strong)]">运行任务</h2>
+          <h2 className="mb-4 text-xl font-bold text-[var(--sh-ink-strong)]">正在制作</h2>
           <div className="space-y-3">
             {taskItems.slice(1).map((task) => (
               <div
@@ -114,7 +134,7 @@ export function CreationHomePage() {
                 variant={index % 3}
               />
               <p className="mt-3 text-sm font-semibold text-[var(--sh-ink-strong)]">
-                {["果汁标签插图", "认识百分数第 3 页", "百格窗视觉稿", "课堂导入片段"][index]}
+                {["果汁标签插图", "认识百分数第 3 页", "百格窗示意图", "课堂导入片段"][index]}
               </p>
               <p className="mt-1 text-xs text-[var(--sh-ink-faint)]">今天</p>
             </article>

@@ -3,9 +3,11 @@ import type { StudioType } from "@/features/creation-studio/model";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
 
 export function CreativeResultVisual({
+  ratio = "1:1",
   type,
   variant = 0,
 }: {
+  ratio?: string;
   type: StudioType;
   variant?: number;
 }) {
@@ -26,7 +28,7 @@ export function CreativeResultVisual({
     );
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-[var(--sh-radius-sm)] ${variant === 0 ? "bg-[var(--sh-art-paper-green)]" : variant === 1 ? "bg-[var(--sh-art-paper-warm)]" : "bg-[var(--sh-art-paper-blue)]"}`}
+      className={`relative overflow-hidden rounded-[var(--sh-radius-sm)] ${ratio === "16:9" ? "aspect-video" : ratio === "4:3" ? "aspect-[4/3]" : "aspect-square"} ${variant === 0 ? "bg-[var(--sh-art-paper-green)]" : variant === 1 ? "bg-[var(--sh-art-paper-warm)]" : "bg-[var(--sh-art-paper-blue)]"}`}
     >
       <div className="absolute inset-x-[10%] bottom-[9%] h-[30%] rounded-[50%] bg-[var(--sh-art-wood)]/25" />
       {[21, 44, 67].map((left, index) => (
