@@ -50,7 +50,7 @@ export function LessonsPage() {
                 </p>
               </div>
               <Link
-                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-500)] px-4 text-sm font-semibold text-white hover:bg-[var(--sh-brand-600)]"
+                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-700)] px-4 text-sm font-semibold text-white shadow-[var(--sh-shadow-card)] hover:bg-[var(--sh-brand-900)]"
                 to={`/app/projects/${projectId}/lessons/${lesson.id}/work/lesson-plan`}
               >
                 进入课时

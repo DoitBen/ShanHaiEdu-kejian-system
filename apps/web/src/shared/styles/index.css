@@ -39,7 +39,7 @@ select {
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--sh-ink-disabled);
+  color: var(--sh-ink-placeholder);
 }
 
 select,

@@ -88,7 +88,7 @@ export function ContextDrawer() {
                 <ul className="mt-2 space-y-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4 text-sm text-[var(--sh-ink-muted)]">
                   <li>不得超出已批准课时范围</li>
                   <li>数学表达必须通过结构校验</li>
-                  <li>不得展示模型服务密钥或内部运行信息</li>
+                  <li>不得展示账号、密钥或其他隐私信息</li>
                 </ul>
               </div>
             </div>

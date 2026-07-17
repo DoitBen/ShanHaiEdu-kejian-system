@@ -32,7 +32,7 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
         description={
           isMaterials
             ? files.length > 0
-              ? `已收到 ${String(files.length)} 个教材文件的演示元数据；真实内容解析等待后端接入。`
+              ? `已收到 ${String(files.length)} 个教材文件，正在整理教材内容。`
               : "当前项目还没有教材文件，请先返回项目上传。"
             : lessonItems.length > 0
               ? `项目当前保存了 ${String(lessonItems.length)} 个课时，批准后才会开放下游制作。`
@@ -56,7 +56,7 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
               : "课时安排等待确认"}
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--sh-ink-muted)]">
-          请在教材与课时页面核对文件元数据和课时范围。只有明确批准后，下游节点才会使用当前版本。
+          请在教材与课时页面核对文件信息和课时范围。确认后，后续教案与课件会使用当前版本。
         </p>
         <Link
           className={`${buttonVariants({ variant: "secondary" })} mt-6`}

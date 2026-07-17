@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { loginAsTeacher } from "./support/auth";
 
 const projectId = "01960000-0000-7000-8000-000000000001";
@@ -98,11 +99,17 @@ test("任务局部重试刷新后仍保留结果", async ({ page }) => {
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await page.reload();
   await page.getByRole("tab", { name: "等待处理" }).click();
-  await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();
+  const queuedTask = page.locator("article").filter({ hasText: "平行四边形的面积 · PPT 图片" });
+  await expect(queuedTask.getByText("失败图片已重新加入队列")).toBeVisible();
+  await expect(queuedTask.getByText("已加入等待队列")).toBeVisible();
+  await expect(queuedTask.getByRole("link", { name: "去确认" })).toHaveCount(0);
 });
 
 test("PPT 正文编辑和确认刷新后仍保留", async ({ page }) => {
   await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`);
+  await expect(page.getByRole("link", { name: "去确认 PPT 正文" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "下载课件预览" })).toHaveCount(0);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-pages`);
   await page.getByRole("button", { name: "1. 封面" }).click();
   const title = page.getByRole("heading", { name: "封面标题" });
@@ -112,6 +119,15 @@ test("PPT 正文编辑和确认刷新后仍保留", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("heading", { name: "封面标题" })).toHaveText("百分数就在身边");
   await expect(page.getByRole("button", { name: "整套 PPT 已确认" })).toBeDisabled();
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`);
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "下载课件预览" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("认识百分数_课堂课件预览.html");
+  const downloadedPath = await download.path();
+  if (!downloadedPath) throw new Error("未找到下载后的课件预览文件");
+  const preview = await readFile(downloadedPath, "utf8");
+  expect(preview.match(/<section>/g)).toHaveLength(7);
 });
 
 test("粗分镜排序、文字和确认刷新后仍保留", async ({ page }) => {
@@ -137,7 +153,9 @@ test("保存到项目的候选会出现在素材与成果并保留版本历史",
   await page.getByRole("button", { name: "就用这张" }).click();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await page.getByRole("button", { name: "保存到这个位置" }).click();
+  await expect(page.getByText("已保存到项目", { exact: true })).toBeVisible();
   await page.goto(`/app/projects/${projectId}/results`);
+  await expect(page.getByText("三瓶果汁主视觉", { exact: true })).toHaveCount(1);
   await expect(page.getByText("图片创作台 · 作品 1")).toBeVisible();
   await page.locator("button").filter({ hasText: "图片创作台 · 作品 1" }).click();
   await page.getByRole("button", { name: "替换当前版本" }).click();

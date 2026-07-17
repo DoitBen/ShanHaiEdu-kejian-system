@@ -127,13 +127,13 @@ function deliveryFiles(
       return [
         {
           name: `${prefix}_教案.docx`,
-          detail: `${requirement.label} · 当前版本示例说明`,
+          detail: `${requirement.label} · 当前版本说明`,
           icon: FileText,
           status: requirement.status,
         },
         {
           name: `${prefix}_教案.pdf`,
-          detail: `${requirement.label} · 当前版本示例说明`,
+          detail: `${requirement.label} · 当前版本说明`,
           icon: FileText,
           status: requirement.status,
         },
@@ -143,7 +143,7 @@ function deliveryFiles(
       return [
         {
           name: `${prefix}_课堂课件.pptx`,
-          detail: `${requirement.label} · 当前版本示例说明`,
+          detail: `${requirement.label} · 当前版本说明`,
           icon: Presentation,
           status: requirement.status,
         },
@@ -152,7 +152,7 @@ function deliveryFiles(
     return [
       {
         name: `${prefix}_课堂导入.mp4`,
-        detail: `${requirement.label} · 当前版本示例说明`,
+        detail: `${requirement.label} · 当前版本说明`,
         icon: Video,
         status: requirement.status,
       },
@@ -166,7 +166,7 @@ function deliveryFiles(
   });
   files.push({
     name: `${projectTitle}_质量报告.pdf`,
-    detail: "教学、技术与视觉检查 · 示例说明",
+    detail: "教学、技术与视觉检查 · 当前说明",
     icon: CheckCircle2,
     status: packageApproved ? "approved" : "not_ready",
   });
@@ -322,7 +322,7 @@ export function DeliveryPage() {
               variant="secondary"
             >
               <Download aria-hidden="true" />
-              下载示例说明
+              下载当前说明
             </Button>
           </div>
         ))}

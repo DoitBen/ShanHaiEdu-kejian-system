@@ -51,6 +51,7 @@ export function CreationResultsPanel({
   type,
 }: CreationResultsPanelProps) {
   const running = stage === "running";
+  const renderedGeneration = running ? Math.max(0, generation - 1) : generation;
   const visualWidth = type === "image" ? "max-w-[448px]" : "max-w-[560px]";
   const candidates = Array.from({ length: candidateCount }, (_, index) => index);
   const redoLabel = type === "image" ? "按新要求再画一组" : "按新要求再做一组";
@@ -99,10 +100,14 @@ export function CreationResultsPanel({
                     : "课件预览"}
               </span>
             </div>
-            <div className={`mx-auto w-full ${visualWidth}`} data-testid="creation-main-visual">
+            <div
+              className={`mx-auto w-full ${visualWidth}`}
+              data-render-generation={renderedGeneration}
+              data-testid="creation-main-visual"
+            >
               <CreationResultCanvas
                 candidate={candidate}
-                generation={generation}
+                generation={renderedGeneration}
                 ratio={ratio}
                 running={running}
                 type={type}
@@ -121,7 +126,11 @@ export function CreationResultsPanel({
                 onClick={() => onCandidateChange(item)}
                 type="button"
               >
-                <CreativeResultVisual ratio={ratio} type={type} variant={(item + generation) % 3} />
+                <CreativeResultVisual
+                  ratio={ratio}
+                  type={type}
+                  variant={(item + renderedGeneration) % 3}
+                />
                 <span className="mt-1 block text-center text-xs font-semibold text-[var(--sh-ink-strong)]">
                   作品 {item + 1}
                 </span>
@@ -197,7 +206,7 @@ export function CreationResultsPanel({
                     查看全部要求
                   </button>
                 </div>
-                <div aria-label="课堂创作建议" className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                <div aria-label="课堂创作建议" className="mt-3 flex flex-wrap gap-2">
                   {teacherPromptSuggestions[type].slice(0, 2).map((suggestion) => (
                     <button
                       className="min-h-8 shrink-0 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-2.5 text-xs font-medium text-[var(--sh-brand-700)] transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-surface-elevated)] disabled:cursor-wait disabled:opacity-50"

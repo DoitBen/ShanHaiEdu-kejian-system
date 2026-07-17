@@ -129,7 +129,7 @@ export function MasterScriptStep() {
         <div className="space-y-8 py-7">
           {items.map((scene, index) => (
             <section className="relative pl-10" key={scene.title}>
-              <span className="absolute left-0 top-0 grid size-7 place-items-center rounded-full bg-[var(--sh-brand-500)] text-xs font-bold text-white">
+              <span className="absolute left-0 top-0 grid size-7 place-items-center rounded-full bg-[var(--sh-brand-700)] text-xs font-bold text-white">
                 {index + 1}
               </span>
               <div className="flex flex-wrap items-baseline justify-between gap-2">

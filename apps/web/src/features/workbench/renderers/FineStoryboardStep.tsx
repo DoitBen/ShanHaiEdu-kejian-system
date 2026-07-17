@@ -155,6 +155,7 @@ export function FineStoryboardStep() {
                 主要画面
               </p>
               <textarea
+                aria-label="主要画面"
                 className="mt-1 min-h-24 w-full resize-y rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 outline-none focus:border-[var(--sh-brand-500)]"
                 value={shot.beat}
                 readOnly

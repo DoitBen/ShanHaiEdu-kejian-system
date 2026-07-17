@@ -7,7 +7,7 @@ const lessonId = "01960000-0000-7000-8000-000000000101";
 test("首页进入项目并恢复课时工作台", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app");
-  await expect(page.getByRole("heading", { name: "把一份教材，变成完整的课堂作品" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "今天想创作什么？" })).toBeVisible();
   await page
     .getByRole("link", { name: /继续制作/ })
     .first()
@@ -35,7 +35,9 @@ test("独立创作按创作、选用、保存顺序推进", async ({ page }) => 
   await page.getByRole("button", { name: "开始创作图片" }).click();
   await expect(page.getByRole("status")).toContainText("正在创作新作品");
   await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
+  await expect(page.getByText("作品已完成", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "就用这张" }).click();
+  await expect(page.getByText("作品已采用", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await expect(page.getByRole("dialog", { name: "保存到项目" })).toBeVisible();
 });
@@ -57,7 +59,7 @@ test("管理端内容包按检查流程发布", async ({ page }) => {
   await page.getByRole("button", { name: "继续" }).click();
   await expect(page.getByText("将发布“小学数学教案结构”归档版本 v2")).toBeVisible();
   await page.getByRole("button", { name: "继续" }).click();
-  await expect(page.getByText("本地样例试运行通过")).toBeVisible();
+  await expect(page.getByText("试运行通过")).toBeVisible();
   await page.getByRole("button", { name: "发布新版本" }).click();
   await expect(page.getByText("新版本已发布并加入内容列表")).toBeVisible();
   await page.reload();
@@ -132,7 +134,7 @@ test("任务中心可以恢复实时更新并处理局部重试", async ({ page 
   await loginAsTeacher(page);
   await page.goto("/app/tasks");
   await page.getByRole("button", { name: "重新连接" }).click();
-  await expect(page.getByText("本地演示任务已重新载入")).toBeVisible();
+  await expect(page.getByText("任务列表已重新载入")).toBeVisible();
   await page.getByRole("tab", { name: "等待处理" }).click();
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();

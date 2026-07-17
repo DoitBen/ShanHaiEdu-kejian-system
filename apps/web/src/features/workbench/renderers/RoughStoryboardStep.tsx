@@ -79,7 +79,7 @@ export function RoughStoryboardStep() {
             {approved ? "故事镜头已确认" : "确认故事镜头"}
           </Button>
         }
-        description="先检查故事节拍、总时长和资产需求；这里不出现模型指令和逐秒运镜。"
+        description="先检查故事节拍、总时长和画面需求；具体镜头变化会在下一步继续调整。"
         eyebrow="当前要做：安排故事镜头"
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={`${String(items.length)} 个故事节拍 · 55 秒`}
@@ -96,7 +96,7 @@ export function RoughStoryboardStep() {
                 setDragIndex(null);
               }}
             >
-              <div className="absolute -left-2 top-5 grid size-6 place-items-center rounded-full bg-[var(--sh-brand-500)] text-xs font-bold text-white">
+              <div className="absolute -left-2 top-5 grid size-6 place-items-center rounded-full bg-[var(--sh-brand-700)] text-xs font-bold text-white">
                 {index + 1}
               </div>
               <button

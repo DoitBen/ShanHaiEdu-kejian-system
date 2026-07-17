@@ -147,7 +147,7 @@ describe("成果与批次 Mock 操作", () => {
     expect(screen.getByText("正在查看：教案")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "替换当前版本" }));
     expect(screen.getByText(/已将“课堂导入设计附录”替换为版本 2/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "下载" }));
+    fireEvent.click(screen.getByRole("button", { name: "下载作品说明" }));
     expect(screen.getByText(/已下载“课堂导入设计附录（调整版 2）”的成果说明/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "查看历史版本" }));
     const history = screen.getByRole("region", { name: "历史版本" });

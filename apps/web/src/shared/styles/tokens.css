@@ -20,12 +20,14 @@
   /* 小字号辅助文字使用手册暖灰的 AA 深化阶，避免米白底上发虚。 */
   --sh-ink-muted: #675a51;
   --sh-ink-faint: #6b5e55;
-  --sh-ink-disabled: #c9c0b8;
+  --sh-ink-disabled: #b2a49a;
+  --sh-ink-placeholder: #6f6258;
   --sh-surface-canvas: #fff9f2;
   --sh-surface-warm: #fbf6ee;
   --sh-surface-base: #faf3e9;
   --sh-surface-soft: #f5ede0;
   --sh-surface-elevated: #fffdf9;
+  --sh-surface-paper: #ffffff;
   --sh-surface-inverse: #6b5344;
   --sh-surface-stage: #e8dcce;
   --sh-surface-player: #4e3b31;
@@ -42,6 +44,7 @@
   --sh-danger-strong: #783b3b;
   --sh-danger-soft: #f0d9d9;
   --sh-hero-gradient: linear-gradient(135deg, #fff9f2 0%, #fbf6ee 58%, #f5ede0 100%);
+  --sh-workspace-gradient: radial-gradient(circle at 12% 6%, #fffdf9 0, #fff9f2 42%, #f5ede0 100%);
   /* 交互主按钮沿用摩卡到焦糖的色相，并压深到可读对比度。 */
   --sh-action-gradient: linear-gradient(180deg, #826b50 0%, #945f38 100%);
   --sh-action-gradient-hover: linear-gradient(180deg, #6b5344 0%, #874f32 100%);

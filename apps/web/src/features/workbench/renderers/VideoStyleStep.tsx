@@ -12,44 +12,29 @@ const styles = [
   {
     id: "paper",
     name: "纸艺微缩课堂",
-    bg: "bg-[var(--sh-art-paper-green)]",
-    table: "bg-[var(--sh-art-wood)]",
-    bottle: "bg-[var(--sh-art-gold-soft)]",
+    image: "/assets/creation/video-label-detective.svg",
   },
   {
     id: "clay",
     name: "柔和黏土定格",
-    bg: "bg-[var(--sh-art-paper-warm)]",
-    table: "bg-[var(--sh-art-wood)]",
-    bottle: "bg-[var(--sh-art-coral)]",
+    image: "/assets/creation/video-classroom-question.svg",
   },
   {
     id: "clean",
     name: "清透实物插画",
-    bg: "bg-[var(--sh-art-paper-blue)]",
-    table: "bg-[var(--sh-art-green)]",
-    bottle: "bg-[var(--sh-art-gold)]",
+    image: "/assets/creation/juice-observation.svg",
   },
 ];
 
 function StyleVisual({ style }: { style: (typeof styles)[number] }) {
   return (
-    <div
-      className={`relative aspect-video overflow-hidden rounded-[var(--sh-radius-sm)] ${style.bg}`}
-    >
-      <div className={`absolute inset-x-0 bottom-0 h-[35%] ${style.table}`} />
-      {[28, 46, 64].map((left, index) => (
-        <div
-          className={`absolute bottom-[27%] h-[38%] w-[13%] rounded-t-[35%] ${style.bottle}`}
-          key={left}
-          style={{
-            left: `${String(left)}%`,
-            filter: `brightness(${String(1 - index * 0.08)})`,
-          }}
-        >
-          <span className="absolute inset-x-[18%] bottom-[18%] h-[28%] rounded-sm bg-white/75" />
-        </div>
-      ))}
+    <div className="relative aspect-video overflow-hidden rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)]">
+      <img
+        alt={`${style.name}视觉参考`}
+        className="size-full object-cover"
+        decoding="async"
+        src={style.image}
+      />
     </div>
   );
 }
@@ -105,24 +90,28 @@ export function VideoStyleStep() {
         <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-5 md:p-10">
           <StyleVisual style={selected} />
         </section>
-        <aside className="space-y-3">
-          {styles.map((style) => (
-            <button
-              aria-pressed={selected.id === style.id}
-              className={`w-full rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${selected.id === style.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
-              key={style.id}
-              onClick={() => {
-                selectStyle(style.id);
-                setMessage(`已切换到“${style.name}”`);
-              }}
-              type="button"
-            >
-              <StyleVisual style={style} />
-              <span className="mt-2 block px-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
-                {style.name}
-              </span>
-            </button>
-          ))}
+        <aside className="min-w-0">
+          <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">3 种画面风格</p>
+          <div className="mt-3 flex w-full max-w-full gap-3 overflow-x-auto pb-1 lg:block lg:space-y-3 lg:overflow-visible lg:pb-0">
+            {styles.map((style) => (
+              <button
+                aria-label={`选择${style.name}`}
+                aria-pressed={selected.id === style.id}
+                className={`w-40 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left lg:w-full ${selected.id === style.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
+                key={style.id}
+                onClick={() => {
+                  selectStyle(style.id);
+                  setMessage(`已切换到“${style.name}”`);
+                }}
+                type="button"
+              >
+                <StyleVisual style={style} />
+                <span className="mt-2 block px-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
+                  {style.name}
+                </span>
+              </button>
+            ))}
+          </div>
         </aside>
       </div>
       <div className="mt-5 grid gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 sm:grid-cols-3">

@@ -28,20 +28,20 @@ export function LoginPage() {
           <p className="mt-5 max-w-lg leading-7 text-white/70">
             在同一处完成课时、教案、PPT、课堂导入视频与最终交付。
           </p>
-          <div className="mt-10 aspect-video rounded-[var(--sh-radius-md)] bg-white/10 p-7">
-            <div className="h-full rounded-[var(--sh-radius-sm)] bg-white p-7 text-[var(--sh-ink-strong)]">
-              <p className="text-sm font-semibold text-[var(--sh-brand-600)]">百分数表示什么？</p>
-              <div className="mt-6 flex items-center gap-8">
-                <div className="grid flex-1 grid-cols-10 gap-1">
-                  {Array.from({ length: 50 }, (_, index) => (
-                    <span
-                      className={`aspect-square ${index < 19 ? "bg-[var(--sh-warning)]" : "bg-[var(--sh-brand-50)]"}`}
-                      key={index}
-                    />
-                  ))}
-                </div>
-                <strong className="text-4xl">38%</strong>
-              </div>
+          <div className="relative mt-10 pb-10 pr-10">
+            <div className="rotate-[1.5deg] overflow-hidden rounded-[var(--sh-radius-lg)] border-[7px] border-white/90 bg-white shadow-[var(--sh-shadow-modal)]">
+              <img
+                alt="认识百分数课堂课件封面"
+                className="aspect-video w-full object-cover"
+                src="/assets/creation/slide-percent-cover.svg"
+              />
+            </div>
+            <div className="absolute -bottom-2 right-0 w-[38%] -rotate-[4deg] overflow-hidden rounded-[var(--sh-radius-md)] border-[5px] border-white/90 bg-white shadow-[var(--sh-shadow-floating)]">
+              <img
+                alt="果汁标签观察教学插画"
+                className="aspect-[4/3] w-full object-cover"
+                src="/assets/creation/juice-observation.svg"
+              />
             </div>
           </div>
         </div>
@@ -52,7 +52,7 @@ export function LoginPage() {
           onSubmit={(event) => {
             event.preventDefault();
             if (!mockAuthEnabled) {
-              setError("真实登录服务尚未接入，当前模式无法登录。");
+              setError("当前暂时无法登录，请稍后重试或联系学校管理员。");
               return;
             }
             const form = new FormData(event.currentTarget);
@@ -85,14 +85,14 @@ export function LoginPage() {
           </span>
           <h2 className="mt-6 text-2xl font-bold text-[var(--sh-ink-strong)]">登录山海教育</h2>
           <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
-            {mockAuthEnabled ? "继续你的课堂作品" : "当前构建尚未接入真实登录服务"}
+            {mockAuthEnabled ? "继续你的课堂作品" : "登录服务正在准备中"}
           </p>
           {!mockAuthEnabled ? (
             <p
               className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-4 text-sm leading-6 text-[var(--sh-ink-default)]"
               role="status"
             >
-              为避免误用演示会话，登录已安全停用。请先完成服务端会话接入。
+              当前暂时无法登录，请稍后重试或联系学校管理员。
             </p>
           ) : null}
           <label className="mt-7 block">

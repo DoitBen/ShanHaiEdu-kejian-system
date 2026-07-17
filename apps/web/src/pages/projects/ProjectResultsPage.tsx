@@ -156,6 +156,7 @@ export function ProjectResultsPage() {
     [assets, filter, lesson],
   );
   const selected = assets.find((asset) => asset.id === selectedId) ?? assets[0];
+  const otherVisible = visible.filter((asset) => asset.id !== selected?.id);
   const history = selected
     ? selected.source === "runtime"
       ? listMockSavedResultHistory(runtime, projectId, selected.slotKey)
@@ -315,8 +316,8 @@ export function ProjectResultsPage() {
           </Tabs.List>
         </Tabs.Root>
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((asset) => {
+          <div className="order-2 grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:order-1">
+            {otherVisible.map((asset) => {
               const Preview = artifactPreviewRegistry[asset.type];
               return (
                 <button
@@ -338,10 +339,14 @@ export function ProjectResultsPage() {
               <p className="rounded-[var(--sh-radius-sm)] bg-white p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
                 当前筛选下还没有已保存成果。请先在创作中心采用候选并保存到本项目。
               </p>
+            ) : otherVisible.length === 0 ? (
+              <p className="rounded-[var(--sh-radius-sm)] bg-white p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
+                当前筛选下没有其他素材；上方就是正在采用的版本。
+              </p>
             ) : null}
           </div>
           {selected ? (
-            <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 xl:sticky xl:top-20">
+            <aside className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 xl:order-2 xl:sticky xl:top-20">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold text-[var(--sh-brand-600)]">当前采用版本</p>
@@ -381,14 +386,14 @@ export function ProjectResultsPage() {
                   onClick={() => {
                     downloadExampleFile(
                       `${selected.title}_成果说明.txt`,
-                      `山海教育项目成果\n作品：${selected.title}\n使用位置：${selected.use}\n来源：${selected.lesson}\n此文件为当前演示成果说明。`,
+                      `山海教育项目成果\n作品：${selected.title}\n使用位置：${selected.use}\n来源：${selected.lesson}\n此文件记录当前作品信息。`,
                     );
                     setMessage(`已下载“${selected.title}”的成果说明`);
                   }}
                   variant="secondary"
                 >
                   <Download aria-hidden="true" />
-                  下载
+                  下载作品说明
                 </Button>
                 <Button onClick={() => setHistoryOpen((open) => !open)} variant="quiet">
                   <History aria-hidden="true" />

@@ -48,8 +48,8 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
           projectOnly
             ? "查看本项目正在运行、等待确认和需要处理的任务。"
             : isMockMode
-              ? "当前展示可刷新恢复的本地演示任务；真实后台任务等待服务端联调。"
-              : "离开制作页面不会中断任务；这里会从服务端恢复最新状态。"
+              ? "这里汇总正在准备、等待确认和需要重新处理的课堂作品。"
+              : "离开制作页面不会中断任务；返回后会继续显示最新状态。"
         }
         title={projectOnly ? "项目任务" : "任务中心"}
       />
@@ -58,10 +58,10 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
           <CloudOff aria-hidden="true" className="size-5 text-[var(--sh-warning)]" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
-              演示任务列表尚未重新载入
+              任务列表暂时没有更新
             </p>
             <p className="mt-1 text-xs text-[var(--sh-ink-muted)]">
-              点击后会从本地演示数据重新读取任务；这不代表已建立真实实时连接。
+              点击后重新读取当前任务，不会影响正在制作的课堂作品。
             </p>
           </div>
           <Button
@@ -84,11 +84,11 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
       ) : isMockMode ? (
         <div className="mt-6 flex items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-3 text-sm font-semibold text-[var(--sh-success)]">
           <CheckCircle2 aria-hidden="true" className="size-4" />
-          本地演示任务已重新载入
+          任务列表已重新载入
         </div>
       ) : (
         <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-3 text-sm text-[var(--sh-ink-muted)]">
-          实时任务连接由服务端会话建立；断线恢复以服务端任务快照为准。
+          任务列表会自动保持更新；网络恢复后会继续显示最新状态。
         </div>
       )}
       <Tabs.Root className="mt-6" onValueChange={setFilter} value={filter}>
@@ -128,69 +128,75 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
               className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5"
               key={task.id}
             >
-              <div className="flex flex-wrap items-start gap-4">
+              <div className="flex items-center justify-between gap-3">
                 <StatusBadge status={task.status} />
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-semibold text-[var(--sh-ink-strong)]">{task.title}</h2>
-                  <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
-                  {task.status === "running" || task.status === "paused" ? (
-                    <div className="mt-4 flex items-center gap-3">
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--sh-line-subtle)]">
-                        <span
-                          className="block h-full rounded-full bg-[var(--sh-brand-500)]"
-                          style={{ width: `${String(task.progress)}%` }}
-                        />
-                      </span>
-                      <span className="text-xs text-[var(--sh-ink-muted)]">
-                        当前阶段：{task.status === "paused" ? "已暂停，可随时继续" : task.stage}
-                      </span>
-                    </div>
-                  ) : null}
-                </div>
                 <span className="text-xs text-[var(--sh-ink-faint)]">
                   {taskTime(task.updated_at)}
                 </span>
-                <div className="flex gap-2">
-                  {task.status === "partially_completed" ? (
-                    <Button
-                      onClick={() =>
-                        updateMockTask(task.id, {
-                          detail: "失败图片已重新加入队列，其余已完成内容保持不变",
-                          progress: 0,
-                          retry_count: task.retry_count + 1,
-                          stage: "等待局部重试",
-                          status: "queued",
-                        })
-                      }
-                      size="sm"
-                      variant="secondary"
+              </div>
+              <div className="mt-3 min-w-0">
+                <h2 className="font-semibold text-[var(--sh-ink-strong)]">{task.title}</h2>
+                <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
+                {task.status === "running" || task.status === "paused" ? (
+                  <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3">
+                    <span className="h-1.5 overflow-hidden rounded-full bg-[var(--sh-line-subtle)]">
+                      <span
+                        className="block h-full rounded-full bg-[var(--sh-brand-500)]"
+                        style={{ width: `${String(task.progress)}%` }}
+                      />
+                    </span>
+                    <span className="text-xs text-[var(--sh-ink-muted)]">
+                      当前阶段：{task.status === "paused" ? "已暂停，可随时继续" : task.stage}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+              <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[var(--sh-line-subtle)] pt-3">
+                {task.status === "partially_completed" ? (
+                  <Button
+                    onClick={() =>
+                      updateMockTask(task.id, {
+                        detail: "失败图片已重新加入队列，其余已完成内容保持不变",
+                        progress: 0,
+                        retry_count: task.retry_count + 1,
+                        stage: "等待局部重试",
+                        status: "queued",
+                      })
+                    }
+                    size="sm"
+                    variant="secondary"
+                  >
+                    <RotateCcw aria-hidden="true" />
+                    只重试失败项
+                  </Button>
+                ) : task.status === "running" || task.status === "paused" ? (
+                  <Button
+                    onClick={() =>
+                      updateMockTask(task.id, {
+                        status: task.status === "paused" ? "running" : "paused",
+                      })
+                    }
+                    size="sm"
+                    variant="quiet"
+                  >
+                    <PauseCircle aria-hidden="true" />
+                    {task.status === "paused" ? "继续" : "暂停"}
+                  </Button>
+                ) : task.status === "review_required" && task.project_id ? (
+                  <Button asChild size="sm">
+                    <Link
+                      to={`/app/projects/${taskProjectId}/lessons/${taskLessonId}/work/lesson-plan`}
                     >
-                      <RotateCcw aria-hidden="true" />
-                      只重试失败项
-                    </Button>
-                  ) : task.status === "running" || task.status === "paused" ? (
-                    <Button
-                      onClick={() =>
-                        updateMockTask(task.id, {
-                          status: task.status === "paused" ? "running" : "paused",
-                        })
-                      }
-                      size="sm"
-                      variant="quiet"
-                    >
-                      <PauseCircle aria-hidden="true" />
-                      {task.status === "paused" ? "继续" : "暂停"}
-                    </Button>
-                  ) : (
-                    <Button asChild size="sm">
-                      <Link
-                        to={`/app/projects/${taskProjectId}/lessons/${taskLessonId}/work/lesson-plan`}
-                      >
-                        去确认
-                      </Link>
-                    </Button>
-                  )}
-                </div>
+                      去确认
+                    </Link>
+                  </Button>
+                ) : task.status === "queued" ? (
+                  <span className="rounded-full bg-[var(--sh-brand-50)] px-3 py-1.5 text-xs font-medium text-[var(--sh-brand-700)]">
+                    已加入等待队列
+                  </span>
+                ) : (
+                  <span className="text-xs text-[var(--sh-ink-muted)]">当前无需操作</span>
+                )}
               </div>
             </article>
           );

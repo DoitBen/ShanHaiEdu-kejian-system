@@ -2,17 +2,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
-import type { StudioType } from "@/features/creation-studio/model";
+import { presentationPreviewPages, type StudioType } from "@/features/creation-studio/model";
 
-const presentationPages = [
-  "封面",
-  "生活中的百分数",
-  "百格图里的 37%",
-  "百分数表示什么",
-  "课堂回望",
-];
-
-function PresentationResult() {
+function PresentationResult({ variation }: { variation: number }) {
   const [page, setPage] = useState(2);
   return (
     <div className="grid gap-3 sm:grid-cols-[116px_minmax(0,1fr)]">
@@ -20,7 +12,7 @@ function PresentationResult() {
         aria-label="PPT 页面"
         className="flex gap-2 overflow-x-auto pb-2 sm:block sm:space-y-2 sm:overflow-y-auto sm:pb-0"
       >
-        {presentationPages.map((label, index) => (
+        {presentationPreviewPages.map((label, index) => (
           <button
             aria-pressed={page === index}
             className={`w-24 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 text-left transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] sm:w-full ${page === index ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
@@ -28,7 +20,7 @@ function PresentationResult() {
             onClick={() => setPage(index)}
             type="button"
           >
-            <CreativeResultVisual type="presentation" variant={index} />
+            <CreativeResultVisual type="presentation" variant={index + variation} />
             <span className="mt-1 block truncate text-xs font-medium text-[var(--sh-ink-strong)]">
               {index + 1}. {label}
             </span>
@@ -36,9 +28,9 @@ function PresentationResult() {
         ))}
       </aside>
       <div className="min-w-0">
-        <CreativeResultVisual type="presentation" variant={page} />
+        <CreativeResultVisual type="presentation" variant={page + variation} />
         <p className="mt-2 text-center text-xs text-[var(--sh-ink-muted)]">
-          第 {page + 1} 页 · {presentationPages[page]}
+          第 {page + 1} 页 · {presentationPreviewPages[page]}
         </p>
       </div>
     </div>
@@ -58,7 +50,7 @@ function ResultVisual({
 }) {
   const visualVariant = candidate + generation;
   return type === "presentation" ? (
-    <PresentationResult />
+    <PresentationResult variation={visualVariant} />
   ) : (
     <CreativeResultVisual ratio={ratio} type={type} variant={visualVariant % 3} />
   );
@@ -81,7 +73,7 @@ function RenderingVisual({
       animate={{ opacity: 1, scale: 1 }}
       className="relative overflow-hidden rounded-[var(--sh-radius-sm)]"
       initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.985 }}
-      transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.2, 0.8, 0.2, 1] }}
     >
       <div aria-hidden="true" className="scale-[1.02] opacity-35 blur-[2px]">
         <ResultVisual candidate={candidate} generation={generation} ratio={ratio} type={type} />
@@ -144,7 +136,7 @@ export function CreationResultCanvas({
           animate={{ opacity: 1, scale: 1 }}
           initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.985 }}
           key={`candidate-${String(candidate)}`}
-          transition={{ duration: reduceMotion ? 0 : 0.65, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <ResultVisual candidate={candidate} generation={generation} ratio={ratio} type={type} />
         </motion.div>

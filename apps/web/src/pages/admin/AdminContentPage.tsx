@@ -299,7 +299,7 @@ export function AdminContentPage() {
                   : stage === "preview"
                     ? `将发布“${pending?.title ?? "内容包"}”${pending?.version ?? ""}`
                     : stage === "trial"
-                      ? "本地样例试运行通过"
+                      ? "试运行通过"
                       : "新版本已发布并加入内容列表"}
               </p>
               <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">

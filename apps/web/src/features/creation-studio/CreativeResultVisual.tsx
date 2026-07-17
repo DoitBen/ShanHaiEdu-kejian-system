@@ -2,6 +2,17 @@ import { Play } from "lucide-react";
 import type { StudioType } from "@/features/creation-studio/model";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
 
+const imageSources = [
+  "/assets/creation/juice-observation.svg",
+  "/assets/creation/fraction-market.svg",
+  "/assets/creation/geometry-garden.svg",
+];
+
+const videoSources = [
+  "/assets/creation/video-label-detective.svg",
+  "/assets/creation/video-classroom-question.svg",
+];
+
 export function CreativeResultVisual({
   ratio = "1:1",
   type,
@@ -11,16 +22,19 @@ export function CreativeResultVisual({
   type: StudioType;
   variant?: number;
 }) {
-  if (type === "presentation") return <PercentSlidePreview />;
+  if (type === "presentation") return <PercentSlidePreview variant={variant} />;
   if (type === "video")
     return (
-      <div
-        className={`relative aspect-video overflow-hidden rounded-[var(--sh-radius-sm)] ${variant === 0 ? "bg-[var(--sh-art-navy-deep)]" : "bg-[var(--sh-art-navy-muted)]"}`}
-      >
-        <div className="absolute inset-x-0 bottom-0 h-[38%] bg-[var(--sh-art-sea-muted)]" />
-        <div className="absolute bottom-[27%] left-[22%] h-[35%] w-[13%] rounded-t-[38%] bg-[var(--sh-art-gold-soft)]" />
+      <div className="group relative aspect-video overflow-hidden rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-player)]">
+        <img
+          alt="课堂导入视频作品画面"
+          className="size-full object-cover transition-transform duration-[var(--sh-duration-slow)] group-hover:scale-[1.015]"
+          decoding="async"
+          src={videoSources[variant % videoSources.length]}
+        />
+        <div className="absolute inset-0 bg-[var(--sh-surface-inverse)]/10" />
         <div className="absolute inset-0 grid place-items-center">
-          <span className="grid size-12 place-items-center rounded-full bg-white/90 text-[var(--sh-brand-600)]">
+          <span className="grid size-12 place-items-center rounded-full bg-[var(--sh-surface-elevated)]/94 text-[var(--sh-brand-700)] shadow-[var(--sh-shadow-floating)] backdrop-blur-sm">
             <Play aria-hidden="true" className="ml-0.5 size-5 fill-current" />
           </span>
         </div>
@@ -28,18 +42,14 @@ export function CreativeResultVisual({
     );
   return (
     <div
-      className={`relative overflow-hidden rounded-[var(--sh-radius-sm)] ${ratio === "16:9" ? "aspect-video" : ratio === "4:3" ? "aspect-[4/3]" : "aspect-square"} ${variant === 0 ? "bg-[var(--sh-art-paper-green)]" : variant === 1 ? "bg-[var(--sh-art-paper-warm)]" : "bg-[var(--sh-art-paper-blue)]"}`}
+      className={`group relative overflow-hidden rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] ${ratio === "16:9" ? "aspect-video" : ratio === "4:3" ? "aspect-[4/3]" : "aspect-square"}`}
     >
-      <div className="absolute inset-x-[10%] bottom-[9%] h-[30%] rounded-[50%] bg-[var(--sh-art-wood)]/25" />
-      {[21, 44, 67].map((left, index) => (
-        <div
-          className={`absolute bottom-[24%] h-[44%] w-[18%] rounded-t-[35%] ${index === 0 ? "bg-[var(--sh-art-gold)]" : index === 1 ? "bg-[var(--sh-art-coral)]" : "bg-[var(--sh-art-green)]"}`}
-          key={left}
-          style={{ left: `${String(left)}%` }}
-        >
-          <span className="absolute inset-x-[14%] bottom-[15%] h-[30%] rounded bg-white/80" />
-        </div>
-      ))}
+      <img
+        alt="小学数学课堂教学插画作品"
+        className="size-full object-cover transition-transform duration-[var(--sh-duration-slow)] group-hover:scale-[1.015]"
+        decoding="async"
+        src={imageSources[variant % imageSources.length]}
+      />
     </div>
   );
 }

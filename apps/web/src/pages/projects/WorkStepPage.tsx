@@ -7,6 +7,7 @@ import { IntroOptionsStep } from "@/features/workbench/renderers/IntroOptionsSte
 import { LessonPlanStep } from "@/features/workbench/renderers/LessonPlanStep";
 import { MasterScriptStep } from "@/features/workbench/renderers/MasterScriptStep";
 import { PptCoverStep } from "@/features/workbench/renderers/PptCoverStep";
+import { PptExportStep } from "@/features/workbench/renderers/PptExportStep";
 import { PptOutlineStep } from "@/features/workbench/renderers/PptOutlineStep";
 import { PptPagesStep } from "@/features/workbench/renderers/PptPagesStep";
 import { PreparationStep } from "@/features/workbench/renderers/PreparationStep";
@@ -30,7 +31,7 @@ const nodeRendererRegistry: Record<string, ComponentType> = {
   "ppt-outline": PptOutlineStep,
   "ppt-cover": PptCoverStep,
   "ppt-pages": PptPagesStep,
-  "ppt-export": PptPagesStep,
+  "ppt-export": PptExportStep,
   "master-script": MasterScriptStep,
   "rough-storyboard": RoughStoryboardStep,
   "video-style": VideoStyleStep,
@@ -66,7 +67,7 @@ export function WorkStepPage() {
       <div className="mx-auto max-w-3xl px-6 py-16">
         <h1 className="text-2xl font-bold text-[var(--sh-ink-strong)]">此制作步骤需要升级</h1>
         <p className="mt-3 text-[var(--sh-ink-muted)]">
-          当前前端无法识别步骤“{stepKey}”。刷新后仍未恢复，请联系管理员更新前端版本。
+          暂时无法打开“{stepKey}”。刷新后仍未恢复，请联系学校管理员。
         </p>
       </div>
     );

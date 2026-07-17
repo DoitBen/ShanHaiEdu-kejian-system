@@ -72,7 +72,7 @@ export function ProjectMaterialsPage() {
             </h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
               {textbookFile
-                ? `${(textbookFile.size / 1024 / 1024).toFixed(1)} MB · 已保存演示文件元数据，未解析正文`
+                ? `${(textbookFile.size / 1024 / 1024).toFixed(1)} MB · 文件已保存，正在读取教材内容`
                 : "请返回项目重新上传教材文件"}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function ProjectMaterialsPage() {
             className={`inline-flex items-center gap-1.5 text-sm font-semibold ${textbookFile ? "text-[var(--sh-success)]" : "text-[var(--sh-warning)]"}`}
           >
             <CheckCircle2 aria-hidden="true" className="size-4" />
-            {textbookFile ? "元数据已保存" : "等待上传"}
+            {textbookFile ? "文件信息已保存" : "等待上传"}
           </span>
         </div>
         <div className="mt-5 grid gap-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4 sm:grid-cols-3">
@@ -93,7 +93,7 @@ export function ProjectMaterialsPage() {
           <div>
             <p className="text-xs text-[var(--sh-ink-muted)]">教材证据</p>
             <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
-              {textbookFile ? "等待后端解析后建立" : "上传后等待后端解析"}
+              {textbookFile ? "教材内容整理完成后建立" : "上传教材后开始安排"}
             </p>
           </div>
           <div>

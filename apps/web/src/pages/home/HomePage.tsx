@@ -1,36 +1,40 @@
 import { ArrowRight, Image, PlaySquare, Presentation, Sparkles, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
+import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
+import { RecentCreationRail } from "@/features/creation-studio/RecentCreationRail";
+import { CreatorRail } from "@/features/navigation/CreatorRail";
 import { useProjectsQuery } from "@/features/projects/hooks/useProjectsQuery";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { useMockSession } from "@/shared/auth/mockAuth";
 import { demoLessonId } from "@/shared/data/mockData";
 import { Button, buttonVariants } from "@/shared/ui/Button";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
-import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
-import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
 
 const creativeEntries = [
   {
-    title: "画一张教学图片",
-    detail: "情境图、教具、数学关系图",
+    detail: "画课堂情境、教具和数学关系",
     icon: Image,
+    title: "画一张教学图片",
     to: "/app/creation/images",
-    className: "bg-[var(--sh-success-soft)] text-[var(--sh-success)]",
+    type: "image" as const,
+    variant: 0,
   },
   {
-    title: "做一段课堂视频",
-    detail: "参考画面到完整片段",
+    detail: "把一个课堂问题变成导入片段",
     icon: PlaySquare,
+    title: "做一段课堂视频",
     to: "/app/creation/videos",
-    className: "bg-[var(--sh-brand-50)] text-[var(--sh-brand-700)]",
+    type: "video" as const,
+    variant: 1,
   },
   {
-    title: "制作一套教学 PPT",
-    detail: "白底图像化课堂课件",
+    detail: "从封面到课堂练习完整制作",
     icon: Presentation,
+    title: "制作一套教学 PPT",
     to: "/app/creation/presentations",
-    className: "bg-[var(--sh-warning-soft)] text-[var(--sh-warning)]",
+    type: "presentation" as const,
+    variant: 0,
   },
 ];
 
@@ -47,179 +51,153 @@ export function HomePage() {
     : demoLessonId;
 
   return (
-    <div className="bg-[var(--sh-surface-canvas)]">
-      <section className="overflow-hidden border-b border-[var(--sh-line-subtle)] bg-[image:var(--sh-hero-gradient)]">
-        <div className="mx-auto grid min-h-[352px] max-w-[1440px] items-center gap-8 px-5 py-10 md:grid-cols-[0.95fr_1.05fr] md:px-10 lg:px-16">
-          <div className="max-w-xl">
-            <p className="mb-3 text-sm font-semibold text-[var(--sh-brand-600)]">
-              {session?.user.name ?? "老师"}，你好
-            </p>
-            <h1 className="text-[28px] font-semibold leading-[1.3] text-[var(--sh-ink-strong)]">
-              把一份教材，变成完整的课堂作品
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-[var(--sh-ink-muted)]">
-              从课时、教案到 PPT 和课堂导入视频，围绕同一个知识点持续创作。
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/app/projects/new">
-                  <Upload aria-hidden="true" />
-                  上传教材，创建项目
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary">
-                <Link to={currentProject ? `/app/projects/${currentProject.id}` : "/app/projects"}>
-                  继续上次创作
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          </div>
+    <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[image:var(--sh-workspace-gradient)] px-4 py-5 md:px-5">
+      <div className="mx-auto grid max-w-[1540px] gap-5 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+        <CreatorRail className="sticky top-[calc(var(--sh-topbar-height)+20px)] hidden h-[calc(100vh-var(--sh-topbar-height)-40px)] xl:block" />
 
-          <div className="relative mx-auto w-full max-w-xl pb-7 pt-3">
-            <div className="ml-auto w-[74%] rotate-[1deg]">
-              <PercentSlidePreview />
-            </div>
-            <div className="absolute bottom-0 left-[3%] w-[42%] -rotate-1">
-              <VideoScenePreview />
-            </div>
-            <div className="absolute bottom-2 right-0 w-[30%] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-floating)]">
-              <p className="text-[10px] font-semibold text-[var(--sh-brand-600)]">课堂首问</p>
-              <p className="mt-2 text-sm font-semibold leading-5 text-[var(--sh-ink-strong)]">
-                为什么同一杯果汁，会有不同的甜度表示？
+        <div className="min-w-0">
+          <header className="flex flex-col gap-4 rounded-[var(--sh-radius-lg)] border border-white/70 bg-[var(--sh-surface-elevated)]/72 px-5 py-5 shadow-[var(--sh-shadow-card)] backdrop-blur-sm sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-medium text-[var(--sh-brand-600)]">
+                {session?.user.name ?? "老师"}，欢迎回到你的创作桌
+              </p>
+              <h1 className="mt-1 text-[28px] font-semibold leading-tight">今天想创作什么？</h1>
+              <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
+                把一份教材，变成孩子看得懂、老师讲得顺的课堂作品。
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-[1440px] space-y-12 px-5 py-10 md:px-10 lg:px-16">
-        <section aria-labelledby="continue-title">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-semibold text-[var(--sh-ink-strong)]" id="continue-title">
-                继续创作
-              </h2>
-              <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">从最需要你确认的地方继续</p>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Button asChild>
+                <Link to="/app/projects/new">
+                  <Upload aria-hidden="true" />
+                  上传教材
+                </Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link to={currentProject ? `/app/projects/${currentProject.id}` : "/app/projects"}>
+                  继续创作
+                </Link>
+              </Button>
             </div>
-            <Link
-              className="text-sm font-semibold text-[var(--sh-brand-600)] hover:text-[var(--sh-brand-700)]"
-              to="/app/projects"
-            >
-              查看全部项目
-            </Link>
-          </div>
-          {currentProject ? (
-            <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] shadow-[var(--sh-shadow-card)] md:grid-cols-[0.78fr_1.22fr]">
-              <div className="bg-[var(--sh-brand-50)] p-6 md:p-8">
-                <PercentSlidePreview compact />
+          </header>
+
+          <section aria-labelledby="creative-title" className="mt-5">
+            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+              <div className="flex items-center gap-2">
+                <span className="grid size-8 place-items-center rounded-full bg-[var(--sh-brand-100)] text-[var(--sh-brand-700)]">
+                  <Sparkles aria-hidden="true" className="size-4" />
+                </span>
+                <h2 className="text-lg font-semibold" id="creative-title">
+                  选择一件作品，马上开始
+                </h2>
               </div>
-              <div className="flex flex-col justify-center p-6 md:p-9">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-sm font-medium text-[var(--sh-ink-muted)]">
-                    {currentProject.grade} · {currentProject.textbookEdition}
-                  </span>
-                  <StatusBadge status="review_required" />
+              <Link className="text-sm font-medium text-[var(--sh-brand-700)]" to="/app/creation">
+                进入创作中心
+              </Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {creativeEntries.map(({ detail, icon: Icon, title, to, type, variant }) => (
+                <Link
+                  className="group overflow-hidden rounded-[var(--sh-radius-lg)] border border-white/80 bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-floating)] transition-[transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-1 hover:shadow-[var(--sh-shadow-modal)]"
+                  key={to}
+                  to={to}
+                >
+                  <div className="overflow-hidden bg-[var(--sh-surface-soft)] p-2">
+                    <CreativeResultVisual
+                      ratio={type === "image" ? "4:3" : undefined}
+                      type={type}
+                      variant={variant}
+                    />
+                  </div>
+                  <div className="flex items-center gap-3 px-4 py-3.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-700)]">
+                      <Icon aria-hidden="true" className="size-[18px]" />
+                    </span>
+                    <span className="min-w-0">
+                      <strong className="block truncate text-sm text-[var(--sh-ink-strong)]">
+                        {title}
+                      </strong>
+                      <span className="mt-0.5 block truncate text-xs text-[var(--sh-ink-muted)]">
+                        {detail}
+                      </span>
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="ml-auto size-4 shrink-0 text-[var(--sh-brand-600)] transition-transform group-hover:translate-x-1"
+                    />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="continue-title" className="mt-5">
+            <div className="mb-3 flex items-center justify-between px-1">
+              <h2 className="text-lg font-semibold" id="continue-title">
+                继续完成这节课
+              </h2>
+              <Link className="text-sm font-medium text-[var(--sh-brand-700)]" to="/app/projects">
+                全部项目
+              </Link>
+            </div>
+            {currentProject ? (
+              <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] border border-white/80 bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-floating)] sm:grid-cols-[210px_minmax(0,1fr)]">
+                <div className="bg-[var(--sh-brand-50)] p-3">
+                  <CreativeResultVisual type="presentation" variant={1} />
                 </div>
-                <h3 className="mt-3 text-2xl font-bold text-[var(--sh-ink-strong)]">
-                  {currentProject.title}
-                </h3>
-                <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
-                  {currentProject.currentLesson}
-                </p>
-                <div className="mt-6 border-l-2 border-[var(--sh-brand-300)] pl-4">
-                  <p className="text-xs font-semibold text-[var(--sh-brand-600)]">下一件事</p>
-                  <p className="mt-1 font-medium text-[var(--sh-ink-strong)]">
-                    {currentProject.nextAction}
-                  </p>
-                </div>
-                <div className="mt-7">
+                <div className="flex min-w-0 flex-col justify-center p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-[var(--sh-ink-muted)]">
+                        {currentProject.grade} · {currentProject.textbookEdition}
+                      </span>
+                      <StatusBadge status="review_required" />
+                    </div>
+                    <h3 className="mt-2 truncate text-xl font-semibold">{currentProject.title}</h3>
+                    <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
+                      下一步：{currentProject.nextAction}
+                    </p>
+                  </div>
                   <Link
-                    className={buttonVariants({ size: "lg" })}
+                    className={buttonVariants({ className: "mt-4 shrink-0 sm:mt-0" })}
                     to={`/app/projects/${currentProject.id}/lessons/${currentLessonId}/work/lesson-plan`}
                   >
                     继续制作
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </div>
+              </article>
+            ) : (
+              <div className="rounded-[var(--sh-radius-lg)] bg-[var(--sh-surface-elevated)] p-6 text-center shadow-[var(--sh-shadow-card)]">
+                <p className="text-sm text-[var(--sh-ink-muted)]">还没有项目，从一份教材开始。</p>
               </div>
-            </article>
-          ) : (
-            <div className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-8 text-center shadow-[var(--sh-shadow-card)]">
-              <p className="text-sm text-[var(--sh-ink-muted)]">还没有项目，从教材开始创建。</p>
-              <Link className={buttonVariants({ className: "mt-4" })} to="/app/projects/new">
-                创建项目
-              </Link>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
 
-        <section aria-labelledby="creative-title">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
-              <Sparkles aria-hidden="true" className="size-4" />
-            </span>
-            <div>
-              <h2 className="text-xl font-semibold text-[var(--sh-ink-strong)]" id="creative-title">
-                今天想制作什么
-              </h2>
-              <p className="text-sm text-[var(--sh-ink-muted)]">
-                也可以不创建项目，直接开始一件作品
-              </p>
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {creativeEntries.map(({ className, detail, icon: Icon, title, to }) => (
-              <Link
-                className="group flex min-h-32 items-center gap-5 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-5 shadow-[var(--sh-shadow-card)] transition-[border-color,transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-hover)]"
-                key={to}
-                to={to}
-              >
-                <span
-                  className={`grid size-14 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] ${className}`}
+          <section aria-labelledby="pending-title" className="mt-5">
+            <h2 className="sr-only" id="pending-title">
+              等待处理
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {runtime.tasks.slice(0, 2).map((task) => (
+                <Link
+                  className="flex min-w-0 items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]/82 px-4 py-3 shadow-[var(--sh-shadow-card)] hover:bg-[var(--sh-surface-elevated)]"
+                  key={task.id}
+                  to="/app/tasks"
                 >
-                  <Icon aria-hidden="true" className="size-6" />
-                </span>
-                <span className="min-w-0">
-                  <strong className="block text-lg text-[var(--sh-ink-strong)]">{title}</strong>
-                  <span className="mt-1 block text-sm text-[var(--sh-ink-muted)]">{detail}</span>
-                </span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="ml-auto size-5 shrink-0 text-[var(--sh-ink-faint)] transition-transform group-hover:translate-x-1"
-                />
-              </Link>
-            ))}
-          </div>
-        </section>
+                  <StatusBadge status={task.status} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{task.title}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-[var(--sh-brand-600)]"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
 
-        <section aria-labelledby="pending-title" className="pb-6">
-          <h2 className="text-xl font-semibold text-[var(--sh-ink-strong)]" id="pending-title">
-            等待处理
-          </h2>
-          <div className="mt-5 divide-y divide-[var(--sh-line-default)] rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] px-5 shadow-[var(--sh-shadow-card)]">
-            {runtime.tasks.map((task) => (
-              <Link
-                className="flex flex-wrap items-center gap-4 py-5 hover:text-[var(--sh-brand-600)]"
-                key={task.id}
-                to="/app/tasks"
-              >
-                <StatusBadge status={task.status} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[var(--sh-ink-strong)]">{task.title}</p>
-                  <p className="mt-0.5 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
-                </div>
-                <span className="text-xs text-[var(--sh-ink-faint)]">
-                  {new Intl.DateTimeFormat("zh-CN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }).format(new Date(task.updated_at))}
-                </span>
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            ))}
-          </div>
-        </section>
+        <RecentCreationRail className="h-fit lg:sticky lg:top-[calc(var(--sh-topbar-height)+20px)]" />
       </div>
     </div>
   );

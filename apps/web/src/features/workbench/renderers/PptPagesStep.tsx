@@ -107,12 +107,12 @@ export function PptPagesStep() {
           {pageLabels.map((label, index) => (
             <button
               aria-pressed={page === index}
-              className={`w-full rounded-[var(--sh-radius-sm)] border p-2 text-left ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
+              className={`w-full rounded-[var(--sh-radius-sm)] border p-2 text-left ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)]"}`}
               key={label}
               onClick={() => selectPage(index)}
               type="button"
             >
-              <div className="aspect-video rounded bg-white p-2 shadow-sm">
+              <div className="aspect-video rounded bg-[var(--sh-surface-paper)] p-2 shadow-sm">
                 <div className="h-1.5 w-1/2 rounded bg-[var(--sh-brand-300)]" />
                 <div className="mt-2 grid grid-cols-5 gap-px">
                   {Array.from({ length: 20 }, (_, cell) => (
@@ -130,7 +130,7 @@ export function PptPagesStep() {
           ))}
         </aside>
         <section className="flex min-w-0 flex-col">
-          <div className="mb-3 flex flex-wrap items-center gap-1 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-1.5">
+          <div className="mb-3 flex flex-wrap items-center gap-1 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1.5">
             <IconButton label="画布设置" onClick={() => openContextDrawer("checks")}>
               <LayoutTemplate aria-hidden="true" />
             </IconButton>
@@ -182,7 +182,7 @@ export function PptPagesStep() {
               ) : page === 2 ? (
                 <PercentSlidePreview />
               ) : (
-                <div className="relative aspect-video rounded-[var(--sh-radius-sm)] bg-white p-[7%] shadow-[var(--sh-shadow-floating)]">
+                <div className="relative aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-paper)] p-[7%] shadow-[var(--sh-shadow-floating)]">
                   <p className="text-sm font-semibold text-[var(--sh-brand-600)]">
                     {pageLabels[page]}
                   </p>
@@ -224,7 +224,7 @@ export function PptPagesStep() {
               {pageLabels.map((label, index) => (
                 <button
                   aria-pressed={page === index}
-                  className={`min-h-10 shrink-0 rounded-[var(--sh-radius-sm)] border px-3 text-sm ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
+                  className={`min-h-10 shrink-0 rounded-[var(--sh-radius-sm)] border px-3 text-sm ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)]"}`}
                   key={label}
                   onClick={() => {
                     selectPage(index);

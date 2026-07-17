@@ -63,9 +63,11 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
   const workspace = page.getByRole("region", { name: "创作结果" });
   await expect(workspace).toHaveAttribute("aria-busy", "true");
   await expect(page.getByRole("status")).toContainText("正在创作新作品");
+  await expect(page.locator("header").getByText("正在创作", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "备选作品 2" })).toBeDisabled();
 
   await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
+  await expect(page.getByText("作品已完成", { exact: true })).toBeVisible();
   await expect(page.locator("body")).not.toContainText(engineeringCopy);
   await expect(page.getByText(/先比较 3 张作品/)).toBeVisible();
   const visualBefore = await page.getByTestId("creation-main-visual").boundingBox();
@@ -80,6 +82,10 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
 
   await page.getByRole("button", { name: "按新要求再画一组" }).click();
   await expect(workspace).toHaveAttribute("aria-busy", "true");
+  await expect(page.getByTestId("creation-main-visual")).toHaveAttribute(
+    "data-render-generation",
+    "1",
+  );
   await expect(prompt).toBeDisabled();
   const visualDuring = await page.getByTestId("creation-main-visual").boundingBox();
   expect(visualBefore).not.toBeNull();
@@ -90,6 +96,10 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
   );
 
   await expect(page.getByText("新一组作品 · 当前第 1 张")).toBeVisible();
+  await expect(page.getByTestId("creation-main-visual")).toHaveAttribute(
+    "data-render-generation",
+    "2",
+  );
   await expect(workspace).toHaveAttribute("data-generation", "2");
   await expect(workspace).toHaveAttribute("aria-busy", "false");
   await page.reload();
@@ -189,4 +199,27 @@ test("图片比例同步应用到预览和下载文件", async ({ page }) => {
   if (!downloadPath) throw new Error("下载文件路径不可用");
   const content = await readFile(downloadPath, "utf8");
   expect(content).toContain('width="1600" height="900"');
+});
+
+test("PPT 候选会同步切换当前课件预览", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/app/creation/presentations");
+  await page.getByRole("button", { name: "开始制作 PPT" }).click();
+  await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
+
+  const currentPreview = page
+    .getByTestId("creation-main-visual")
+    .locator('[role="img"] img')
+    .last();
+  const firstSource = await currentPreview.getAttribute("src");
+  await page.getByRole("button", { name: "备选作品 2" }).click();
+  await expect(currentPreview).not.toHaveAttribute("src", firstSource ?? "");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "下载课件预览" }).click();
+  const download = await downloadPromise;
+  const downloadPath = await download.path();
+  if (!downloadPath) throw new Error("下载文件路径不可用");
+  const content = await readFile(downloadPath, "utf8");
+  expect(content.match(/<section>/g)).toHaveLength(5);
 });

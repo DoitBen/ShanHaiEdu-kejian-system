@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ChevronDown, Menu, Search, Waves } from "lucide-react";
+import { ChevronDown, Menu, Plus, Search, Waves } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { GlobalSearchDialog } from "@/features/navigation/GlobalSearchDialog";
@@ -24,6 +24,12 @@ export function GlobalAppShell() {
 
   return (
     <div className="min-h-screen bg-[var(--sh-surface-canvas)]">
+      <a
+        className="sr-only z-50 rounded-md bg-[var(--sh-surface-elevated)] px-3 py-2 text-sm font-semibold text-[var(--sh-brand-700)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        href="#main-content"
+      >
+        跳到主要内容
+      </a>
       <header className="sticky top-0 z-40 h-[var(--sh-topbar-height)] border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/92 shadow-[0_1px_3px_rgb(166_139_110_/_6%)] backdrop-blur-[10px]">
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-3 px-4 md:px-6">
           <NavLink
@@ -57,10 +63,18 @@ export function GlobalAppShell() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1">
-            <IconButton className="hidden sm:grid" label="搜索" onClick={() => setSearchOpen(true)}>
+            <IconButton label="搜索" onClick={() => setSearchOpen(true)}>
               <Search aria-hidden="true" />
             </IconButton>
             <NotificationMenu />
+            <NavLink
+              aria-label="新建课件"
+              className="hidden min-h-10 items-center gap-1.5 rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] px-3.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgb(166_139_110_/_20%)] transition-[box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 hover:bg-[image:var(--sh-action-gradient-hover)] sm:inline-flex"
+              to="/app/projects/new"
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              新建课件
+            </NavLink>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
@@ -114,8 +128,10 @@ export function GlobalAppShell() {
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
             <IconButton
+              aria-controls="mobile-navigation"
+              aria-expanded={mobileOpen}
               className="lg:hidden"
-              label="打开导航"
+              label={mobileOpen ? "关闭导航" : "打开导航"}
               onClick={() => setMobileOpen((value) => !value)}
             >
               <Menu aria-hidden="true" />
@@ -126,10 +142,16 @@ export function GlobalAppShell() {
           <nav
             aria-label="移动端导航"
             className="border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-4 py-3 shadow-[var(--sh-shadow-card)] lg:hidden"
+            id="mobile-navigation"
           >
             {navigation.map((item) => (
               <NavLink
-                className="block rounded-md px-3 py-2 text-sm font-medium hover:bg-[var(--sh-surface-soft)]"
+                className={({ isActive }) =>
+                  cn(
+                    "block rounded-md px-3 py-2 text-sm font-medium hover:bg-[var(--sh-surface-soft)]",
+                    isActive && "bg-[var(--sh-brand-50)] font-semibold text-[var(--sh-brand-700)]",
+                  )
+                }
                 key={item.to}
                 onClick={() => setMobileOpen(false)}
                 to={item.to}
@@ -137,6 +159,17 @@ export function GlobalAppShell() {
                 {item.label}
               </NavLink>
             ))}
+            <button
+              className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-[var(--sh-surface-soft)]"
+              onClick={() => {
+                setMobileOpen(false);
+                setSearchOpen(true);
+              }}
+              type="button"
+            >
+              <Search aria-hidden="true" className="size-4" />
+              搜索项目和功能
+            </button>
           </nav>
         ) : null}
       </header>
@@ -148,7 +181,7 @@ export function GlobalAppShell() {
           {accountNotice}
         </div>
       ) : null}
-      <main>
+      <main id="main-content">
         <Outlet />
       </main>
       <GlobalSearchDialog onOpenChange={setSearchOpen} open={searchOpen} />

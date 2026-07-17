@@ -139,13 +139,7 @@ test("1440 首页无横向溢出且用户文案纯净", async ({ page }, testInf
   await page.setViewportSize({ height: 1000, width: 1440 });
   await loginAsTeacher(page);
   await page.goto("/app");
-  await captureVisiblePage(
-    page,
-    testInfo,
-    "home-1440",
-    "把一份教材，变成完整的课堂作品",
-    "继续创作",
-  );
+  await captureVisiblePage(page, testInfo, "home-1440", "今天想创作什么？", "继续创作");
 });
 
 test("1280 项目总览无横向溢出且用户文案纯净", async ({ page }, testInfo) => {
@@ -179,6 +173,26 @@ test("390 课时工作台无横向溢出且用户文案纯净", async ({ page },
     animations: "disabled",
     path: testInfo.outputPath("lesson-plan-390-bottom.png"),
   });
+});
+
+test("390 封面与视频候选保持紧凑且可横向选择", async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`);
+  const coverCandidate = page.getByRole("button", { name: "选择百格光窗" });
+  await expect(coverCandidate).toBeVisible();
+  expect(
+    (await coverCandidate.boundingBox())?.width ?? Number.POSITIVE_INFINITY,
+  ).toBeLessThanOrEqual(160);
+
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/video-style`);
+  const styleCandidate = page.getByRole("button", { name: "选择纸艺微缩课堂" });
+  await expect(styleCandidate).toBeVisible();
+  expect(
+    (await styleCandidate.boundingBox())?.width ?? Number.POSITIVE_INFINITY,
+  ).toBeLessThanOrEqual(160);
+  await auditScrollableContent(page);
+  await auditAccessibility(page);
 });
 
 test("1024 通用创作中心无横向溢出且用户文案纯净", async ({ page }, testInfo) => {

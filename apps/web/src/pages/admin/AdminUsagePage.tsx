@@ -73,7 +73,7 @@ export function AdminUsagePage() {
             ListTodo,
             "当前积压",
             String(tasks.filter((task) => task.status === "queued").length),
-            "等待调度的本地任务",
+            "等待安排的任务",
           ],
           [AlertTriangle, "近 24 小时失败率", "3.8%", "视频服务高于平时"],
           [CircleDollarSign, "今日费用", "¥286.40", "预算使用 72%"],
@@ -164,7 +164,7 @@ export function AdminUsagePage() {
         </div>
         {refreshedAt ? (
           <p aria-live="polite" className="mt-3 text-sm text-[var(--sh-ink-muted)]">
-            任务列表已从本地运行记录刷新 · {refreshedAt}
+            任务列表已刷新 · {refreshedAt}
           </p>
         ) : null}
       </section>

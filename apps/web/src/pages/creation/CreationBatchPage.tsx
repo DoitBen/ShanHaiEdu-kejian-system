@@ -120,7 +120,7 @@ export function CreationBatchPage() {
         </Button>
       </header>
       <div className="grid min-h-0 flex-1 md:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="border-r border-[var(--sh-line-subtle)] bg-white p-3">
+        <aside className="order-2 border-t border-[var(--sh-line-subtle)] bg-white p-3 md:order-1 md:border-r md:border-t-0">
           <div className="mb-3 flex items-center gap-2 px-2 py-1">
             <PackageOpen aria-hidden="true" className="size-4 text-[var(--sh-brand-600)]" />
             <span className="text-sm font-semibold">4 个画面等你完成</span>
@@ -158,7 +158,7 @@ export function CreationBatchPage() {
             ))}
           </div>
         </aside>
-        <main className="min-w-0 overflow-y-auto p-4 md:p-6">
+        <div className="order-1 min-w-0 overflow-y-auto p-4 md:order-2 md:p-6">
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -185,54 +185,75 @@ export function CreationBatchPage() {
                 </Button>
               </div>
             ) : null}
-            <div className="mt-5 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-5 md:p-8">
-              <div className="mx-auto max-w-[520px]">
-                <CreativeResultVisual type="image" variant={selectedCandidate} />
+            <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,520px)_minmax(260px,1fr)] lg:items-start">
+              <div className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-5">
+                <div className="mx-auto max-w-[420px]">
+                  <CreativeResultVisual type="image" variant={selectedCandidate} />
+                </div>
               </div>
-            </div>
-            <div className="mt-4 flex gap-3 overflow-x-auto">
-              {[0, 1, 2].map((candidate) => (
-                <button
-                  aria-pressed={selectedCandidate === candidate}
-                  className={`w-28 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 ${candidate === selectedCandidate ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
-                  key={candidate}
-                  onClick={() => {
-                    updateBatch({
-                      adopted: false,
-                      message: `已选中作品 ${String(candidate + 1)}`,
-                      saved: false,
-                      savedTarget: undefined,
-                      selectedCandidate: candidate,
-                    });
-                  }}
-                  type="button"
-                  aria-label={`备选作品 ${String(candidate + 1)}`}
-                >
-                  <CreativeResultVisual type="image" variant={candidate} />
-                  <span className="mt-1 block text-xs font-semibold">作品 {candidate + 1}</span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button
-                disabled={item.status === "failed" || adopted}
-                onClick={() => {
-                  updateBatch({
-                    adopted: true,
-                    message: `已选好作品 ${String(selectedCandidate + 1)}`,
-                  });
-                }}
-                size="lg"
-              >
-                <Check aria-hidden="true" />
-                {adopted ? "这张已选好" : "就用这张"}
-              </Button>
-              <Button onClick={() => setModificationOpen((open) => !open)} variant="secondary">
-                想改一改
-              </Button>
-              <Button onClick={() => setPromptOpen((open) => !open)} variant="quiet">
-                查看完整创作要求
-              </Button>
+              <aside className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)]">
+                <p className="text-xs font-medium text-[var(--sh-brand-600)]">比较作品</p>
+                <h3 className="mt-0.5 font-semibold text-[var(--sh-ink-strong)]">
+                  选最适合课堂的一张
+                </h3>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[0, 1, 2].map((candidate) => (
+                    <button
+                      aria-label={`备选作品 ${String(candidate + 1)}`}
+                      aria-pressed={selectedCandidate === candidate}
+                      className={`min-w-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 ${candidate === selectedCandidate ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
+                      key={candidate}
+                      onClick={() => {
+                        updateBatch({
+                          adopted: false,
+                          message: `已选中作品 ${String(candidate + 1)}`,
+                          saved: false,
+                          savedTarget: undefined,
+                          selectedCandidate: candidate,
+                        });
+                      }}
+                      type="button"
+                    >
+                      <CreativeResultVisual type="image" variant={candidate} />
+                      <span className="mt-1 block text-xs font-semibold">作品 {candidate + 1}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-3 text-sm leading-6 text-[var(--sh-ink-default)]">
+                  <strong className="text-[var(--sh-brand-700)]">接下来：</strong>
+                  满意就选用；还差一点，就把想调整的地方告诉创作台。
+                </div>
+                <div className="mt-4 grid gap-2">
+                  <Button
+                    className="w-full"
+                    disabled={item.status === "failed" || adopted}
+                    onClick={() => {
+                      updateBatch({
+                        adopted: true,
+                        message: `已选好作品 ${String(selectedCandidate + 1)}`,
+                      });
+                    }}
+                    size="lg"
+                  >
+                    <Check aria-hidden="true" />
+                    {adopted ? "这张已选好" : "就用这张"}
+                  </Button>
+                  <Button
+                    className="w-full"
+                    onClick={() => setModificationOpen((open) => !open)}
+                    variant="secondary"
+                  >
+                    想改一改
+                  </Button>
+                  <Button
+                    className="w-full"
+                    onClick={() => setPromptOpen((open) => !open)}
+                    variant="quiet"
+                  >
+                    查看完整创作要求
+                  </Button>
+                </div>
+              </aside>
             </div>
             {modificationOpen ? (
               <section className="mt-5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-4">
@@ -294,7 +315,7 @@ export function CreationBatchPage() {
               </p>
             ) : null}
           </div>
-        </main>
+        </div>
       </div>
       <SaveToProjectDialog
         onOpenChange={setSaveOpen}
