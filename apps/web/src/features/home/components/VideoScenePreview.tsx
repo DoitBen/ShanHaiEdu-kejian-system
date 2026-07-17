@@ -14,7 +14,7 @@ export function VideoScenePreview() {
           <Play aria-hidden="true" className="ml-0.5 size-5 fill-current" />
         </span>
       </div>
-      <p className="absolute bottom-3 left-4 text-xs font-medium text-white">
+      <p className="absolute bottom-3 left-4 text-xs font-medium text-[var(--sh-art-navy-deep)]">
         一杯果汁里的数学秘密 · 00:42
       </p>
     </div>

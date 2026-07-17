@@ -9,45 +9,102 @@ import {
   Video,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 import {
   artifactPreviewRegistry,
   type ArtifactType,
 } from "@/features/project-results/artifactPreviewRegistry";
+import { saveMockDraft, useMockRuntime } from "@/shared/api/mocks/runtime";
+import {
+  listMockSavedResultHistory,
+  listMockSavedResults,
+  replaceMockResult,
+  saveMockResult,
+  type SaveMockResultInput,
+} from "@/shared/api/mocks/savedResults";
+import { demoProjectId } from "@/shared/data/mockData";
+import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { IconButton } from "@/shared/ui/IconButton";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
-const assets: Array<{
+const seededAssets: Array<{
   id: string;
+  resultId: string;
   type: ArtifactType;
   title: string;
   use: string;
   lesson: string;
+  slotKey: string;
+  version: number;
+  source: "seed";
 }> = [
   {
     id: "a1",
+    resultId: "a1",
     type: "image",
     title: "三瓶果汁主视觉",
     use: "PPT 第 2 页主视觉",
     lesson: "第 1 课时",
+    slotKey: "ppt.page-2.hero",
+    version: 1,
+    source: "seed",
   },
-  { id: "a2", type: "ppt_page", title: "百格图里的 37%", use: "PPT 第 3 页", lesson: "第 1 课时" },
+  {
+    id: "a2",
+    resultId: "a2",
+    type: "ppt_page",
+    title: "百格图里的 37%",
+    use: "PPT 第 3 页",
+    lesson: "第 1 课时",
+    slotKey: "ppt.page-3.body",
+    version: 1,
+    source: "seed",
+  },
   {
     id: "a3",
+    resultId: "a3",
     type: "video",
     title: "镜头 1 · 果汁落桌",
     use: "导入视频已采用片段",
     lesson: "第 1 课时",
+    slotKey: "video.shot-1",
+    version: 1,
+    source: "seed",
   },
-  { id: "a4", type: "audio", title: "场次 1 旁白", use: "导入视频旁白", lesson: "第 1 课时" },
-  { id: "a5", type: "document", title: "课堂导入设计附录", use: "教案附录", lesson: "第 1 课时" },
+  {
+    id: "a4",
+    resultId: "a4",
+    type: "audio",
+    title: "场次 1 旁白",
+    use: "导入视频旁白",
+    lesson: "第 1 课时",
+    slotKey: "video.narration-1",
+    version: 1,
+    source: "seed",
+  },
+  {
+    id: "a5",
+    resultId: "a5",
+    type: "document",
+    title: "课堂导入设计附录",
+    use: "教案附录",
+    lesson: "第 1 课时",
+    slotKey: "lesson-plan.appendix",
+    version: 1,
+    source: "seed",
+  },
   {
     id: "a6",
+    resultId: "a6",
     type: "image",
     title: "百格光窗视觉稿",
     use: "项目通用教学图片",
     lesson: "第 1 课时",
+    slotKey: "project.shared-images:a6",
+    version: 1,
+    source: "seed",
   },
 ];
 
@@ -61,26 +118,125 @@ const filters: Array<{ value: "all" | ArtifactType; label: string }> = [
 ];
 
 export function ProjectResultsPage() {
+  const { projectId = demoProjectId } = useParams();
+  const runtime = useMockRuntime();
   const [filter, setFilter] = useState<"all" | ArtifactType>("all");
-  const [selectedId, setSelectedId] = useState("a1");
+  const selectionKey = `project:${projectId}:results-selection`;
+  const storedSelection = runtime.drafts[selectionKey]?.value;
+  const [selectedId, setSelectedId] = useState(
+    typeof storedSelection === "string" ? storedSelection : "a1",
+  );
+  const [message, setMessage] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [lesson, setLesson] = useState("all");
+  const assets = useMemo(() => {
+    const savedAssets = listMockSavedResults(runtime, projectId).map((result) => ({
+      id: result.id,
+      lesson: result.lessonLabel,
+      resultId: result.resultId,
+      slotKey: result.slotKey,
+      title: result.title,
+      type: result.type,
+      use: result.slotLabel,
+      version: result.version,
+      source: "runtime" as const,
+    }));
+    const occupiedSlots = new Set(savedAssets.map((asset) => asset.slotKey));
+    return projectId === demoProjectId
+      ? [...savedAssets, ...seededAssets.filter((asset) => !occupiedSlots.has(asset.slotKey))]
+      : savedAssets;
+  }, [projectId, runtime]);
   const visible = useMemo(
-    () => (filter === "all" ? assets : assets.filter((asset) => asset.type === filter)),
-    [filter],
+    () =>
+      assets.filter(
+        (asset) =>
+          (filter === "all" || asset.type === filter) &&
+          (lesson === "all" || asset.lesson === lesson),
+      ),
+    [assets, filter, lesson],
   );
   const selected = assets.find((asset) => asset.id === selectedId) ?? assets[0];
+  const history = selected
+    ? selected.source === "runtime"
+      ? listMockSavedResultHistory(runtime, projectId, selected.slotKey)
+      : [
+          {
+            id: selected.id,
+            lessonLabel: selected.lesson,
+            projectId,
+            replaceMode: "replace" as const,
+            resultId: selected.resultId,
+            savedAt: "2026-07-17T02:24:00Z",
+            slotKey: selected.slotKey,
+            slotLabel: selected.use,
+            title: selected.title,
+            type: selected.type,
+            version: selected.version,
+          },
+        ]
+    : [];
   const SelectedPreview = selected
     ? artifactPreviewRegistry[selected.type]
     : artifactPreviewRegistry.image;
+  const nodeStatus = (keys: string[]) =>
+    Object.values(runtime.nodeStates).find(
+      (node) => node.project_id === projectId && keys.includes(node.node_key),
+    )?.status ?? "not_ready";
   const resultCards = [
-    { title: "教案", detail: "第 1 课时 · 已确认", icon: FileCheck2, status: "approved" as const },
+    {
+      title: "教案",
+      detail: "第 1 课时 · 当前版本",
+      icon: FileCheck2,
+      status: nodeStatus(["lesson-plan"]),
+    },
     {
       title: "PPT",
-      detail: "7 页 · 等待最终确认",
+      detail: "正文与导出版本",
       icon: Presentation,
-      status: "review_required" as const,
+      status: nodeStatus(["ppt-pages", "ppt-outline"]),
     },
-    { title: "课堂导入视频", detail: "00:55 · 制作中", icon: Video, status: "running" as const },
+    {
+      title: "课堂导入视频",
+      detail: "已采用片段与最终成片",
+      icon: Video,
+      status: nodeStatus(["final-video", "fine-storyboard"]),
+    },
   ];
+  const selectAsset = (assetId: string) => {
+    saveMockDraft(selectionKey, assetId, { projectId });
+    setSelectedId(assetId);
+  };
+  const replaceSelected = () => {
+    if (!selected) return;
+    const nextVersion = selected.version + 1;
+    const baseTitle = selected.title.replace(/（调整版 \d+）$/, "");
+    const replacement: SaveMockResultInput = {
+      lessonLabel: selected.lesson,
+      projectId,
+      replaceMode: "replace",
+      resultId: `result-revision-${globalThis.crypto.randomUUID()}`,
+      slotKey: selected.slotKey,
+      slotLabel: selected.use,
+      title: `${baseTitle}（调整版 ${String(nextVersion)}）`,
+      type: selected.type,
+    };
+    const previous: SaveMockResultInput = {
+      lessonLabel: selected.lesson,
+      projectId,
+      replaceMode: "replace",
+      resultId: selected.resultId,
+      slotKey: selected.slotKey,
+      slotLabel: selected.use,
+      title: selected.title,
+      type: selected.type,
+    };
+    const saved =
+      selected.source === "seed"
+        ? replaceMockResult(replacement, previous)
+        : saveMockResult(replacement);
+    selectAsset(saved.id);
+    setMessage(`已将“${baseTitle}”替换为版本 ${String(saved.version)}，上一版本已保留在历史中`);
+  };
   return (
     <div className="mx-auto max-w-[1440px] px-5 py-8 md:px-10 lg:px-16">
       <FocusPageHeader
@@ -101,7 +257,18 @@ export function ProjectResultsPage() {
             </div>
             <h2 className="mt-5 text-lg font-semibold text-[var(--sh-ink-strong)]">{title}</h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{detail}</p>
-            <Button className="mt-5" size="sm" variant="secondary">
+            <Button
+              className="mt-5"
+              onClick={() => {
+                const targetType =
+                  title === "PPT" ? "ppt_page" : title === "课堂导入视频" ? "video" : "document";
+                const target = assets.find((asset) => asset.type === targetType);
+                if (target) selectAsset(target.id);
+                setMessage(target ? `正在查看：${title}` : `${title}还没有已保存成果`);
+              }}
+              size="sm"
+              variant="secondary"
+            >
               查看当前成果
             </Button>
           </article>
@@ -115,10 +282,15 @@ export function ProjectResultsPage() {
           </div>
           <label className="text-sm">
             <span className="sr-only">按课时筛选</span>
-            <select className="min-h-10 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
-              <option>全部课时</option>
-              <option>第 1 课时</option>
-              <option>第 2 课时</option>
+            <select
+              aria-label="按课时筛选"
+              className="min-h-10 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+              onChange={(event) => setLesson(event.target.value)}
+              value={lesson}
+            >
+              <option value="all">全部课时</option>
+              <option value="第 1 课时">第 1 课时</option>
+              <option value="第 2 课时">第 2 课时</option>
             </select>
           </label>
         </div>
@@ -151,7 +323,7 @@ export function ProjectResultsPage() {
                   aria-pressed={selectedId === asset.id}
                   className={`rounded-[var(--sh-radius-sm)] border bg-white p-3 text-left ${selectedId === asset.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)] hover:border-[var(--sh-brand-300)]"}`}
                   key={asset.id}
-                  onClick={() => setSelectedId(asset.id)}
+                  onClick={() => selectAsset(asset.id)}
                   type="button"
                 >
                   <Preview />
@@ -162,6 +334,11 @@ export function ProjectResultsPage() {
                 </button>
               );
             })}
+            {visible.length === 0 ? (
+              <p className="rounded-[var(--sh-radius-sm)] bg-white p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
+                当前筛选下还没有已保存成果。请先在创作中心采用候选并保存到本项目。
+              </p>
+            ) : null}
           </div>
           {selected ? (
             <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 xl:sticky xl:top-20">
@@ -171,8 +348,12 @@ export function ProjectResultsPage() {
                   <h2 className="mt-1 font-semibold text-[var(--sh-ink-strong)]">
                     {selected.title}
                   </h2>
+                  <p className="mt-1 text-xs text-[var(--sh-ink-muted)]">版本 {selected.version}</p>
                 </div>
-                <IconButton label="更多素材操作">
+                <IconButton
+                  label="更多素材操作"
+                  onClick={() => setMessage(`已打开${selected.title}的更多操作`)}
+                >
                   <MoreHorizontal aria-hidden="true" />
                 </IconButton>
               </div>
@@ -192,23 +373,75 @@ export function ProjectResultsPage() {
                 </div>
               </dl>
               <div className="mt-5 grid gap-2">
-                <Button>
+                <Button onClick={replaceSelected}>
                   <Replace aria-hidden="true" />
                   替换当前版本
                 </Button>
-                <Button variant="secondary">
+                <Button
+                  onClick={() => {
+                    downloadExampleFile(
+                      `${selected.title}_成果说明.txt`,
+                      `山海教育项目成果\n作品：${selected.title}\n使用位置：${selected.use}\n来源：${selected.lesson}\n此文件为当前演示成果说明。`,
+                    );
+                    setMessage(`已下载“${selected.title}”的成果说明`);
+                  }}
+                  variant="secondary"
+                >
                   <Download aria-hidden="true" />
                   下载
                 </Button>
-                <Button variant="quiet">
+                <Button onClick={() => setHistoryOpen((open) => !open)} variant="quiet">
                   <History aria-hidden="true" />
                   查看历史版本
                 </Button>
               </div>
+              {historyOpen ? (
+                <section
+                  aria-label="历史版本"
+                  className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4"
+                >
+                  <h3 className="font-semibold text-[var(--sh-ink-strong)]">历史版本</h3>
+                  {history.length > 0 ? (
+                    <ul className="mt-3 space-y-2 text-xs text-[var(--sh-ink-muted)]">
+                      {history.map((entry, index) => (
+                        <li
+                          className="flex items-center justify-between gap-3"
+                          key={`${String(entry.version)}-${entry.savedAt}`}
+                        >
+                          <span className="min-w-0">
+                            <span className="block font-semibold text-[var(--sh-ink-default)]">
+                              版本 {entry.version} · {index === 0 ? "当前采用" : "已归档"}
+                            </span>
+                            <span className="mt-0.5 block truncate">{entry.title}</span>
+                          </span>
+                          <time dateTime={entry.savedAt}>
+                            {new Intl.DateTimeFormat("zh-CN", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }).format(new Date(entry.savedAt))}
+                          </time>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-xs text-[var(--sh-ink-muted)]">
+                      当前只有初始采用版本；替换后会在这里保留历史。
+                    </p>
+                  )}
+                </section>
+              ) : null}
             </aside>
           ) : null}
         </div>
       </section>
+      {message ? (
+        <p
+          aria-live="polite"
+          className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-4 text-sm font-semibold text-[var(--sh-brand-700)]"
+        >
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

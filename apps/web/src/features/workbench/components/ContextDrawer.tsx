@@ -1,6 +1,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { BookOpen, CheckCircle2, History, Settings2, X } from "lucide-react";
+import { useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { saveMockDraft, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { IconButton } from "@/shared/ui/IconButton";
 
 const tabContent = {
@@ -27,9 +29,17 @@ const tabContent = {
 };
 
 export function ContextDrawer() {
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
   const { closeContextDrawer, contextDrawerOpen, contextTab } = useWorkbenchUi();
   const current = tabContent[contextTab];
   const Icon = current.icon;
+  const promptKey = `project:${projectId}:lesson:${lessonId}:prompt-requirements`;
+  const savedPrompt = runtime.drafts[promptKey]?.value;
+  const prompt =
+    typeof savedPrompt === "string"
+      ? savedPrompt
+      : "请围绕百分数的意义设计一份适合六年级学生的课堂内容。优先使用真实生活中的百分数信息，引导学生从整体与部分的关系理解百分数，不提前给出完整结论。";
 
   return (
     <Dialog.Root onOpenChange={(open) => !open && closeContextDrawer()} open={contextDrawerOpen}>
@@ -63,7 +73,14 @@ export function ContextDrawer() {
                 </span>
                 <textarea
                   className="mt-2 min-h-48 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-3 text-sm outline-none focus:border-[var(--sh-brand-500)]"
-                  defaultValue="请围绕百分数的意义设计一份适合六年级学生的课堂内容。优先使用真实生活中的百分数信息，引导学生从整体与部分的关系理解百分数，不提前给出完整结论。"
+                  onChange={(event) =>
+                    saveMockDraft(promptKey, event.target.value, {
+                      lessonId,
+                      nodeKey: "prompt-requirements",
+                      projectId,
+                    })
+                  }
+                  value={prompt}
                 />
               </label>
               <div>

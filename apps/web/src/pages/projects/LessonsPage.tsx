@@ -1,10 +1,27 @@
 import { ArrowRight, BookOpen, Clock3 } from "lucide-react";
-import { Link } from "react-router-dom";
-import { demoProjectId, lessons } from "@/shared/data/mockData";
+import { Link, useParams } from "react-router-dom";
+import type { LessonSummary } from "@/entities/project/model";
+import { useMockRuntime } from "@/shared/api/mocks/runtime";
+import { lessons } from "@/shared/data/mockData";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
 export function LessonsPage() {
+  const { projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const project = runtime.projects.find((item) => item.id === projectId);
+  const savedLessons = runtime.drafts[`project:${projectId}:lessons`]?.value;
+  const lessonItems: LessonSummary[] = Array.isArray(savedLessons)
+    ? (savedLessons as LessonSummary[])
+    : lessons.map((lesson, index) =>
+        index === 0 && project
+          ? {
+              ...lesson,
+              title: `第 1 课时 · ${project.knowledge_point}`,
+              scope: `围绕${project.knowledge_point}完成概念理解、例题探究与课堂练习。`,
+            }
+          : { ...lesson },
+      );
   return (
     <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-10">
       <FocusPageHeader
@@ -12,7 +29,7 @@ export function LessonsPage() {
         title="课时工作台"
       />
       <div className="mt-7 space-y-4">
-        {lessons.map((lesson, index) => (
+        {lessonItems.map((lesson, index) => (
           <article
             className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6"
             key={lesson.id}
@@ -34,7 +51,7 @@ export function LessonsPage() {
               </div>
               <Link
                 className="inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-500)] px-4 text-sm font-semibold text-white hover:bg-[var(--sh-brand-600)]"
-                to={`/app/projects/${demoProjectId}/lessons/${lesson.id}/work/lesson-plan`}
+                to={`/app/projects/${projectId}/lessons/${lesson.id}/work/lesson-plan`}
               >
                 进入课时
                 <ArrowRight aria-hidden="true" className="size-4" />

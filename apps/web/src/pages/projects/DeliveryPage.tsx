@@ -8,66 +8,296 @@ import {
   Video,
 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
+import type { LessonSummary } from "@/entities/project/model";
+import type { ContractWorkflowStatus } from "@/entities/workflow/model";
+import { saveMockDraft, type MockRuntimeState, useMockRuntime } from "@/shared/api/mocks/runtime";
+import { listMockSavedResults } from "@/shared/api/mocks/savedResults";
+import { demoProjectId, lessons } from "@/shared/data/mockData";
+import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
-const files = [
-  {
-    name: "认识百分数_教案.docx",
-    detail: "含课堂导入设计附录 · 2.4 MB",
-    icon: FileText,
-    status: "approved" as const,
-  },
-  {
-    name: "认识百分数_教案.pdf",
-    detail: "含课堂导入设计附录 · 3.1 MB",
-    icon: FileText,
-    status: "approved" as const,
-  },
-  {
-    name: "认识百分数_课堂课件.pptx",
-    detail: "7 页 · 关键文字和数学图形可编辑 · 18.6 MB",
-    icon: Presentation,
-    status: "review_required" as const,
-  },
-  {
-    name: "果汁标签侦探.mp4",
-    detail: "00:55 · 1080p · 42.8 MB",
-    icon: Video,
-    status: "running" as const,
-  },
-  {
-    name: "果汁标签侦探_字幕.srt",
-    detail: "中文字幕 · 4 KB",
-    icon: Subtitles,
-    status: "not_ready" as const,
-  },
-  {
-    name: "质量报告.pdf",
-    detail: "教学、技术与视觉检查",
+type DeliveryRequirementKind = "lesson-plan" | "ppt" | "video";
+
+export type DeliveryRequirement = {
+  key: string;
+  kind: DeliveryRequirementKind;
+  label: string;
+  lessonTitle: string;
+  revision: number;
+  status: ContractWorkflowStatus;
+};
+
+const disabledBranchStatuses = new Set<ContractWorkflowStatus>(["disabled", "skipped"]);
+
+function projectLessons(runtime: MockRuntimeState, projectId: string): LessonSummary[] {
+  const savedLessons = runtime.drafts[`project:${projectId}:lessons`]?.value;
+  if (Array.isArray(savedLessons)) return savedLessons as LessonSummary[];
+  return projectId === demoProjectId ? lessons : [];
+}
+
+function nodeStatus(
+  runtime: MockRuntimeState,
+  projectId: string,
+  lessonId: string,
+  nodeKey: string,
+  fallback: ContractWorkflowStatus,
+) {
+  const node = runtime.nodeStates[`${projectId}:${lessonId}:${nodeKey}`];
+  return { revision: node?.revision ?? 0, status: node?.status ?? fallback };
+}
+
+export function buildDeliveryRequirements(runtime: MockRuntimeState, projectId: string) {
+  const lessonItems = projectLessons(runtime, projectId);
+  if (lessonItems.length === 0) {
+    return [
+      {
+        key: `${projectId}:lesson-division`,
+        kind: "lesson-plan" as const,
+        label: "课时安排",
+        lessonTitle: "尚未安排课时",
+        revision: runtime.nodeStates[`${projectId}:*:lesson-division`]?.revision ?? 0,
+        status: "not_ready" as const,
+      },
+    ];
+  }
+
+  return lessonItems.flatMap<DeliveryRequirement>((lesson, index) => {
+    const lessonLabel = `第 ${String(index + 1)} 课时`;
+    const plan = nodeStatus(runtime, projectId, lesson.id, "lesson-plan", lesson.planStatus);
+    const requirements: DeliveryRequirement[] = [
+      {
+        key: `${lesson.id}:lesson-plan`,
+        kind: "lesson-plan",
+        label: `${lessonLabel} · 教案`,
+        lessonTitle: lesson.title,
+        ...plan,
+      },
+    ];
+    if (!disabledBranchStatuses.has(lesson.pptStatus)) {
+      requirements.push({
+        key: `${lesson.id}:ppt-pages`,
+        kind: "ppt",
+        label: `${lessonLabel} · PPT`,
+        lessonTitle: lesson.title,
+        ...nodeStatus(runtime, projectId, lesson.id, "ppt-pages", lesson.pptStatus),
+      });
+    }
+    if (!disabledBranchStatuses.has(lesson.videoStatus)) {
+      requirements.push({
+        key: `${lesson.id}:final-video`,
+        kind: "video",
+        label: `${lessonLabel} · 课堂导入视频`,
+        lessonTitle: lesson.title,
+        ...nodeStatus(runtime, projectId, lesson.id, "final-video", lesson.videoStatus),
+      });
+    }
+    return requirements;
+  });
+}
+
+export function createDeliveryFingerprint(runtime: MockRuntimeState, projectId: string) {
+  const requirements = buildDeliveryRequirements(runtime, projectId);
+  const savedResults = listMockSavedResults(runtime, projectId)
+    .map(({ resultId, savedAt, slotKey, version }) => ({ resultId, savedAt, slotKey, version }))
+    .sort((left, right) => left.slotKey.localeCompare(right.slotKey));
+  return JSON.stringify({
+    lessonRevision: runtime.drafts[`project:${projectId}:lessons`]?.revision ?? 0,
+    requirements: requirements.map(({ key, revision, status }) => ({ key, revision, status })),
+    savedResults,
+  });
+}
+
+function aggregateStatus(requirements: DeliveryRequirement[], kind: DeliveryRequirementKind) {
+  const matching = requirements.filter((requirement) => requirement.kind === kind);
+  if (matching.length === 0) return null;
+  return matching.find((requirement) => requirement.status !== "approved")?.status ?? "approved";
+}
+
+function deliveryFiles(
+  projectTitle: string,
+  requirements: DeliveryRequirement[],
+  packageApproved: boolean,
+) {
+  const files = requirements.flatMap((requirement) => {
+    const prefix = `${projectTitle}_${requirement.lessonTitle}`;
+    if (requirement.kind === "lesson-plan") {
+      return [
+        {
+          name: `${prefix}_教案.docx`,
+          detail: `${requirement.label} · 当前版本示例说明`,
+          icon: FileText,
+          status: requirement.status,
+        },
+        {
+          name: `${prefix}_教案.pdf`,
+          detail: `${requirement.label} · 当前版本示例说明`,
+          icon: FileText,
+          status: requirement.status,
+        },
+      ];
+    }
+    if (requirement.kind === "ppt") {
+      return [
+        {
+          name: `${prefix}_课堂课件.pptx`,
+          detail: `${requirement.label} · 当前版本示例说明`,
+          icon: Presentation,
+          status: requirement.status,
+        },
+      ];
+    }
+    return [
+      {
+        name: `${prefix}_课堂导入.mp4`,
+        detail: `${requirement.label} · 当前版本示例说明`,
+        icon: Video,
+        status: requirement.status,
+      },
+      {
+        name: `${prefix}_课堂导入字幕.srt`,
+        detail: `${requirement.label} · 字幕随当前视频版本交付`,
+        icon: Subtitles,
+        status: requirement.status,
+      },
+    ];
+  });
+  files.push({
+    name: `${projectTitle}_质量报告.pdf`,
+    detail: "教学、技术与视觉检查 · 示例说明",
     icon: CheckCircle2,
-    status: "not_ready" as const,
-  },
-];
+    status: packageApproved ? "approved" : "not_ready",
+  });
+  return files;
+}
+
+function packageStatus(value: unknown) {
+  if (value === "ready") return { fingerprint: null, status: "ready" };
+  if (!value || typeof value !== "object" || !("status" in value)) return null;
+  const candidate = value as { fingerprint?: unknown; status?: unknown };
+  if (candidate.status !== "ready" && candidate.status !== "stale") return null;
+  return {
+    fingerprint: typeof candidate.fingerprint === "string" ? candidate.fingerprint : null,
+    status: candidate.status,
+  };
+}
 
 export function DeliveryPage() {
+  const { projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const project = runtime.projects.find((item) => item.id === projectId);
+  const requirements = buildDeliveryRequirements(runtime, projectId);
+  const allApproved = requirements.every((requirement) => requirement.status === "approved");
+  const currentFingerprint = createDeliveryFingerprint(runtime, projectId);
+  const packageKey = `project:${projectId}:delivery-package`;
+  const storedPackage = packageStatus(runtime.drafts[packageKey]?.value);
+  const packageReady =
+    allApproved &&
+    storedPackage?.status === "ready" &&
+    storedPackage.fingerprint === currentFingerprint;
+  const packageStale = storedPackage !== null && !packageReady;
   const [preparing, setPreparing] = useState(false);
+  const stage = preparing ? "preparing" : packageReady ? "ready" : "idle";
+  const files = deliveryFiles(project?.title ?? "课堂作品", requirements, allApproved);
+  const preparePackage = () => {
+    if (stage === "ready") {
+      downloadExampleFile(
+        `${project?.title ?? "课堂作品"}_完整交付清单.txt`,
+        `山海教育课堂作品交付包\n${files.map((file) => file.name).join("\n")}`,
+      );
+      return;
+    }
+    if (!allApproved) return;
+    setPreparing(true);
+    window.setTimeout(() => {
+      saveMockDraft(
+        packageKey,
+        {
+          fingerprint: currentFingerprint,
+          preparedAt: new Date().toISOString(),
+          requirements: requirements.map(({ key, label, revision, status }) => ({
+            key,
+            label,
+            revision,
+            status,
+          })),
+          status: "ready",
+        },
+        { projectId },
+      );
+      setPreparing(false);
+    }, 450);
+  };
+  const lessonPlanStatus = aggregateStatus(requirements, "lesson-plan") ?? "not_ready";
+  const pptStatus = aggregateStatus(requirements, "ppt");
+  const videoStatus = aggregateStatus(requirements, "video");
   return (
     <div className="mx-auto max-w-[1100px] px-5 py-8 md:px-10">
       <FocusPageHeader
         action={
-          <Button disabled={preparing} onClick={() => setPreparing(true)} size="lg">
+          <Button
+            disabled={stage === "preparing" || !allApproved}
+            onClick={preparePackage}
+            size="lg"
+          >
             <FileArchive aria-hidden="true" />
-            {preparing ? "正在准备交付包" : "准备完整交付包"}
+            {stage === "preparing"
+              ? "正在准备交付包"
+              : stage === "ready"
+                ? "下载交付清单"
+                : allApproved
+                  ? "准备完整交付包"
+                  : "等待全部批准"}
           </Button>
         }
         description="交付只包含已启用分支的当前批准版本，不包含中间候选和失败结果。"
         title="项目交付"
       />
       <div className="mt-6 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4 text-sm text-[var(--sh-ink-default)]">
-        PPT
-        正在等待最终确认，课堂导入视频正在合成。教案可以先单独下载，完整交付包将在所有已启用分支通过后开放。
+        <p className="font-semibold">交付门槛</p>
+        <ul className="mt-2 space-y-1">
+          {requirements.map((requirement) => (
+            <li className="flex items-center justify-between gap-3" key={requirement.key}>
+              <span>{requirement.label}</span>
+              <StatusBadge status={requirement.status} />
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-[var(--sh-ink-muted)]">
+          每个课时的教案，以及该课时已启用的 PPT 和视频，当前版本全部批准后才能准备交付包。
+        </p>
+      </div>
+      {packageStale ? (
+        <p className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-4 text-sm font-semibold text-[var(--sh-ink-default)]">
+          批准状态或当前成果已变化，原交付包已失效；请完成审批后重新准备。
+        </p>
+      ) : null}
+      {stage === "ready" ? (
+        <p className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-4 text-sm font-semibold text-[var(--sh-success)]">
+          交付包已准备完成，可以下载。
+        </p>
+      ) : null}
+      <div className="mt-6 grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4 sm:grid-cols-3">
+        <div>
+          <p className="text-xs text-[var(--sh-ink-muted)]">教案总体状态</p>
+          <div className="mt-2">
+            <StatusBadge status={lessonPlanStatus} />
+          </div>
+        </div>
+        <div>
+          <p className="text-xs text-[var(--sh-ink-muted)]">PPT 总体状态</p>
+          <div className="mt-2">
+            <StatusBadge status={pptStatus ?? "disabled"} />
+          </div>
+        </div>
+        <div>
+          <p className="text-xs text-[var(--sh-ink-muted)]">视频总体状态</p>
+          <div className="mt-2">
+            <StatusBadge status={videoStatus ?? "disabled"} />
+          </div>
+        </div>
       </div>
       <div className="mt-6 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white px-5">
         {files.map(({ detail, icon: Icon, name, status }) => (
@@ -80,9 +310,19 @@ export function DeliveryPage() {
               <p className="mt-1 text-xs text-[var(--sh-ink-muted)]">{detail}</p>
             </div>
             <StatusBadge status={status} />
-            <Button disabled={status !== "approved"} size="sm" variant="secondary">
+            <Button
+              disabled={status !== "approved"}
+              onClick={() =>
+                downloadExampleFile(
+                  `${name}.说明.txt`,
+                  `山海教育课堂作品：${name}\n${detail}\n当前提供文件说明，正式文件将在导出完成后提供。`,
+                )
+              }
+              size="sm"
+              variant="secondary"
+            >
               <Download aria-hidden="true" />
-              下载
+              下载示例说明
             </Button>
           </div>
         ))}

@@ -1,0 +1,157 @@
+import { expect, test } from "@playwright/test";
+import { loginAsTeacher } from "./support/auth";
+
+const projectId = "01960000-0000-7000-8000-000000000001";
+const lessonId = "01960000-0000-7000-8000-000000000101";
+
+test("未登录访问管理端时返回登录页", async ({ page }) => {
+  await page.goto("/admin/content");
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("教师账号不能进入管理端", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/admin/content");
+  await expect(page).toHaveURL(/\/app$/);
+});
+
+test("教材文件随新建项目进入教材页", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/app/projects/new");
+  await page.getByLabel("项目名称").fill("百分数综合练习");
+  await page.getByLabel("知识点").fill("百分数的综合应用");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "百分数综合练习.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 mock textbook"),
+  });
+  await page.getByRole("button", { name: "创建项目并检查教材" }).click();
+  await expect(page).toHaveURL(/\/app\/projects\/[^/]+\/materials$/);
+  await expect(page.getByRole("heading", { name: "教材与课时" })).toBeVisible();
+  await expect(page.getByText("百分数综合练习.pdf")).toBeVisible();
+});
+
+test("过期内容选择更新后退出过期状态", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(
+    `/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan?scenario=node_stale`,
+  );
+  await page.getByRole("button", { name: "根据新内容更新" }).click();
+  await expect(page.getByText("上游内容已批准新版本")).not.toBeVisible();
+});
+
+test("预算暂停可以确认并恢复", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}`);
+  await page.getByRole("button", { name: "确认并继续" }).click();
+  await expect(page.getByText("已恢复这一批任务")).toBeVisible();
+});
+
+test("批准文件可以下载示例交付物", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
+  await page.getByRole("button", { name: "确认教案并继续" }).click();
+  await page.goto(`/app/projects/${projectId}/delivery`);
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "下载" }).first().click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain("认识百分数");
+});
+
+test("项目批次候选可以切换", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/app/creation/batches/mock-batch");
+  const candidate = page.getByRole("button", { name: "候选 2" });
+  await candidate.click();
+  await expect(candidate).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "候选 2" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("教案修改保存后刷新仍保留", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
+  const teachingContent = page.getByRole("textbox", { name: "教学内容" });
+  await teachingContent.fill("百分数的意义、读写与真实情境应用");
+  await page.getByRole("button", { name: "保存修改" }).click();
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "教学内容" })).toHaveValue(
+    "百分数的意义、读写与真实情境应用",
+  );
+});
+
+test("PPT 页面排序刷新后仍保留", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-outline`);
+  await page.getByRole("button", { name: /拖动第 2 页/ }).press("ArrowDown");
+  await page.reload();
+  await expect(page.locator('input[aria-label="第 2 页标题"]')).toHaveValue("百格图里的 37%");
+});
+
+test("任务局部重试刷新后仍保留结果", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/app/tasks");
+  await page.getByRole("tab", { name: "等待处理" }).click();
+  await page.getByRole("button", { name: "只重试失败项" }).click();
+  await page.reload();
+  await page.getByRole("tab", { name: "等待处理" }).click();
+  await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();
+});
+
+test("PPT 正文编辑和确认刷新后仍保留", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-pages`);
+  await page.getByRole("button", { name: "1. 封面" }).click();
+  const title = page.getByRole("heading", { name: "封面标题" });
+  await title.fill("百分数就在身边");
+  await title.blur();
+  await page.getByRole("button", { name: "确认整套 PPT" }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "封面标题" })).toHaveText("百分数就在身边");
+  await expect(page.getByRole("button", { name: "整套 PPT 已确认" })).toBeDisabled();
+});
+
+test("粗分镜排序、文字和确认刷新后仍保留", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`);
+  await page.getByRole("button", { name: /拖动三瓶果汁进入画面/ }).press("ArrowRight");
+  await page
+    .getByRole("textbox", { name: "三瓶果汁进入画面主要事件" })
+    .fill("三瓶果汁依次进入画面，学生先观察标签差异。");
+  await page.getByRole("button", { name: "确认故事镜头" }).click();
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "三瓶果汁进入画面主要事件" })).toHaveValue(
+    "三瓶果汁依次进入画面，学生先观察标签差异。",
+  );
+  await expect(page.getByRole("button", { name: "故事镜头已确认" })).toBeDisabled();
+  await expect(page.locator("article").first().getByRole("heading")).toHaveText("发现不同标签");
+});
+
+test("保存到项目的候选会出现在素材与成果并保留版本历史", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/app/creation/images");
+  await page.getByRole("button", { name: "开始生成图片" }).click();
+  await page.getByRole("button", { name: "采用这个结果" }).click();
+  await page.getByRole("button", { name: "保存到项目" }).click();
+  await page.getByRole("button", { name: "保存到这个位置" }).click();
+  await page.goto(`/app/projects/${projectId}/results`);
+  await expect(page.getByText("图片创作台 · 候选 1")).toBeVisible();
+  await page.locator("button").filter({ hasText: "图片创作台 · 候选 1" }).click();
+  await page.getByRole("button", { name: "替换当前版本" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "查看历史版本" }).click();
+  await expect(page.getByText("版本 2 · 当前采用")).toBeVisible();
+});
+
+test("退出登录后刷新仍停留在登录页", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.getByRole("button", { name: "打开个人菜单" }).click();
+  await expect(page.getByRole("menuitem", { name: "进入管理端" })).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "退出登录" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/login$/);
+});

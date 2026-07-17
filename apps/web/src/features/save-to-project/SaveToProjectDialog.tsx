@@ -1,35 +1,118 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { AlertTriangle, Check, X } from "lucide-react";
-import { useState } from "react";
-import { projects } from "@/shared/data/mockData";
+import { useEffect, useState } from "react";
+import {
+  createMockSaveConflict,
+  resolveMockSaveConflict,
+  useMockRuntime,
+} from "@/shared/api/mocks/runtime";
+import {
+  listMockSavedResults,
+  saveMockResult,
+  type MockSavedResult,
+  type MockSavedResultType,
+} from "@/shared/api/mocks/savedResults";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
+
+export type SaveResultDescriptor = {
+  id: string;
+  type: MockSavedResultType;
+  title: string;
+  lessonLabel?: string;
+};
 
 type SaveToProjectDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSaved: () => void;
-  sourceProject?: boolean;
+  onSaved: (result: MockSavedResult) => void;
+  result: SaveResultDescriptor;
+  sourceProjectId?: string;
 };
+
+const slots = [
+  { key: "ppt.page-3.hero", label: "第 1 课时 · PPT 第 3 页主视觉" },
+  { key: "video.shot-2", label: "第 1 课时 · 视频镜头 2" },
+  { key: "project.shared-images", label: "项目通用教学图片" },
+] as const;
 
 export function SaveToProjectDialog({
   onOpenChange,
   onSaved,
   open,
-  sourceProject = false,
+  result,
+  sourceProjectId,
 }: SaveToProjectDialogProps) {
-  const [conflict, setConflict] = useState(false);
+  const runtime = useMockRuntime();
+  const firstProjectId = runtime.projects[0]?.id ?? "";
+  const [projectId, setProjectId] = useState(() => sourceProjectId ?? firstProjectId);
+  const [slotKey, setSlotKey] = useState("ppt.page-3.hero");
+  const [conflictId, setConflictId] = useState<string | null>(null);
   const [replaceMode, setReplaceMode] = useState<"replace" | "append">("replace");
+  const conflict = conflictId
+    ? runtime.saveConflicts.find((item) => item.id === conflictId && item.status === "open")
+    : undefined;
+
+  useEffect(() => {
+    if (!open) return;
+    setProjectId(sourceProjectId ?? firstProjectId);
+    setSlotKey("ppt.page-3.hero");
+    setConflictId(null);
+    setReplaceMode("replace");
+  }, [firstProjectId, open, sourceProjectId]);
+
+  const abandonConflict = () => {
+    if (conflictId) resolveMockSaveConflict(conflictId, "kept");
+    setConflictId(null);
+    setReplaceMode("replace");
+  };
+
   const save = () => {
-    if (!conflict && sourceProject) {
-      setConflict(true);
+    if (!projectId) return;
+    const occupied = listMockSavedResults(runtime, projectId).find(
+      (savedResult) => savedResult.slotKey === slotKey && savedResult.resultId !== result.id,
+    );
+    if (!conflict && occupied) {
+      const created = createMockSaveConflict({
+        current_version: occupied.savedAt,
+        project_id: projectId,
+        requested_version: new Date().toISOString(),
+        result_id: result.id,
+        slot_key: slotKey,
+      });
+      setConflictId(created.id);
       return;
     }
-    onSaved();
+    if (conflict) {
+      resolveMockSaveConflict(conflict.id, replaceMode === "replace" ? "replaced" : "kept");
+    }
+    const appendToShared = Boolean(conflict && replaceMode === "append");
+    const targetSlotKey = appendToShared ? `project.shared-images:${result.id}` : slotKey;
+    const targetSlot = appendToShared
+      ? slots[2]
+      : (slots.find((slot) => slot.key === targetSlotKey) ?? slots[2]);
+    const savedResult = saveMockResult({
+      lessonLabel: result.lessonLabel ?? "独立创作",
+      projectId,
+      replaceMode,
+      resultId: result.id,
+      slotKey: targetSlotKey,
+      slotLabel: targetSlot.label,
+      title: result.title,
+      type: result.type,
+    });
+    setConflictId(null);
+    onSaved(savedResult);
     onOpenChange(false);
   };
   return (
-    <Dialog.Root onOpenChange={onOpenChange} open={open}>
+    <Dialog.Root
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && conflictId) abandonConflict();
+        onOpenChange(nextOpen);
+      }}
+      open={open}
+    >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30 backdrop-blur-[1px]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-floating)]">
@@ -51,18 +134,36 @@ export function SaveToProjectDialog({
           <div className="mt-6 space-y-4">
             <label className="block">
               <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">目标项目</span>
-              <select className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
-                {projects.map((project) => (
-                  <option key={project.id}>{project.title}</option>
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                onChange={(event) => {
+                  abandonConflict();
+                  setProjectId(event.target.value);
+                }}
+                value={projectId}
+              >
+                {runtime.projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.title}
+                  </option>
                 ))}
               </select>
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">保存位置</span>
-              <select className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
-                <option>第 1 课时 · PPT 第 3 页主视觉</option>
-                <option>第 1 课时 · 视频镜头 2</option>
-                <option>项目通用教学图片</option>
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                onChange={(event) => {
+                  abandonConflict();
+                  setSlotKey(event.target.value);
+                }}
+                value={slotKey}
+              >
+                {slots.map((slot) => (
+                  <option key={slot.key} value={slot.key}>
+                    {slot.label}
+                  </option>
+                ))}
               </select>
             </label>
             {conflict ? (
@@ -99,7 +200,7 @@ export function SaveToProjectDialog({
             <Dialog.Close asChild>
               <Button variant="quiet">取消</Button>
             </Dialog.Close>
-            <Button onClick={save}>
+            <Button disabled={!projectId} onClick={save}>
               <Check aria-hidden="true" />
               {conflict ? "确认保存" : "保存到这个位置"}
             </Button>

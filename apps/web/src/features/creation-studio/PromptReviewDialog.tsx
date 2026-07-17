@@ -1,17 +1,24 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 
 export function PromptReviewDialog({
   description,
   onOpenChange,
+  onSave,
   open,
 }: {
   description: string;
   onOpenChange: (open: boolean) => void;
+  onSave: (description: string) => void;
   open: boolean;
 }) {
+  const [draft, setDraft] = useState(description);
+  useEffect(() => {
+    if (open) setDraft(description);
+  }, [description, open]);
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
       <Dialog.Portal>
@@ -34,7 +41,8 @@ export function PromptReviewDialog({
             <span className="text-sm font-semibold">可编辑内容</span>
             <textarea
               className="mt-2 min-h-48 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-4 text-sm leading-6"
-              defaultValue={description}
+              onChange={(event) => setDraft(event.target.value)}
+              value={draft}
             />
           </label>
           <div className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4">
@@ -45,7 +53,7 @@ export function PromptReviewDialog({
           </div>
           <div className="mt-6 flex justify-end">
             <Dialog.Close asChild>
-              <Button>保存生成指令</Button>
+              <Button onClick={() => onSave(draft)}>保存生成指令</Button>
             </Dialog.Close>
           </div>
         </Dialog.Content>

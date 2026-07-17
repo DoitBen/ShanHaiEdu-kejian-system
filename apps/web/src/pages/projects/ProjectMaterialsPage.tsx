@@ -1,26 +1,61 @@
-import { CheckCircle2, FileText, GripVertical, MoreHorizontal, Plus } from "lucide-react";
+import { CheckCircle2, FileText, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
+import {
+  saveMockDraft,
+  updateMockNodeState,
+  updateMockProject,
+  useMockRuntime,
+} from "@/shared/api/mocks/runtime";
 import { lessons } from "@/shared/data/mockData";
 import { reorderItem } from "@/shared/lib/reorderItem";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { IconButton } from "@/shared/ui/IconButton";
 
+function createInitialLessons(knowledgePoint?: string): LessonSummary[] {
+  return lessons.map((lesson, index) =>
+    index === 0 && knowledgePoint
+      ? {
+          ...lesson,
+          title: `第 1 课时 · ${knowledgePoint}`,
+          scope: `围绕${knowledgePoint}完成概念理解、例题探究与课堂练习。`,
+        }
+      : { ...lesson },
+  );
+}
+
 export function ProjectMaterialsPage() {
-  const [approved, setApproved] = useState(false);
-  const [lessonItems, setLessonItems] = useState<LessonSummary[]>(() => [...lessons]);
+  const { projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const project = runtime.projects.find((item) => item.id === projectId);
+  const textbookFile = runtime.textbookFiles[projectId]?.[0];
+  const lessonDraftKey = `project:${projectId}:lessons`;
+  const savedLessons = runtime.drafts[lessonDraftKey]?.value;
+  const lessonDivisionState = runtime.nodeStates[`${projectId}:*:lesson-division`];
+  const approved = lessonDivisionState?.status === "approved";
+  const [lessonItems, setLessonItems] = useState<LessonSummary[]>(() =>
+    Array.isArray(savedLessons)
+      ? (savedLessons as LessonSummary[])
+      : createInitialLessons(project?.knowledge_point),
+  );
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [reorderMessage, setReorderMessage] = useState("");
 
+  const persistLessons = (next: LessonSummary[]) => {
+    setLessonItems(next);
+    saveMockDraft(lessonDraftKey, next, { projectId, nodeKey: "lesson-division" });
+  };
+
   const moveLesson = (from: number, to: number) => {
     if (from === to || to < 0 || to >= lessonItems.length) return;
-    setLessonItems((current) => reorderItem(current, from, to));
+    persistLessons(reorderItem(lessonItems, from, to));
     setReorderMessage(`已将课时移到第 ${String(to + 1)} 位`);
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-8 px-5 py-8 md:px-10">
+    <div className="mx-auto max-w-[1200px] space-y-8 px-5 pb-32 pt-8 md:px-10">
       <FocusPageHeader
         description="先确认教材范围和课时安排，教案会在你批准后按课时独立生成。"
         title="教材与课时"
@@ -33,32 +68,38 @@ export function ProjectMaterialsPage() {
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate font-semibold text-[var(--sh-ink-strong)]">
-              六年级数学上册 · 百分数.pdf
+              {textbookFile?.name ?? "尚未上传教材"}
             </h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
-              教材第 82—87 页 · 6 页 · 已完成安全扫描与解析
+              {textbookFile
+                ? `${(textbookFile.size / 1024 / 1024).toFixed(1)} MB · 已保存演示文件元数据，未解析正文`
+                : "请返回项目重新上传教材文件"}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--sh-success)]">
+          <span
+            className={`inline-flex items-center gap-1.5 text-sm font-semibold ${textbookFile ? "text-[var(--sh-success)]" : "text-[var(--sh-warning)]"}`}
+          >
             <CheckCircle2 aria-hidden="true" className="size-4" />
-            可以使用
+            {textbookFile ? "元数据已保存" : "等待上传"}
           </span>
         </div>
         <div className="mt-5 grid gap-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4 sm:grid-cols-3">
           <div>
             <p className="text-xs text-[var(--sh-ink-muted)]">识别知识点</p>
             <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
-              百分数的意义与读写
+              {project?.knowledge_point ?? "知识点待确认"}
             </p>
           </div>
           <div>
             <p className="text-xs text-[var(--sh-ink-muted)]">教材证据</p>
-            <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">12 处页码引用</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
+              {textbookFile ? "等待后端解析后建立" : "上传后等待后端解析"}
+            </p>
           </div>
           <div>
             <p className="text-xs text-[var(--sh-ink-muted)]">建议课时</p>
             <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
-              2 课时 · 每课时 40 分钟
+              {lessonItems.length} 课时 · 每课时 40 分钟
             </p>
           </div>
         </div>
@@ -74,11 +115,11 @@ export function ProjectMaterialsPage() {
           </div>
           <Button
             onClick={() =>
-              setLessonItems((current) => [
-                ...current,
+              persistLessons([
+                ...lessonItems,
                 {
-                  id: `draft-${String(current.length + 1)}`,
-                  title: `第 ${String(current.length + 1)} 课时 · 新增课时`,
+                  id: `draft-${String(Date.now())}`,
+                  title: `第 ${String(lessonItems.length + 1)} 课时 · 新增课时`,
                   scope: "补充本课的教学目标和练习范围。",
                   duration: 40,
                   planStatus: "draft",
@@ -106,8 +147,8 @@ export function ProjectMaterialsPage() {
               }}
             >
               <button
-                aria-label={`拖动${lesson.title}`}
-                className="mt-1 grid size-9 shrink-0 cursor-grab place-items-center rounded-md text-[var(--sh-ink-faint)] hover:bg-[var(--sh-surface-soft)]"
+                aria-label={`拖动${lesson.title}；也可使用上下方向键移动`}
+                className="mt-1 grid size-9 shrink-0 cursor-grab place-items-center rounded-md text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"
                 draggable
                 onDragStart={() => setDragIndex(index)}
                 onKeyDown={(event) => {
@@ -132,8 +173,8 @@ export function ProjectMaterialsPage() {
                   aria-label="课时名称"
                   className="w-full bg-transparent font-semibold text-[var(--sh-ink-strong)] outline-none focus:rounded focus:bg-[var(--sh-brand-50)]"
                   onChange={(event) =>
-                    setLessonItems((current) =>
-                      current.map((item) =>
+                    persistLessons(
+                      lessonItems.map((item) =>
                         item.id === lesson.id ? { ...item, title: event.target.value } : item,
                       ),
                     )
@@ -144,8 +185,8 @@ export function ProjectMaterialsPage() {
                   aria-label="课时范围"
                   className="mt-2 min-h-16 w-full resize-y rounded-md border-0 bg-[var(--sh-surface-soft)] p-3 text-sm text-[var(--sh-ink-muted)] outline-none focus:ring-1 focus:ring-[var(--sh-brand-300)]"
                   onChange={(event) =>
-                    setLessonItems((current) =>
-                      current.map((item) =>
+                    persistLessons(
+                      lessonItems.map((item) =>
                         item.id === lesson.id ? { ...item, scope: event.target.value } : item,
                       ),
                     )
@@ -153,8 +194,15 @@ export function ProjectMaterialsPage() {
                   value={lesson.scope}
                 />
               </div>
-              <IconButton label="更多课时操作">
-                <MoreHorizontal aria-hidden="true" />
+              <IconButton
+                disabled={lessonItems.length <= 1}
+                label={`删除${lesson.title}`}
+                onClick={() => {
+                  persistLessons(lessonItems.filter((item) => item.id !== lesson.id));
+                  setReorderMessage(`已删除${lesson.title}`);
+                }}
+              >
+                <Trash2 aria-hidden="true" />
               </IconButton>
             </article>
           ))}
@@ -164,13 +212,23 @@ export function ProjectMaterialsPage() {
         </p>
       </section>
 
-      <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white/95 p-4 shadow-[var(--sh-shadow-floating)] backdrop-blur">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white/95 p-4 shadow-[var(--sh-shadow-floating)] backdrop-blur xl:sticky xl:bottom-4">
         <p className="text-sm text-[var(--sh-ink-muted)]">
           {approved
             ? "课时安排已批准，可以进入各课时工作台。"
             : `共 ${String(lessonItems.length)} 课时，批准后系统按课时准备教案和课堂导入方案。`}
         </p>
-        <Button disabled={approved} onClick={() => setApproved(true)}>
+        <Button
+          disabled={approved || lessonItems.length === 0 || !textbookFile}
+          onClick={() => {
+            saveMockDraft(lessonDraftKey, lessonItems, { projectId, nodeKey: "lesson-division" });
+            updateMockNodeState(projectId, null, "lesson-division", {
+              title: "安排课时",
+              status: "approved",
+            });
+            updateMockProject(projectId, { status: "active" });
+          }}
+        >
           {approved ? "课时安排已批准" : "批准课时安排"}
         </Button>
       </div>

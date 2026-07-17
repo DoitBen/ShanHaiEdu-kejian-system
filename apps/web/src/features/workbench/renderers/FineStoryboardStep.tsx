@@ -1,6 +1,8 @@
 import { Check, Clock3, Image, Play, RefreshCw, Volume2 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
+import { saveMockDraft, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -45,14 +47,48 @@ const shots = [
 ];
 
 export function FineStoryboardStep() {
-  const [selected, setSelected] = useState(1);
-  const [adopted, setAdopted] = useState(false);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:fine-storyboard`;
+  const saved = runtime.drafts[draftKey]?.value as
+    | {
+        adoptedShots?: string[];
+        candidateByShot?: Record<string, number>;
+        retryCounts?: Record<string, number>;
+        selectedShot?: number;
+      }
+    | undefined;
+  const selected = saved?.selectedShot ?? 1;
   const shot = shots[selected] ?? requiredItem(shots, 0, "默认镜头");
+  const adopted = saved?.adoptedShots?.includes(shot.id) ?? false;
+  const selectedCandidate = saved?.candidateByShot?.[shot.id] ?? 1;
+  const [message, setMessage] = useState("");
+  const updateStoryboard = (patch: Partial<NonNullable<typeof saved>>) => {
+    saveMockDraft(
+      draftKey,
+      {
+        adoptedShots: saved?.adoptedShots ?? [],
+        candidateByShot: saved?.candidateByShot ?? {},
+        retryCounts: saved?.retryCounts ?? {},
+        selectedShot: selected,
+        ...patch,
+      },
+      { lessonId, nodeKey: "fine-storyboard", projectId },
+    );
+  };
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={adopted} onClick={() => setAdopted(true)} size="lg">
+          <Button
+            disabled={adopted}
+            onClick={() =>
+              updateStoryboard({
+                adoptedShots: [...new Set([...(saved?.adoptedShots ?? []), shot.id])],
+              })
+            }
+            size="lg"
+          >
             <Check aria-hidden="true" />
             {adopted ? "已采用这个片段" : "采用这个结果"}
           </Button>
@@ -70,8 +106,8 @@ export function FineStoryboardStep() {
               className={`w-full rounded-[var(--sh-radius-sm)] border p-3 text-left ${selected === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
               key={item.id}
               onClick={() => {
-                setSelected(index);
-                setAdopted(false);
+                updateStoryboard({ selectedShot: index });
+                setMessage("");
               }}
               type="button"
             >
@@ -90,8 +126,18 @@ export function FineStoryboardStep() {
           <div className="mt-3 flex gap-2 overflow-x-auto">
             {[1, 2, 3].map((candidate) => (
               <button
-                className={`w-32 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${candidate === 1 ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
+                aria-pressed={selectedCandidate === candidate}
+                className={`w-32 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${selectedCandidate === candidate ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
                 key={candidate}
+                onClick={() =>
+                  updateStoryboard({
+                    adoptedShots: (saved?.adoptedShots ?? []).filter((id) => id !== shot.id),
+                    candidateByShot: {
+                      ...(saved?.candidateByShot ?? {}),
+                      [shot.id]: candidate,
+                    },
+                  })
+                }
                 type="button"
               >
                 <div className="aspect-video rounded bg-[var(--sh-art-blue)]" />
@@ -127,10 +173,28 @@ export function FineStoryboardStep() {
               旁白稍后独立制作
             </p>
           </div>
-          <Button className="mt-5 w-full" variant="secondary">
+          <Button
+            className="mt-5 w-full"
+            onClick={() => {
+              updateStoryboard({
+                adoptedShots: (saved?.adoptedShots ?? []).filter((id) => id !== shot.id),
+                retryCounts: {
+                  ...(saved?.retryCounts ?? {}),
+                  [shot.id]: (saved?.retryCounts?.[shot.id] ?? 0) + 1,
+                },
+              });
+              setMessage(`${shot.id} 已重新加入制作队列，其他镜头保持不变。`);
+            }}
+            variant="secondary"
+          >
             <RefreshCw aria-hidden="true" />
             只重做这个镜头
           </Button>
+          {message ? (
+            <p className="mt-3 text-xs font-medium text-[var(--sh-success)]" role="status">
+              {message}
+            </p>
+          ) : null}
         </aside>
       </div>
     </div>

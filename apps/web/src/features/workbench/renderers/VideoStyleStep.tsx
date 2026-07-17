@@ -1,5 +1,8 @@
 import { Check, RefreshCw, WandSparkles } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -52,15 +55,43 @@ function StyleVisual({ style }: { style: (typeof styles)[number] }) {
 }
 
 export function VideoStyleStep() {
-  const [selected, setSelected] = useState<(typeof styles)[number]>(() =>
-    requiredItem(styles, 0, "默认视频风格"),
-  );
-  const [approved, setApproved] = useState(false);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:video-style`;
+  const saved = runtime.drafts[draftKey]?.value as { selectedId?: string } | undefined;
+  const selected =
+    styles.find((style) => style.id === saved?.selectedId) ??
+    requiredItem(styles, 0, "默认视频风格");
+  const approved =
+    runtime.nodeStates[`${projectId}:${lessonId}:video-style`]?.status === "approved";
+  const [message, setMessage] = useState("");
+  const { openContextDrawer } = useWorkbenchUi();
+  const selectStyle = (selectedId: string) => {
+    saveMockDraft(draftKey, { selectedId }, { lessonId, nodeKey: "video-style", projectId });
+    updateMockNodeState(projectId, lessonId, "video-style", {
+      status: "review_required",
+      title: "确定画面风格",
+    });
+  };
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)} size="lg">
+          <Button
+            disabled={approved}
+            onClick={() => {
+              saveMockDraft(
+                draftKey,
+                { selectedId: selected.id },
+                { lessonId, nodeKey: "video-style", projectId },
+              );
+              updateMockNodeState(projectId, lessonId, "video-style", {
+                status: "approved",
+                title: "确定画面风格",
+              });
+            }}
+            size="lg"
+          >
             <Check aria-hidden="true" />
             {approved ? "画面风格已确定" : "采用这个画面风格"}
           </Button>
@@ -81,8 +112,8 @@ export function VideoStyleStep() {
               className={`w-full rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${selected.id === style.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
               key={style.id}
               onClick={() => {
-                setSelected(style);
-                setApproved(false);
+                selectStyle(style.id);
+                setMessage(`已切换到“${style.name}”`);
               }}
               type="button"
             >
@@ -111,15 +142,28 @@ export function VideoStyleStep() {
         </div>
       </div>
       <div className="mt-4 flex gap-2">
-        <Button variant="secondary">
+        <Button onClick={() => openContextDrawer("prompt")} variant="secondary">
           <WandSparkles aria-hidden="true" />
           提出修改
         </Button>
-        <Button variant="quiet">
+        <Button
+          onClick={() => {
+            const index = styles.findIndex((style) => style.id === selected.id);
+            const next = requiredItem(styles, (index + 1) % styles.length, "下一种视频风格");
+            selectStyle(next.id);
+            setMessage("已生成并切换到新的画面风格");
+          }}
+          variant="quiet"
+        >
           <RefreshCw aria-hidden="true" />
           重新生成
         </Button>
       </div>
+      {message ? (
+        <p className="mt-3 text-sm font-medium text-[var(--sh-success)]" role="status">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

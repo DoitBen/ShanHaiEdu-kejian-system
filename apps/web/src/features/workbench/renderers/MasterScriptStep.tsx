@@ -1,6 +1,8 @@
 import { Check, MessageSquareText, Play, Plus, Volume2 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -33,13 +35,53 @@ const scenes = [
 ];
 
 export function MasterScriptStep() {
-  const [approved, setApproved] = useState(false);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:master-script`;
+  const saved = runtime.drafts[draftKey]?.value as
+    { scenes?: typeof scenes; summary?: string; title?: string } | undefined;
+  const [items, setItems] = useState(() => saved?.scenes ?? scenes);
+  const [title, setTitle] = useState(saved?.title ?? "果汁标签侦探");
+  const [summary, setSummary] = useState(
+    saved?.summary ??
+      "用一个必须公平比较的真实选择，让学生意识到只看部分数量不够，需要描述部分与整体的关系。",
+  );
+  const approved =
+    runtime.nodeStates[`${projectId}:${lessonId}:master-script`]?.status === "approved";
   const { openContextDrawer } = useWorkbenchUi();
+  const persistScript = (nextItems = items, nextTitle = title, nextSummary = summary) => {
+    saveMockDraft(
+      draftKey,
+      { scenes: nextItems, summary: nextSummary, title: nextTitle },
+      { lessonId, nodeKey: "master-script", projectId },
+    );
+  };
+  const updateScene = (
+    index: number,
+    field: "action" | "dialogue" | "narration" | "title",
+    value: string,
+  ) => {
+    const next = items.map((scene, sceneIndex) =>
+      sceneIndex === index ? { ...scene, [field]: value } : scene,
+    );
+    setItems(next);
+    persistScript(next);
+  };
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)} size="lg">
+          <Button
+            disabled={approved}
+            onClick={() => {
+              persistScript();
+              updateMockNodeState(projectId, lessonId, "master-script", {
+                status: "approved",
+                title: "编写母版剧本",
+              });
+            }}
+            size="lg"
+          >
             <Check aria-hidden="true" />
             {approved ? "母版剧本已确认" : "确认母版剧本"}
           </Button>
@@ -65,35 +107,38 @@ export function MasterScriptStep() {
       <article className="mt-5 rounded-[var(--sh-radius-md)] bg-white px-5 py-7 shadow-[var(--sh-shadow-card)] md:px-10">
         <div className="border-b border-[var(--sh-line-subtle)] pb-6 text-center">
           <p className="text-sm text-[var(--sh-ink-muted)]">目标时长 55 秒 · 3 个场次</p>
-          <h2
-            contentEditable
-            suppressContentEditableWarning
-            className="mt-2 text-2xl font-bold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
-          >
-            果汁标签侦探
-          </h2>
-          <p
-            contentEditable
-            suppressContentEditableWarning
-            className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[var(--sh-ink-muted)] outline-none focus:bg-[var(--sh-brand-50)]"
-          >
-            用一个必须公平比较的真实选择，让学生意识到只看部分数量不够，需要描述部分与整体的关系。
-          </p>
+          <input
+            aria-label="视频标题"
+            className="mt-2 w-full bg-transparent text-center text-2xl font-bold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
+            onChange={(event) => {
+              setTitle(event.target.value);
+              persistScript(items, event.target.value, summary);
+            }}
+            value={title}
+          />
+          <textarea
+            aria-label="视频故事说明"
+            className="mx-auto mt-3 min-h-16 w-full max-w-2xl resize-y bg-transparent text-center text-sm leading-7 text-[var(--sh-ink-muted)] outline-none focus:bg-[var(--sh-brand-50)]"
+            onChange={(event) => {
+              setSummary(event.target.value);
+              persistScript(items, title, event.target.value);
+            }}
+            value={summary}
+          />
         </div>
         <div className="space-y-8 py-7">
-          {scenes.map((scene, index) => (
+          {items.map((scene, index) => (
             <section className="relative pl-10" key={scene.title}>
               <span className="absolute left-0 top-0 grid size-7 place-items-center rounded-full bg-[var(--sh-brand-500)] text-xs font-bold text-white">
                 {index + 1}
               </span>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3
-                  contentEditable
-                  suppressContentEditableWarning
-                  className="font-semibold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
-                >
-                  {scene.title}
-                </h3>
+                <input
+                  aria-label={`场次 ${String(index + 1)} 标题`}
+                  className="min-w-0 flex-1 bg-transparent font-semibold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
+                  onChange={(event) => updateScene(index, "title", event.target.value)}
+                  value={scene.title}
+                />
                 <span className="text-xs text-[var(--sh-ink-faint)]">{scene.duration}</span>
               </div>
               <div className="mt-4 space-y-3">
@@ -104,7 +149,8 @@ export function MasterScriptStep() {
                   </span>
                   <textarea
                     className="min-h-20 resize-y rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-3 text-sm leading-6 outline-none focus:border-[var(--sh-brand-500)] focus:bg-white"
-                    defaultValue={scene.action}
+                    onChange={(event) => updateScene(index, "action", event.target.value)}
+                    value={scene.action}
                   />
                 </label>
                 <label className="grid gap-2 md:grid-cols-[88px_1fr]">
@@ -114,7 +160,8 @@ export function MasterScriptStep() {
                   </span>
                   <textarea
                     className="min-h-16 resize-y rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-3 text-sm leading-6 outline-none focus:border-[var(--sh-brand-500)] focus:bg-white"
-                    defaultValue={scene.narration}
+                    onChange={(event) => updateScene(index, "narration", event.target.value)}
+                    value={scene.narration}
                   />
                 </label>
                 {scene.dialogue ? (
@@ -125,7 +172,8 @@ export function MasterScriptStep() {
                     </span>
                     <input
                       className="min-h-11 rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] px-3 text-sm outline-none focus:border-[var(--sh-brand-500)] focus:bg-white"
-                      defaultValue={scene.dialogue}
+                      onChange={(event) => updateScene(index, "dialogue", event.target.value)}
+                      value={scene.dialogue}
                     />
                   </label>
                 ) : null}
@@ -138,6 +186,21 @@ export function MasterScriptStep() {
         </div>
         <button
           className="inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] px-3 text-sm font-semibold text-[var(--sh-brand-600)] hover:bg-[var(--sh-brand-50)]"
+          onClick={() => {
+            const next = [
+              ...items,
+              {
+                action: "补充本场次中可被观察到的画面动作。",
+                dialogue: "",
+                duration: "待安排",
+                narration: "补充与画面一致的旁白。",
+                sound: "待补充声音意图。",
+                title: `场次 ${String(items.length + 1)} · 新增场次`,
+              },
+            ];
+            setItems(next);
+            persistScript(next);
+          }}
           type="button"
         >
           <Plus aria-hidden="true" className="size-4" />

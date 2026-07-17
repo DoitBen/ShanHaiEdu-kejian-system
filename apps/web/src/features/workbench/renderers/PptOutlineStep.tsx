@@ -1,12 +1,16 @@
-import { Check, GripVertical, MoreHorizontal, Plus } from "lucide-react";
+import { Check, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { reorderItem } from "@/shared/lib/reorderItem";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { IconButton } from "@/shared/ui/IconButton";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
-const initialPages = [
+type OutlinePage = { id: string; title: string; task: string; source: string };
+
+const initialPages: OutlinePage[] = [
   { id: "cover", title: "封面", task: "建立课题印象", source: "批准教案 · 课题" },
   { id: "life", title: "生活中的百分数", task: "发现百分数信息", source: "教材第 82 页" },
   { id: "grid", title: "百格图里的 37%", task: "用图形表示百分数", source: "教材例 1" },
@@ -17,20 +21,48 @@ const initialPages = [
 ];
 
 export function PptOutlineStep() {
-  const [approved, setApproved] = useState(false);
-  const [pages, setPages] = useState(initialPages);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:ppt-outline`;
+  const savedPages = runtime.drafts[draftKey]?.value;
+  const approved =
+    runtime.nodeStates[`${projectId}:${lessonId}:ppt-outline`]?.status === "approved";
+  const [pages, setPages] = useState<OutlinePage[]>(() =>
+    Array.isArray(savedPages) ? (savedPages as OutlinePage[]) : initialPages,
+  );
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [reorderMessage, setReorderMessage] = useState("");
+
+  const persistPages = (next: OutlinePage[]) => {
+    setPages(next);
+    saveMockDraft(draftKey, next, { lessonId, nodeKey: "ppt-outline", projectId });
+  };
+
   const movePage = (from: number, to: number) => {
     if (from === to || to < 0 || to >= pages.length) return;
-    setPages((current) => reorderItem(current, from, to));
+    persistPages(reorderItem(pages, from, to));
     setReorderMessage(`已将页面移到第 ${String(to + 1)} 位`);
   };
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)} size="lg">
+          <Button
+            disabled={approved || pages.length === 0}
+            onClick={() => {
+              saveMockDraft(draftKey, pages, {
+                lessonId,
+                nodeKey: "ppt-outline",
+                projectId,
+              });
+              updateMockNodeState(projectId, lessonId, "ppt-outline", {
+                title: "安排 PPT 页面",
+                status: "approved",
+              });
+            }}
+            size="lg"
+          >
             <Check aria-hidden="true" />
             {approved ? "页面安排已确认" : "确认页面安排"}
           </Button>
@@ -38,7 +70,7 @@ export function PptOutlineStep() {
         description="每页只承担一个教学任务。调整顺序时，请留意教材知识和例题的先后关系。"
         eyebrow="当前要做：确认 PPT 页面安排"
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
-        title="7 页课堂课件"
+        title={`${String(pages.length)} 页课堂课件`}
       />
       <div className="mt-6 space-y-3">
         {pages.map((page, index) => (
@@ -52,8 +84,8 @@ export function PptOutlineStep() {
             }}
           >
             <button
-              aria-label={`拖动第 ${String(index + 1)} 页 ${page.title}`}
-              className="grid size-9 shrink-0 cursor-grab place-items-center rounded-md text-[var(--sh-ink-faint)] hover:bg-[var(--sh-surface-soft)]"
+              aria-label={`拖动第 ${String(index + 1)} 页 ${page.title}；也可使用上下方向键移动`}
+              className="grid size-9 shrink-0 cursor-grab place-items-center rounded-md text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"
               draggable
               onDragStart={() => setDragIndex(index)}
               onKeyDown={(event) => {
@@ -78,8 +110,8 @@ export function PptOutlineStep() {
                 aria-label={`第 ${String(index + 1)} 页标题`}
                 className="w-full bg-transparent font-semibold text-[var(--sh-ink-strong)] outline-none focus:rounded focus:bg-[var(--sh-brand-50)]"
                 onChange={(event) =>
-                  setPages((current) =>
-                    current.map((item) =>
+                  persistPages(
+                    pages.map((item) =>
                       item.id === page.id ? { ...item, title: event.target.value } : item,
                     ),
                   )
@@ -91,8 +123,15 @@ export function PptOutlineStep() {
             <span className="hidden rounded-full bg-[var(--sh-surface-soft)] px-3 py-1 text-xs text-[var(--sh-ink-muted)] md:block">
               {page.source}
             </span>
-            <IconButton label="更多页面操作">
-              <MoreHorizontal aria-hidden="true" />
+            <IconButton
+              disabled={pages.length <= 1}
+              label={`删除第 ${String(index + 1)} 页`}
+              onClick={() => {
+                persistPages(pages.filter((item) => item.id !== page.id));
+                setReorderMessage(`已删除${page.title}`);
+              }}
+            >
+              <Trash2 aria-hidden="true" />
             </IconButton>
           </article>
         ))}
@@ -103,11 +142,11 @@ export function PptOutlineStep() {
       <button
         className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] text-sm font-semibold text-[var(--sh-brand-600)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)]"
         onClick={() =>
-          setPages((current) => [
-            ...current,
+          persistPages([
+            ...pages,
             {
-              id: `page-${String(current.length + 1)}`,
-              title: `新页面 ${String(current.length + 1)}`,
+              id: `page-${String(Date.now())}`,
+              title: `新页面 ${String(pages.length + 1)}`,
               task: "补充一个课堂任务",
               source: "待补充",
             },

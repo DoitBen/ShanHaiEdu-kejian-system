@@ -1,12 +1,15 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { Check, ChevronRight, Clock3, Edit3, Info, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
 import type { IntroCategory, IntroOption } from "@/features/intro-options/model";
+import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { requiredItem } from "@/shared/lib/requiredItem";
+import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 
 const categories: Array<{ value: "all" | IntroCategory; label: string }> = [
   { value: "all", label: "全部 9 套" },
@@ -61,11 +64,28 @@ function OptionCard({
 }
 
 export function IntroOptionsStep() {
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const { openContextDrawer } = useWorkbenchUi();
   const [filter, setFilter] = useState<"all" | IntroCategory>("all");
-  const [selected, setSelected] = useState<IntroOption>(() =>
-    requiredItem(introOptions, 0, "默认课堂导入方案"),
-  );
-  const [adopted, setAdopted] = useState(false);
+  const draftKey = `project:${projectId}:lesson:${lessonId}:intro-options`;
+  const stored = runtime.drafts[draftKey]?.value as
+    { adopted?: boolean; selectedKey?: string } | undefined;
+  const selected =
+    introOptions.find((option) => option.key === stored?.selectedKey) ??
+    requiredItem(introOptions, 0, "默认课堂导入方案");
+  const adopted = stored?.adopted === true;
+  const saveSelection = (option: IntroOption, nextAdopted: boolean) => {
+    saveMockDraft(
+      draftKey,
+      { adopted: nextAdopted, selectedKey: option.key },
+      { lessonId, nodeKey: "intro-options", projectId },
+    );
+    updateMockNodeState(projectId, lessonId, "intro-options", {
+      status: nextAdopted ? "approved" : "review_required",
+      title: "选择课堂导入",
+    });
+  };
   const visible = useMemo(
     () =>
       filter === "all" ? introOptions : introOptions.filter((option) => option.category === filter),
@@ -76,7 +96,7 @@ export function IntroOptionsStep() {
     <div className="mx-auto max-w-[1440px] px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={adopted} onClick={() => setAdopted(true)} size="lg">
+          <Button disabled={adopted} onClick={() => saveSelection(selected, true)} size="lg">
             <Check aria-hidden="true" />
             {adopted ? "已选择此方案" : "采用这套方案并继续"}
           </Button>
@@ -116,10 +136,7 @@ export function IntroOptionsStep() {
               <OptionCard
                 active={selected.key === option.key}
                 key={option.key}
-                onSelect={() => {
-                  setSelected(option);
-                  setAdopted(false);
-                }}
+                onSelect={() => saveSelection(option, false)}
                 option={option}
               />
             ))}
@@ -138,6 +155,7 @@ export function IntroOptionsStep() {
             <button
               aria-label="编辑方案"
               className="grid size-10 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
+              onClick={() => openContextDrawer("prompt")}
               type="button"
             >
               <Edit3 aria-hidden="true" className="size-4" />

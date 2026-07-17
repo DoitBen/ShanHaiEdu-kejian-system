@@ -1,5 +1,6 @@
 import { ChevronRight, FolderOpen } from "lucide-react";
 import { NavLink, Outlet, useParams } from "react-router-dom";
+import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { cn } from "@/shared/lib/cn";
 
 const tabs = [
@@ -13,6 +14,8 @@ const tabs = [
 
 export function ProjectOverviewLayout() {
   const { projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const project = runtime.projects.find((item) => item.id === projectId);
   const base = `/app/projects/${projectId}`;
 
   return (
@@ -25,7 +28,7 @@ export function ProjectOverviewLayout() {
               项目
             </NavLink>
             <ChevronRight aria-hidden="true" className="size-4" />
-            <span className="text-[var(--sh-ink-strong)]">认识百分数</span>
+            <span className="text-[var(--sh-ink-strong)]">{project?.title ?? "项目"}</span>
           </div>
           <nav aria-label="项目导航" className="flex gap-1 overflow-x-auto">
             {tabs.map((tab) => {

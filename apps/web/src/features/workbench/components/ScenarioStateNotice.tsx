@@ -1,9 +1,46 @@
 import { AlertTriangle, CirclePause, CloudCog, MessageSquareText } from "lucide-react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { createMockTask, saveMockDraft, updateMockNodeState } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 
 export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
   const { openContextDrawer } = useWorkbenchUi();
+  const navigate = useNavigate();
+  const { lessonId = "", projectId = "", stepKey = "lesson-plan" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const resolveScenario = (
+    action: "retry-partial" | "refresh-stale" | "keep-stale" | "restart-cancelled",
+  ) => {
+    const status = action === "keep-stale" ? "approved" : "queued";
+    updateMockNodeState(projectId, lessonId, stepKey, {
+      stale_reason: null,
+      status,
+      title: "当前制作步骤",
+    });
+    saveMockDraft(
+      `project:${projectId}:lesson:${lessonId}:scenario-action`,
+      { action, nodeKey: stepKey, status },
+      { lessonId, nodeKey: stepKey, projectId },
+    );
+    if (status === "queued") {
+      createMockTask({
+        detail:
+          action === "retry-partial"
+            ? "只重新处理失败项，已完成内容保持不变"
+            : "已按当前内容创建新的处理任务",
+        node_run_id: `${projectId}:${lessonId}:${stepKey}`,
+        progress: 0,
+        project_id: projectId,
+        stage: "等待处理",
+        status: "queued",
+        title: action === "retry-partial" ? "失败项局部重试" : "内容更新任务",
+      });
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("scenario");
+    setSearchParams(next, { replace: true });
+  };
   if (scenario === "node_running") {
     return (
       <div className="flex flex-wrap items-center gap-3 border-b border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-4 py-3 text-sm">
@@ -11,7 +48,7 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
         <span className="flex-1 text-[var(--sh-ink-default)]">
           系统正在准备当前作品。可以离开页面，返回后会从最新阶段继续显示。
         </span>
-        <Button size="sm" variant="quiet">
+        <Button onClick={() => void navigate("/app/tasks")} size="sm" variant="quiet">
           查看后台任务
         </Button>
       </div>
@@ -24,7 +61,7 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
         <span className="flex-1 text-[var(--sh-ink-default)]">
           8 项已完成，1 项需要处理。已完成内容保持不变，可以只重试失败项。
         </span>
-        <Button size="sm" variant="secondary">
+        <Button onClick={() => resolveScenario("retry-partial")} size="sm" variant="secondary">
           只重试失败项
         </Button>
       </div>
@@ -38,11 +75,13 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
           <span className="flex-1 text-[var(--sh-ink-default)]">
             上游内容已批准新版本，当前作品可能需要更新。旧版本不会被自动删除。
           </span>
-          <Button size="sm">根据新内容更新</Button>
-          <Button size="sm" variant="secondary">
+          <Button onClick={() => resolveScenario("refresh-stale")} size="sm">
+            根据新内容更新
+          </Button>
+          <Button onClick={() => resolveScenario("keep-stale")} size="sm" variant="secondary">
             继续使用当前版本
           </Button>
-          <Button size="sm" variant="quiet">
+          <Button onClick={() => openContextDrawer("checks")} size="sm" variant="quiet">
             查看影响范围
           </Button>
         </div>
@@ -64,11 +103,14 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
   }
   if (scenario === "cancelled") {
     return (
-      <div className="flex items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] px-4 py-3 text-sm">
         <CirclePause aria-hidden="true" className="size-5 text-[var(--sh-ink-muted)]" />
-        <span className="text-[var(--sh-ink-default)]">
+        <span className="min-w-0 flex-1 text-[var(--sh-ink-default)]">
           本次制作已取消，已保存的草稿仍然保留。你可以修改要求后重新开始。
         </span>
+        <Button onClick={() => resolveScenario("restart-cancelled")} size="sm" variant="secondary">
+          修改要求并重新开始
+        </Button>
       </div>
     );
   }

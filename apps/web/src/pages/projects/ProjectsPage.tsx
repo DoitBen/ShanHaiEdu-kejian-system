@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Clock3, FolderPlus, Search } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { projects } from "@/shared/data/mockData";
 import { useProjectsQuery } from "@/features/projects/hooks/useProjectsQuery";
@@ -7,7 +8,14 @@ import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 
 export function ProjectsPage() {
   const projectQuery = useProjectsQuery();
+  const [search, setSearch] = useState("");
   const visibleProjects = projectQuery.data ?? projects;
+  const filteredProjects = visibleProjects.filter((project) =>
+    project.title
+      .concat(" ", project.knowledgePoint)
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
   return (
     <div className="mx-auto max-w-[1440px] px-5 py-8 md:px-10 lg:px-16">
       <FocusPageHeader
@@ -26,8 +34,10 @@ export function ProjectsPage() {
         <input
           aria-label="搜索项目"
           className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--sh-ink-faint)]"
+          onChange={(event) => setSearch(event.target.value)}
           placeholder="搜索项目或知识点"
           type="search"
+          value={search}
         />
       </div>
 
@@ -40,7 +50,7 @@ export function ProjectsPage() {
         className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
         aria-busy={projectQuery.isFetching}
       >
-        {visibleProjects.map((project, index) => (
+        {filteredProjects.map((project, index) => (
           <article
             className="group overflow-hidden rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white transition-[transform,border-color,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
             key={project.id}
@@ -96,6 +106,11 @@ export function ProjectsPage() {
           </article>
         ))}
       </div>
+      {filteredProjects.length === 0 ? (
+        <p className="mt-7 rounded-[var(--sh-radius-md)] bg-white p-8 text-center text-sm text-[var(--sh-ink-muted)]">
+          没有找到匹配的项目，请调整搜索词。
+        </p>
+      ) : null}
     </div>
   );
 }

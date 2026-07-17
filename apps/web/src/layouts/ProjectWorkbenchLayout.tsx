@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, Outlet, useParams } from "react-router-dom";
+import type { LessonSummary } from "@/entities/project/model";
+import { saveMockDraft, updateMockProject, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { cn } from "@/shared/lib/cn";
 import { IconButton } from "@/shared/ui/IconButton";
 import { ContextDrawer } from "@/features/workbench/components/ContextDrawer";
@@ -22,7 +24,13 @@ export function ProjectWorkbenchLayout() {
   const { lessonId = "", projectId = "" } = useParams();
   const { sidebarCollapsed, toggleSidebar } = useWorkbenchUi();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const runtime = useMockRuntime();
+  const project = runtime.projects.find((item) => item.id === projectId);
+  const savedLessons = runtime.drafts[`project:${projectId}:lessons`]?.value;
+  const lesson = Array.isArray(savedLessons)
+    ? (savedLessons as LessonSummary[]).find((item) => item.id === lessonId)
+    : undefined;
+  const paused = runtime.drafts[`project:${projectId}:paused`]?.value === true;
   const base = `/app/projects/${projectId}/lessons/${lessonId}/work`;
   useProjectEvents(projectId);
 
@@ -38,18 +46,27 @@ export function ProjectWorkbenchLayout() {
         </Link>
         <div className="hidden min-w-0 items-center gap-2 md:flex">
           <span className="truncate text-sm font-semibold text-[var(--sh-ink-strong)]">
-            认识百分数
+            {project?.title ?? "项目"}
           </span>
           <ChevronRight aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
-          <span className="truncate text-sm text-[var(--sh-ink-muted)]">第 1 课时</span>
+          <span className="truncate text-sm text-[var(--sh-ink-muted)]">
+            {lesson?.title ?? "当前课时"}
+          </span>
         </div>
-        <button
-          className="ml-auto hidden min-h-9 items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 text-xs font-medium hover:bg-[var(--sh-surface-soft)] sm:flex"
-          type="button"
+        <select
+          aria-label="制作方式"
+          className="ml-auto hidden min-h-9 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-xs font-medium hover:bg-[var(--sh-surface-soft)] sm:block"
+          onChange={(event) =>
+            updateMockProject(projectId, {
+              automation_mode: event.target.value as "manual" | "assisted" | "automatic",
+            })
+          }
+          value={project?.automation_mode ?? "assisted"}
         >
-          半自动
-          <ChevronRight aria-hidden="true" className="size-3.5 rotate-90" />
-        </button>
+          <option value="manual">手动</option>
+          <option value="assisted">半自动</option>
+          <option value="automatic">全自动</option>
+        </select>
         <span className="hidden text-xs text-[var(--sh-success)] lg:inline">已保存</span>
         <span className="hidden text-xs text-[var(--sh-ink-muted)] lg:inline">
           预计还需 4.20 元
@@ -57,7 +74,7 @@ export function ProjectWorkbenchLayout() {
         <IconButton
           className="text-[var(--sh-warning)]"
           label={paused ? "继续制作" : "暂停制作"}
-          onClick={() => setPaused((value) => !value)}
+          onClick={() => saveMockDraft(`project:${projectId}:paused`, !paused, { projectId })}
         >
           <CirclePause aria-hidden="true" />
         </IconButton>

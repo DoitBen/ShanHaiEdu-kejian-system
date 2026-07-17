@@ -10,6 +10,10 @@ type CreationResultsPanelProps = {
   stage: CreationStage;
   type: StudioType;
   onCandidateChange: (candidate: number) => void;
+  onDownload: () => void;
+  onModify: () => void;
+  onRegenerate: () => void;
+  savedTarget?: string;
 };
 
 const presentationPages = [
@@ -55,7 +59,11 @@ function PresentationResult() {
 
 export function CreationResultsPanel({
   candidate,
+  onDownload,
   onCandidateChange,
+  onModify,
+  onRegenerate,
+  savedTarget,
   stage,
   type,
 }: CreationResultsPanelProps) {
@@ -94,20 +102,20 @@ export function CreationResultsPanel({
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button disabled={stage === "running"} variant="secondary">
+        <Button disabled={stage === "running"} onClick={onModify} variant="secondary">
           提出修改
         </Button>
-        <Button disabled={stage === "running"} variant="quiet">
+        <Button disabled={stage === "running"} onClick={onRegenerate} variant="quiet">
           重新生成
         </Button>
-        <Button disabled={stage === "running"} variant="quiet">
+        <Button disabled={stage === "running"} onClick={onDownload} variant="quiet">
           <Download aria-hidden="true" />
-          下载
+          下载示例文件
         </Button>
       </div>
       {stage === "saved" ? (
         <p className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-4 text-sm font-semibold text-[var(--sh-success)]">
-          已保存到“认识百分数 · 第 1 课时 · 项目通用教学图片”
+          已保存到“{savedTarget ?? "目标项目"}”，可在项目的素材与成果中查看。
         </p>
       ) : null}
     </section>

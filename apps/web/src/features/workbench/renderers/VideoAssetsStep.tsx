@@ -1,6 +1,8 @@
 import { ArrowRight, CheckCircle2, Image, RefreshCw } from "lucide-react";
-import { Link } from "react-router-dom";
-import { demoProjectId } from "@/shared/data/mockData";
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button, buttonVariants } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -13,13 +15,16 @@ const assets = [
 ];
 
 export function VideoAssetsStep() {
+  const { lessonId = "", projectId = "" } = useParams();
+  const [message, setMessage] = useState("");
+  const { openContextDrawer } = useWorkbenchUi();
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
           <Link
             className={buttonVariants({ size: "lg" })}
-            to={`/app/creation/batches/video-assets-${demoProjectId}`}
+            to={`/app/creation/batches/video-assets-${projectId}?sourceProjectId=${encodeURIComponent(projectId)}&lessonId=${encodeURIComponent(lessonId)}`}
           >
             去图片创作台
             <ArrowRight aria-hidden="true" />
@@ -58,12 +63,29 @@ export function VideoAssetsStep() {
         ))}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button variant="secondary">
+        <Button
+          onClick={() => {
+            saveMockDraft(
+              `project:${projectId}:lesson:${lessonId}:video-assets-check`,
+              { checkedAt: new Date().toISOString(), ready: 2, required: 2 },
+              { lessonId, nodeKey: "video-assets", projectId },
+            );
+            setMessage("资产清单已重新检查：2 类已准备，2 类等待生成。");
+          }}
+          variant="secondary"
+        >
           <RefreshCw aria-hidden="true" />
           重新检查资产清单
         </Button>
-        <Button variant="quiet">检查待生成内容</Button>
+        <Button onClick={() => openContextDrawer("checks")} variant="quiet">
+          检查待生成内容
+        </Button>
       </div>
+      {message ? (
+        <p className="mt-3 text-sm font-medium text-[var(--sh-success)]" role="status">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

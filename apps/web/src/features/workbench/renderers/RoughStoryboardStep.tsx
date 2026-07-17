@@ -1,5 +1,7 @@
 import { Check, Clock3, GripVertical, Image, Plus } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { reorderItem } from "@/shared/lib/reorderItem";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -39,18 +41,40 @@ const beats = [
 ];
 
 export function RoughStoryboardStep() {
-  const [approved, setApproved] = useState(false);
-  const [items, setItems] = useState(beats);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:rough-storyboard`;
+  const stored = runtime.drafts[draftKey]?.value as
+    { approved?: boolean; items?: typeof beats } | undefined;
+  const [approved, setApproved] = useState(stored?.approved === true);
+  const [items, setItems] = useState(() =>
+    Array.isArray(stored?.items) && stored.items.length > 0 ? stored.items : beats,
+  );
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [reorderMessage, setReorderMessage] = useState("");
+  const persist = (nextItems: typeof beats, nextApproved: boolean) => {
+    setItems(nextItems);
+    setApproved(nextApproved);
+    saveMockDraft(
+      draftKey,
+      { approved: nextApproved, items: nextItems },
+      { lessonId, nodeKey: "rough-storyboard", projectId },
+    );
+    updateMockNodeState(projectId, lessonId, "rough-storyboard", {
+      status: nextApproved ? "approved" : "review_required",
+      title: "安排故事镜头",
+    });
+  };
   const moveBeat = (from: number, to: number) => {
     if (from === to || to < 0 || to >= items.length) return;
-    setItems((current) => reorderItem(current, from, to));
+    persist(reorderItem(items, from, to), false);
+    setReorderMessage(`已将故事节拍移到第 ${String(to + 1)} 位`);
   };
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)} size="lg">
+          <Button disabled={approved} onClick={() => persist(items, true)} size="lg">
             <Check aria-hidden="true" />
             {approved ? "故事镜头已确认" : "确认故事镜头"}
           </Button>
@@ -58,7 +82,7 @@ export function RoughStoryboardStep() {
         description="先检查故事节拍、总时长和资产需求；这里不出现模型指令和逐秒运镜。"
         eyebrow="当前要做：安排故事镜头"
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
-        title="5 个故事节拍 · 55 秒"
+        title={`${String(items.length)} 个故事节拍 · 55 秒`}
       />
       <div className="mt-8 overflow-x-auto pb-5">
         <div className="flex min-w-[980px] items-stretch gap-3">
@@ -76,8 +100,8 @@ export function RoughStoryboardStep() {
                 {index + 1}
               </div>
               <button
-                aria-label={`拖动${beat.title}`}
-                className="ml-auto text-[var(--sh-ink-faint)]"
+                aria-label={`拖动${beat.title}；也可使用左右方向键移动`}
+                className="ml-auto grid size-9 place-items-center rounded-md text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"
                 draggable
                 onDragStart={() => setDragIndex(index)}
                 onKeyDown={(event) => {
@@ -102,7 +126,15 @@ export function RoughStoryboardStep() {
               <textarea
                 aria-label={`${beat.title}主要事件`}
                 className="mt-3 min-h-24 flex-1 resize-none rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 text-sm leading-6 outline-none focus:border-[var(--sh-brand-500)] focus:bg-white"
-                defaultValue={beat.event}
+                onChange={(event) =>
+                  persist(
+                    items.map((item, itemIndex) =>
+                      itemIndex === index ? { ...item, event: event.target.value } : item,
+                    ),
+                    false,
+                  )
+                }
+                value={beat.event}
               />
               <p className="mt-4 flex items-start gap-1.5 text-xs leading-5 text-[var(--sh-ink-muted)]">
                 <Image aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
@@ -112,18 +144,24 @@ export function RoughStoryboardStep() {
           ))}
         </div>
       </div>
+      <p aria-live="polite" className="sr-only">
+        {reorderMessage}
+      </p>
       <button
         className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] px-4 text-sm font-semibold text-[var(--sh-brand-600)] hover:bg-[var(--sh-brand-50)]"
         onClick={() =>
-          setItems((current) => [
-            ...current,
-            {
-              time: "待安排",
-              title: `新增故事节拍 ${String(current.length + 1)}`,
-              event: "补充这个节拍中可被观察到的主要事件。",
-              assets: "待补充资产",
-            },
-          ])
+          persist(
+            [
+              ...items,
+              {
+                time: "待安排",
+                title: `新增故事节拍 ${String(items.length + 1)}`,
+                event: "补充这个节拍中可被观察到的主要事件。",
+                assets: "待补充资产",
+              },
+            ],
+            false,
+          )
         }
         type="button"
       >

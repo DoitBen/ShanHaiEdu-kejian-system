@@ -25,7 +25,17 @@ npm run generate:api
 npm run dev
 ```
 
-浏览器访问 `http://localhost:5173/app`。开发环境未指定配置时默认启用 Mock。
+浏览器访问 `http://localhost:5173/app`。开发环境未指定配置时默认启用 Mock，并会先进入登录页。
+
+Mock 模式提供两组固定演示账号：
+
+- 教师：`lin.teacher@example.edu / teacher-demo`
+- 管理员：`admin@example.edu / admin-demo`
+
+演示登录只在 Vite 开发环境且 `VITE_API_MODE=mock` 时开放。`real` 模式不会接受演示账号；真实认证尚未接入时会安全阻断登录。
+
+项目、教材文件元数据、草稿、节点、任务、成果版本和保存冲突统一保存在浏览器
+`localStorage` 中，可跨路由和刷新恢复。Mock 数据由同一浏览器中的两组演示账号共享，不提供账号级数据隔离；浏览器角色门禁只用于演示导航，不能替代服务端身份认证和资源授权。
 
 ## 环境变量
 
@@ -47,17 +57,12 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run verify:production-build
 npm run storybook
 npm run build:storybook
 ```
 
-Playwright 使用本地前端服务。先在一个终端运行：
-
-```powershell
-npm run dev -- --host 127.0.0.1 --port 4175
-```
-
-再在另一个终端运行：
+Playwright 默认自行启动并关闭隔离的本地前端服务，直接运行：
 
 ```powershell
 npm run test:e2e
@@ -69,8 +74,9 @@ npm run test:e2e
 
 - Mock Service Worker 只在开发模式且 `VITE_API_MODE=mock` 时动态加载；
 - 生产构建不会启动或引用 Mock Worker；
-- 核心 Mock 端点覆盖项目、工作台、三类九套、提示词、创作包、生成任务、保存冲突和 SSE；
-- 真实模式使用 Cookie 会话、`Idempotency-Key`、`If-Match` 和统一错误包；
+- 上传教材目前只保存文件名、大小和类型等元数据，不读取或解析教材正文；
+- 核心 Mock 端点和本地运行时覆盖项目、教材元数据、工作台、三类九套、提示词、创作包、生成任务、成果版本、保存冲突和模拟事件更新；
+- API 客户端已支持 Cookie、`Idempotency-Key`、`If-Match` 和统一错误包，但真实认证、上传和完整业务联调仍依赖后端，不得把当前 Mock 闭环描述为真实生产闭环；
 - SSE 只触发 TanStack Query 刷新，不直接拼装业务对象。
 
 ## 目录结构

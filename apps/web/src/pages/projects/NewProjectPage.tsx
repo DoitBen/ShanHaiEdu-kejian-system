@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { createProject } from "@/features/projects/api/projectsApi";
 import { projectKeys } from "@/features/projects/hooks/useProjectsQuery";
+import { apiConfig } from "@/shared/api/config";
+import { addMockTextbookFile } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 
@@ -24,6 +26,7 @@ export function NewProjectPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState("");
   const createProjectMutation = useMutation({ mutationFn: createProject });
   const {
     formState: { errors, isSubmitting },
@@ -39,6 +42,10 @@ export function NewProjectPage() {
   });
 
   const submit = handleSubmit(async (values) => {
+    if (!file) {
+      setFileError("请选择教材 PDF");
+      return;
+    }
     const project = await createProjectMutation.mutateAsync({
       title: values.title,
       knowledge_point: values.knowledgePoint,
@@ -46,9 +53,37 @@ export function NewProjectPage() {
       textbook_edition: values.textbookEdition,
       automation_mode: values.automationMode,
     });
+    if (apiConfig.mode === "mock") {
+      addMockTextbookFile(project.id, {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        lastModified: file.lastModified,
+      });
+    }
     await queryClient.invalidateQueries({ queryKey: projectKeys.all });
     await navigate(`/app/projects/${project.id}/materials`);
   });
+
+  const selectFile = (nextFile: File | null) => {
+    if (!nextFile) {
+      setFile(null);
+      setFileError("");
+      return;
+    }
+    if (nextFile.type !== "application/pdf" || !nextFile.name.toLowerCase().endsWith(".pdf")) {
+      setFile(null);
+      setFileError("只支持 PDF 教材文件");
+      return;
+    }
+    if (nextFile.size > 100 * 1024 * 1024) {
+      setFile(null);
+      setFileError("教材文件不能超过 100 MB");
+      return;
+    }
+    setFile(nextFile);
+    setFileError("");
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
@@ -184,7 +219,7 @@ export function NewProjectPage() {
                 <button
                   aria-label="移除教材文件"
                   className="grid size-9 place-items-center rounded-md hover:bg-white"
-                  onClick={() => setFile(null)}
+                  onClick={() => selectFile(null)}
                   type="button"
                 >
                   <X aria-hidden="true" className="size-4" />
@@ -203,13 +238,24 @@ export function NewProjectPage() {
               <strong className="mt-4 text-sm text-[var(--sh-ink-strong)]">选择教材 PDF</strong>
               <span className="mt-1 text-xs text-[var(--sh-ink-muted)]">单个文件不超过 100 MB</span>
               <input
+                aria-describedby={fileError ? "textbook-file-error" : undefined}
                 accept="application/pdf"
                 className="sr-only"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                onChange={(event) => selectFile(event.target.files?.[0] ?? null)}
                 type="file"
               />
             </label>
           )}
+
+          {fileError ? (
+            <p
+              className="mt-3 text-sm font-medium text-[var(--sh-danger)]"
+              id="textbook-file-error"
+              role="alert"
+            >
+              {fileError}
+            </p>
+          ) : null}
 
           <Button
             className="mt-6 w-full"

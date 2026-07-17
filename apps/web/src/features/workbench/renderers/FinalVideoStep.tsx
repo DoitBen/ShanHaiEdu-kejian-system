@@ -1,17 +1,40 @@
 import { Check, Download, FileCheck2, Music, Subtitles, Volume2 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
+import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import {
+  createMockTask,
+  saveMockDraft,
+  updateMockNodeState,
+  useMockRuntime,
+} from "@/shared/api/mocks/runtime";
+import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
 export function FinalVideoStep() {
-  const [approved, setApproved] = useState(false);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const approved =
+    runtime.nodeStates[`${projectId}:${lessonId}:final-video`]?.status === "approved";
+  const [message, setMessage] = useState("");
+  const { openContextDrawer } = useWorkbenchUi();
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)} size="lg">
+          <Button
+            disabled={approved}
+            onClick={() =>
+              updateMockNodeState(projectId, lessonId, "final-video", {
+                status: "approved",
+                title: "合成完整视频",
+              })
+            }
+            size="lg"
+          >
             <Check aria-hidden="true" />
             {approved ? "成片已确认" : "确认成片"}
           </Button>
@@ -47,13 +70,53 @@ export function FinalVideoStep() {
         })}
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
-        <Button variant="secondary">
+        <Button
+          onClick={() =>
+            downloadExampleFile(
+              "果汁标签侦探_预览说明.txt",
+              "课堂导入视频预览\n时长：00:55\n画幅：16:9\n包含旁白、音乐与字幕检查结果。",
+            )
+          }
+          variant="secondary"
+        >
           <Download aria-hidden="true" />
-          下载预览
+          下载预览说明
         </Button>
-        <Button variant="quiet">查看质量报告</Button>
-        <Button variant="quiet">重新合成</Button>
+        <Button onClick={() => openContextDrawer("checks")} variant="quiet">
+          查看质量报告
+        </Button>
+        <Button
+          onClick={() => {
+            const task = createMockTask({
+              detail: "正在重新合成旁白、字幕和已采用片段",
+              node_run_id: null,
+              progress: 18,
+              project_id: projectId,
+              stage: "合成声音与字幕",
+              status: "running",
+              title: "课堂导入视频重新合成",
+            });
+            saveMockDraft(
+              `project:${projectId}:lesson:${lessonId}:final-video-task`,
+              { taskId: task.id },
+              { lessonId, nodeKey: "final-video", projectId },
+            );
+            updateMockNodeState(projectId, lessonId, "final-video", {
+              status: "running",
+              title: "合成完整视频",
+            });
+            setMessage("重新合成任务已加入任务中心。");
+          }}
+          variant="quiet"
+        >
+          重新合成
+        </Button>
       </div>
+      {message ? (
+        <p className="mt-3 text-sm font-medium text-[var(--sh-success)]" role="status">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

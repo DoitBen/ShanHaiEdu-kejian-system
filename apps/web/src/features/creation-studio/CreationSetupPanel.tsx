@@ -6,10 +6,21 @@ type CreationSetupPanelProps = {
   config: StudioConfig;
   description: string;
   descriptionLabel: string;
+  settings: CreationSettings;
   type: StudioType;
   onAdvanced: () => void;
+  onDescriptionChange: (description: string) => void;
   onPrompt: () => void;
+  onSettingsChange: (settings: Partial<CreationSettings>) => void;
   onStart: () => void;
+};
+
+export type CreationSettings = {
+  candidateCount: string;
+  duration: string;
+  ratio: string;
+  referenceName: string;
+  style: string;
 };
 
 export function CreationSetupPanel({
@@ -17,8 +28,11 @@ export function CreationSetupPanel({
   description,
   descriptionLabel,
   onAdvanced,
+  onDescriptionChange,
   onPrompt,
+  onSettingsChange,
   onStart,
+  settings,
   type,
 }: CreationSetupPanelProps) {
   const Icon = config.icon;
@@ -41,49 +55,73 @@ export function CreationSetupPanel({
         </span>
         <textarea
           className="mt-2 min-h-36 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-4 leading-7 outline-none focus:border-[var(--sh-brand-500)]"
-          defaultValue={description}
+          onChange={(event) => onDescriptionChange(event.target.value)}
+          value={description}
         />
       </label>
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">画面风格</span>
-          <select className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm">
-            <option>纸艺微缩</option>
-            <option>清透实物插画</option>
-            <option>柔和黏土</option>
+          <select
+            className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+            onChange={(event) => onSettingsChange({ style: event.target.value })}
+            value={settings.style}
+          >
+            <option value="paper">纸艺微缩</option>
+            <option value="illustration">清透实物插画</option>
+            <option value="clay">柔和黏土</option>
           </select>
         </label>
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">比例</span>
-          <select className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm">
-            <option>16:9</option>
-            <option>1:1</option>
-            <option>4:3</option>
+          <select
+            className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+            onChange={(event) => onSettingsChange({ ratio: event.target.value })}
+            value={settings.ratio}
+          >
+            <option value="16:9">16:9</option>
+            <option value="1:1">1:1</option>
+            <option value="4:3">4:3</option>
           </select>
         </label>
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">数量</span>
-          <select className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm">
-            <option>3 个候选</option>
-            <option>2 个候选</option>
-            <option>4 个候选</option>
+          <select
+            className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+            onChange={(event) => onSettingsChange({ candidateCount: event.target.value })}
+            value={settings.candidateCount}
+          >
+            <option value="3">3 个候选</option>
+            <option value="2">2 个候选</option>
+            <option value="4">4 个候选</option>
           </select>
         </label>
         {type === "video" ? (
           <label>
             <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">持续时间</span>
-            <select className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm">
-              <option>10 秒</option>
-              <option>15 秒</option>
+            <select
+              className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+              onChange={(event) => onSettingsChange({ duration: event.target.value })}
+              value={settings.duration}
+            >
+              <option value="10">10 秒</option>
+              <option value="15">15 秒</option>
             </select>
           </label>
         ) : (
           <label className="flex min-h-16 cursor-pointer items-end">
             <span className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] text-sm font-semibold text-[var(--sh-brand-600)]">
               <ImagePlus aria-hidden="true" className="size-4" />
-              添加参考图
+              {settings.referenceName || "添加参考图"}
             </span>
-            <input className="sr-only" type="file" />
+            <input
+              accept="image/*"
+              className="sr-only"
+              onChange={(event) =>
+                onSettingsChange({ referenceName: event.target.files?.[0]?.name ?? "" })
+              }
+              type="file"
+            />
           </label>
         )}
       </div>

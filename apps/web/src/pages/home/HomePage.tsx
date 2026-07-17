@@ -1,9 +1,12 @@
 import { ArrowRight, Image, PlaySquare, Presentation, Sparkles, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
-import { demoLessonId, demoProjectId, projects, taskItems } from "@/shared/data/mockData";
+import type { LessonSummary } from "@/entities/project/model";
+import { useProjectsQuery } from "@/features/projects/hooks/useProjectsQuery";
+import { useMockRuntime } from "@/shared/api/mocks/runtime";
+import { useMockSession } from "@/shared/auth/mockAuth";
+import { demoLessonId } from "@/shared/data/mockData";
 import { Button, buttonVariants } from "@/shared/ui/Button";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
-import { requiredItem } from "@/shared/lib/requiredItem";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
 import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
 
@@ -32,14 +35,25 @@ const creativeEntries = [
 ];
 
 export function HomePage() {
-  const currentProject = requiredItem(projects, 0, "默认项目");
+  const session = useMockSession();
+  const runtime = useMockRuntime();
+  const projectQuery = useProjectsQuery();
+  const currentProject = projectQuery.data?.[0];
+  const currentLessonDraft = currentProject
+    ? runtime.drafts[`project:${currentProject.id}:lessons`]?.value
+    : undefined;
+  const currentLessonId = Array.isArray(currentLessonDraft)
+    ? ((currentLessonDraft as LessonSummary[])[0]?.id ?? demoLessonId)
+    : demoLessonId;
 
   return (
     <div className="bg-[var(--sh-surface-canvas)]">
       <section className="overflow-hidden border-b border-[var(--sh-line-subtle)] bg-[image:var(--sh-hero-gradient)]">
         <div className="mx-auto grid min-h-[400px] max-w-[1440px] items-center gap-10 px-5 py-12 md:grid-cols-[0.92fr_1.08fr] md:px-10 lg:px-16">
           <div className="max-w-xl">
-            <p className="mb-3 text-sm font-semibold text-[var(--sh-brand-600)]">林老师，上午好</p>
+            <p className="mb-3 text-sm font-semibold text-[var(--sh-brand-600)]">
+              {session?.user.name ?? "老师"}，你好
+            </p>
             <h1 className="text-[36px] font-bold leading-[1.2] text-[var(--sh-ink-strong)] md:text-[42px]">
               把一份教材，变成完整的课堂作品
             </h1>
@@ -54,7 +68,7 @@ export function HomePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
-                <Link to={`/app/projects/${demoProjectId}`}>
+                <Link to={currentProject ? `/app/projects/${currentProject.id}` : "/app/projects"}>
                   继续上次创作
                   <ArrowRight aria-hidden="true" />
                 </Link>
@@ -95,40 +109,49 @@ export function HomePage() {
               查看全部项目
             </Link>
           </div>
-          <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] bg-white shadow-[var(--sh-shadow-card)] md:grid-cols-[0.78fr_1.22fr]">
-            <div className="bg-[var(--sh-brand-50)] p-6 md:p-8">
-              <PercentSlidePreview compact />
-            </div>
-            <div className="flex flex-col justify-center p-6 md:p-9">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-medium text-[var(--sh-ink-muted)]">
-                  {currentProject.grade} · {currentProject.textbookEdition}
-                </span>
-                <StatusBadge status="review_required" />
+          {currentProject ? (
+            <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] bg-white shadow-[var(--sh-shadow-card)] md:grid-cols-[0.78fr_1.22fr]">
+              <div className="bg-[var(--sh-brand-50)] p-6 md:p-8">
+                <PercentSlidePreview compact />
               </div>
-              <h3 className="mt-3 text-2xl font-bold text-[var(--sh-ink-strong)]">
-                {currentProject.title}
-              </h3>
-              <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
-                {currentProject.currentLesson}
-              </p>
-              <div className="mt-6 border-l-2 border-[var(--sh-brand-300)] pl-4">
-                <p className="text-xs font-semibold text-[var(--sh-brand-600)]">下一件事</p>
-                <p className="mt-1 font-medium text-[var(--sh-ink-strong)]">
-                  {currentProject.nextAction}
+              <div className="flex flex-col justify-center p-6 md:p-9">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-sm font-medium text-[var(--sh-ink-muted)]">
+                    {currentProject.grade} · {currentProject.textbookEdition}
+                  </span>
+                  <StatusBadge status="review_required" />
+                </div>
+                <h3 className="mt-3 text-2xl font-bold text-[var(--sh-ink-strong)]">
+                  {currentProject.title}
+                </h3>
+                <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
+                  {currentProject.currentLesson}
                 </p>
+                <div className="mt-6 border-l-2 border-[var(--sh-brand-300)] pl-4">
+                  <p className="text-xs font-semibold text-[var(--sh-brand-600)]">下一件事</p>
+                  <p className="mt-1 font-medium text-[var(--sh-ink-strong)]">
+                    {currentProject.nextAction}
+                  </p>
+                </div>
+                <div className="mt-7">
+                  <Link
+                    className={buttonVariants({ size: "lg" })}
+                    to={`/app/projects/${currentProject.id}/lessons/${currentLessonId}/work/lesson-plan`}
+                  >
+                    继续制作
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-              <div className="mt-7">
-                <Link
-                  className={buttonVariants({ size: "lg" })}
-                  to={`/app/projects/${currentProject.id}/lessons/${demoLessonId}/work/lesson-plan`}
-                >
-                  继续制作
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </div>
+            </article>
+          ) : (
+            <div className="rounded-[var(--sh-radius-md)] bg-white p-8 text-center">
+              <p className="text-sm text-[var(--sh-ink-muted)]">还没有项目，从教材开始创建。</p>
+              <Link className={buttonVariants({ className: "mt-4" })} to="/app/projects/new">
+                创建项目
+              </Link>
             </div>
-          </article>
+          )}
         </section>
 
         <section aria-labelledby="creative-title">
@@ -175,7 +198,7 @@ export function HomePage() {
             等待处理
           </h2>
           <div className="mt-5 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white px-5">
-            {taskItems.map((task) => (
+            {runtime.tasks.map((task) => (
               <Link
                 className="flex flex-wrap items-center gap-4 py-5 hover:text-[var(--sh-brand-600)]"
                 key={task.id}
@@ -186,7 +209,12 @@ export function HomePage() {
                   <p className="font-semibold text-[var(--sh-ink-strong)]">{task.title}</p>
                   <p className="mt-0.5 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
                 </div>
-                <span className="text-xs text-[var(--sh-ink-faint)]">{task.time}</span>
+                <span className="text-xs text-[var(--sh-ink-faint)]">
+                  {new Intl.DateTimeFormat("zh-CN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }).format(new Date(task.updated_at))}
+                </span>
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             ))}

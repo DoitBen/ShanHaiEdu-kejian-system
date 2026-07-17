@@ -11,5 +11,15 @@ export default defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: {
+    command: "npm run dev -- --host 127.0.0.1 --port 4175 --strictPort",
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "1",
+    timeout: 120_000,
+    url: "http://127.0.0.1:4175/login",
+  },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "edge", use: { ...devices["Desktop Edge"], channel: "msedge" } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
 });

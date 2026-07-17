@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { FineStoryboardStep } from "@/features/workbench/renderers/FineStoryboardStep";
 import { FinalVideoStep } from "@/features/workbench/renderers/FinalVideoStep";
@@ -15,6 +15,7 @@ import { VideoAssetsStep } from "@/features/workbench/renderers/VideoAssetsStep"
 import { VideoStyleStep } from "@/features/workbench/renderers/VideoStyleStep";
 import { ScenarioStateNotice } from "@/features/workbench/components/ScenarioStateNotice";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { buttonVariants } from "@/shared/ui/Button";
 
 const MaterialsStep = () => <PreparationStep type="materials" />;
 const LessonDivisionStep = () => <PreparationStep type="lesson-division" />;
@@ -39,13 +40,21 @@ const nodeRendererRegistry: Record<string, ComponentType> = {
 };
 
 export function WorkStepPage() {
-  const { stepKey = "lesson-plan" } = useParams();
+  const { projectId = "", stepKey = "lesson-plan" } = useParams();
   const [searchParams] = useSearchParams();
   const scenario = searchParams.get("scenario");
   const Renderer = nodeRendererRegistry[stepKey];
   if (scenario === "forbidden") {
     return (
       <EmptyState
+        action={
+          <Link
+            className={buttonVariants({ variant: "secondary" })}
+            to={`/app/projects/${projectId}`}
+          >
+            返回项目
+          </Link>
+        }
         description="你当前没有查看或修改这项作品的权限。如需继续，请联系项目负责人调整权限。"
         icon={LockKeyhole}
         title="没有访问权限"

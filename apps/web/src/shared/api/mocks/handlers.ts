@@ -4,8 +4,13 @@ import {
   mockEnvelope as envelope,
   mockIntroOptions as introOptions,
   mockNow as now,
-  mockProjects,
 } from "@/shared/api/mocks/fixtures";
+import {
+  createMockProject,
+  getMockProject,
+  getMockRuntimeState,
+  updateMockProject,
+} from "@/shared/api/mocks/runtime";
 import { demoLessonId, demoProjectId } from "@/shared/data/mockData";
 
 export const handlers = [
@@ -15,7 +20,7 @@ export const handlers = [
   http.get(`${apiConfig.baseUrl}/projects`, async () => {
     await delay(80);
     return HttpResponse.json({
-      data: { items: mockProjects },
+      data: { items: getMockRuntimeState().projects },
       meta: { next_cursor: null },
       request_id: "req_mock_projects",
     });
@@ -28,37 +33,79 @@ export const handlers = [
       textbook_edition?: string | null;
       automation_mode?: "manual" | "assisted" | "automatic";
     };
-    return HttpResponse.json(
-      envelope(
-        {
-          ...mockProjects[0],
-          id: crypto.randomUUID(),
-          title: body.title,
-          knowledge_point: body.knowledge_point,
-          grade: body.grade ?? null,
-          textbook_edition: body.textbook_edition ?? null,
-          automation_mode: body.automation_mode ?? "assisted",
-          status: "draft" as const,
-        },
-        "req_mock_create_project",
-      ),
-      { status: 201 },
-    );
+    const project = createMockProject(body);
+    return HttpResponse.json(envelope(project, "req_mock_create_project"), { status: 201 });
   }),
   http.get(`${apiConfig.baseUrl}/projects/:projectId`, ({ params }) => {
-    const project = mockProjects.find((item) => item.id === params.projectId) ?? mockProjects[0];
+    const project = getMockProject(String(params.projectId));
+    if (!project) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "PROJECT_NOT_FOUND",
+            message: "项目不存在",
+            retryable: false,
+          },
+          request_id: "req_mock_project_not_found",
+        },
+        { status: 404 },
+      );
+    }
     return HttpResponse.json(envelope(project, "req_mock_project"), {
       headers: { ETag: '"project-v3"' },
     });
   }),
-  http.patch(`${apiConfig.baseUrl}/projects/:projectId`, async ({ request }) => {
-    const body = (await request.json()) as { title?: string; automation_mode?: string };
-    return HttpResponse.json(
-      envelope({ ...mockProjects[0], ...body, updated_at: now }, "req_mock_update_project"),
-    );
+  http.patch(`${apiConfig.baseUrl}/projects/:projectId`, async ({ params, request }) => {
+    const body = (await request.json()) as {
+      title?: string;
+      knowledge_point?: string;
+      grade?: string | null;
+      textbook_edition?: string | null;
+      automation_mode?: "manual" | "assisted" | "automatic";
+    };
+    const project = updateMockProject(String(params.projectId), body);
+    if (!project) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "PROJECT_NOT_FOUND",
+            message: "项目不存在",
+            retryable: false,
+          },
+          request_id: "req_mock_update_project_not_found",
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(envelope(project, "req_mock_update_project"));
   }),
-  http.get(`${apiConfig.baseUrl}/projects/:projectId/workflow`, ({ request }) => {
+  http.get(`${apiConfig.baseUrl}/projects/:projectId/workflow`, ({ params, request }) => {
     const scenario = new URL(request.url).searchParams.get("scenario");
+    const projectId = String(params.projectId);
+    const project = getMockProject(projectId);
+    if (!project) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "PROJECT_NOT_FOUND",
+            message: "项目不存在",
+            retryable: false,
+          },
+          request_id: "req_mock_workflow_project_not_found",
+        },
+        { status: 404 },
+      );
+    }
+    const runtime = getMockRuntimeState();
+    const savedLessons = runtime.drafts[`project:${projectId}:lessons`]?.value;
+    const projectLessons = Array.isArray(savedLessons)
+      ? (savedLessons as Array<{ id: string; title: string }>).map(({ id, title }) => ({
+          id,
+          title,
+        }))
+      : projectId === demoProjectId
+        ? [{ id: demoLessonId, title: "第 1 课时 · 百分数的意义" }]
+        : [];
     const lessonPlanStatus =
       scenario === "node_running"
         ? "running"
@@ -67,20 +114,27 @@ export const handlers = [
           : scenario === "node_stale"
             ? "stale"
             : "review_required";
+    const nodeRuns = Object.values(runtime.nodeStates)
+      .filter((node) => node.project_id === projectId)
+      .map((node) => ({
+        id: node.id,
+        node_key: node.node_key,
+        stale_reason: node.stale_reason,
+        status: node.status,
+        title: node.title,
+      }));
+    const scenarioNode = nodeRuns.find((node) => node.node_key === "lesson-plan");
+    if (scenarioNode && scenario) {
+      scenarioNode.status = lessonPlanStatus;
+      scenarioNode.stale_reason =
+        scenario === "node_stale" ? { summary: "课时范围已批准新版本" } : null;
+    }
     return HttpResponse.json(
       envelope(
         {
-          project: mockProjects[0],
-          lessons: [{ id: demoLessonId, title: "第 1 课时 · 百分数的意义" }],
-          node_runs: [
-            {
-              id: "01960000-0000-7000-8000-000000000201",
-              node_key: "lesson-plan",
-              title: "生成教案",
-              status: lessonPlanStatus,
-              stale_reason: scenario === "node_stale" ? { summary: "课时范围已批准新版本" } : null,
-            },
-          ],
+          project,
+          lessons: projectLessons,
+          node_runs: nodeRuns,
         },
         "req_mock_workflow",
       ),

@@ -1,5 +1,9 @@
 import { Check, Download, RefreshCw, WandSparkles } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
+import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -70,8 +74,21 @@ function CoverVisual({
 }
 
 export function PptCoverStep() {
-  const [selectedId, setSelectedId] = useState(1);
-  const [approved, setApproved] = useState(false);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:ppt-cover`;
+  const saved = runtime.drafts[draftKey]?.value as { selectedId?: number } | undefined;
+  const selectedId = saved?.selectedId ?? 1;
+  const approved = runtime.nodeStates[`${projectId}:${lessonId}:ppt-cover`]?.status === "approved";
+  const [message, setMessage] = useState("");
+  const { openContextDrawer } = useWorkbenchUi();
+  const selectCover = (nextId: number) => {
+    saveMockDraft(draftKey, { selectedId: nextId }, { lessonId, nodeKey: "ppt-cover", projectId });
+    updateMockNodeState(projectId, lessonId, "ppt-cover", {
+      status: "review_required",
+      title: "设计封面",
+    });
+  };
   const selected =
     candidates.find((candidate) => candidate.id === selectedId) ??
     requiredItem(candidates, 0, "默认封面候选");
@@ -79,7 +96,21 @@ export function PptCoverStep() {
     <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)} size="lg">
+          <Button
+            disabled={approved}
+            onClick={() => {
+              saveMockDraft(
+                draftKey,
+                { selectedId },
+                { lessonId, nodeKey: "ppt-cover", projectId },
+              );
+              updateMockNodeState(projectId, lessonId, "ppt-cover", {
+                status: "approved",
+                title: "设计封面",
+              });
+            }}
+            size="lg"
+          >
             <Check aria-hidden="true" />
             {approved ? "封面已采用" : "采用这张封面并继续"}
           </Button>
@@ -104,8 +135,8 @@ export function PptCoverStep() {
               className={`w-full rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${selectedId === candidate.id ? "border-[var(--sh-brand-500)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)]"}`}
               key={candidate.id}
               onClick={() => {
-                setSelectedId(candidate.id);
-                setApproved(false);
+                selectCover(candidate.id);
+                setMessage(`已切换到“${candidate.label}”候选`);
               }}
               type="button"
             >
@@ -118,19 +149,40 @@ export function PptCoverStep() {
         </aside>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button variant="secondary">
+        <Button onClick={() => openContextDrawer("prompt")} variant="secondary">
           <WandSparkles aria-hidden="true" />
           提出修改
         </Button>
-        <Button variant="quiet">
+        <Button
+          onClick={() => {
+            const nextId = (selectedId % candidates.length) + 1;
+            selectCover(nextId);
+            setMessage("已生成并切换到新的封面候选");
+          }}
+          variant="quiet"
+        >
           <RefreshCw aria-hidden="true" />
           重新生成
         </Button>
-        <Button variant="quiet">
+        <Button
+          onClick={() =>
+            downloadExampleFile(
+              `认识百分数_封面候选${String(selectedId)}.svg`,
+              `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#17324d"/><circle cx="1030" cy="170" r="90" fill="#f4bf4f"/><text x="110" y="280" fill="white" font-size="76" font-family="sans-serif" font-weight="700">认识百分数</text><text x="110" y="370" fill="#d9e8f5" font-size="34" font-family="sans-serif">${selected.label}</text></svg>`,
+              "image/svg+xml;charset=utf-8",
+            )
+          }
+          variant="quiet"
+        >
           <Download aria-hidden="true" />
           下载预览
         </Button>
       </div>
+      {message ? (
+        <p className="mt-3 text-sm font-medium text-[var(--sh-success)]" role="status">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

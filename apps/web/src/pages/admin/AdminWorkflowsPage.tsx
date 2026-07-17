@@ -1,9 +1,40 @@
 import { AlertTriangle, CheckCircle2, GripVertical, Plus, Save } from "lucide-react";
 import { useState } from "react";
+import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 
-const steps = [
+const WORKFLOW_DRAFT_KEY = "admin.workflow.editor";
+const contextOptions = ["批准课时范围", "教材页码证据", "批准教案", "教师偏好"];
+
+type WorkflowStep = {
+  id: string;
+  name: string;
+  capability: string;
+  confirmation: string;
+  budget: string;
+  retry: string;
+  contexts: string[];
+};
+
+type WorkflowDefinition = { steps: WorkflowStep[] };
+type PublishedWorkflowVersion = WorkflowDefinition & { version: number; publishedAt: string };
+type WorkflowStore = {
+  draft: WorkflowDefinition;
+  publishedVersions: PublishedWorkflowVersion[];
+};
+
+type LegacyWorkflowDraft = {
+  steps: string[];
+  capability: string;
+  confirmation: string;
+  budget: string;
+  retry: string;
+  contexts: string[];
+  publishedVersion: number;
+};
+
+const defaultStepNames = [
   "教材解析",
   "课时划分",
   "教案生成",
@@ -14,21 +45,109 @@ const steps = [
   "项目交付",
 ];
 
+function createStep(name: string, index: number): WorkflowStep {
+  return {
+    id: `step-${String(index + 1)}`,
+    name,
+    capability: "小学数学教案生成",
+    confirmation: "强制确认",
+    budget: "8.00",
+    retry: "最多 2 次",
+    contexts: ["批准课时范围", "教材页码证据", "教师偏好"],
+  };
+}
+
+const defaultWorkflow: WorkflowStore = {
+  draft: { steps: defaultStepNames.map(createStep) },
+  publishedVersions: [],
+};
+
+function readWorkflowDraft() {
+  const stored = getMockDraft(WORKFLOW_DRAFT_KEY)?.value;
+  if (stored && typeof stored === "object") {
+    const candidate = stored as Partial<WorkflowStore>;
+    if (
+      candidate.draft &&
+      Array.isArray(candidate.draft.steps) &&
+      Array.isArray(candidate.publishedVersions)
+    ) {
+      return candidate as WorkflowStore;
+    }
+    const legacy = stored as Partial<LegacyWorkflowDraft>;
+    if (Array.isArray(legacy.steps) && legacy.steps.every((step) => typeof step === "string")) {
+      const steps = legacy.steps.map((name, index) => ({
+        ...createStep(name, index),
+        capability: legacy.capability ?? "小学数学教案生成",
+        confirmation: legacy.confirmation ?? "强制确认",
+        budget: legacy.budget ?? "8.00",
+        retry: legacy.retry ?? "最多 2 次",
+        contexts: Array.isArray(legacy.contexts) ? legacy.contexts : [],
+      }));
+      const version = legacy.publishedVersion ?? 0;
+      return {
+        draft: { steps },
+        publishedVersions:
+          version > 0 ? [{ version, publishedAt: new Date(0).toISOString(), steps }] : [],
+      };
+    }
+  }
+  return defaultWorkflow;
+}
+
 export function AdminWorkflowsPage() {
-  const [selected, setSelected] = useState(2);
+  const [workflow, setWorkflow] = useState(readWorkflowDraft);
+  const [selected, setSelected] = useState(() => Math.min(2, workflow.draft.steps.length - 1));
   const [checked, setChecked] = useState(false);
+  const [saved, setSaved] = useState(() => Boolean(getMockDraft(WORKFLOW_DRAFT_KEY)));
+  const [message, setMessage] = useState("");
+  const latestVersion = workflow.publishedVersions.at(-1);
+  const selectedStep = workflow.draft.steps[selected] ?? workflow.draft.steps[0];
+  const changeDraft = (draft: WorkflowDefinition) => {
+    setWorkflow({ ...workflow, draft });
+    setSaved(false);
+    setChecked(false);
+  };
+  const save = (next = workflow) => {
+    saveMockDraft(WORKFLOW_DRAFT_KEY, next);
+    setWorkflow(next);
+    setSaved(true);
+  };
+  const updateSelectedStep = (patch: Partial<Omit<WorkflowStep, "id" | "name">>) => {
+    changeDraft({
+      steps: workflow.draft.steps.map((step, index) =>
+        index === selected ? { ...step, ...patch } : step,
+      ),
+    });
+  };
+  const addStep = () => {
+    const name = `新步骤 ${String(workflow.draft.steps.length + 1)}`;
+    const nextStep = createStep(name, workflow.draft.steps.length);
+    changeDraft({ steps: [...workflow.draft.steps, nextStep] });
+    setSelected(workflow.draft.steps.length);
+    setMessage(`已添加${name}，请保存草稿`);
+  };
   return (
     <div className="p-5 md:p-8">
       <FocusPageHeader
         action={
-          <Button>
+          <Button
+            onClick={() => {
+              save();
+              setMessage("草稿已保存");
+            }}
+          >
             <Save aria-hidden="true" />
-            保存草稿
+            {saved ? "已保存" : "保存草稿"}
           </Button>
         }
         description="第一阶段使用清晰步骤编排。发布前检查依赖、循环、缺失能力包和测试项目。"
         title="工作流"
       />
+      {latestVersion ? (
+        <p className="mt-3 text-sm font-semibold text-[var(--sh-success)]">
+          当前已发布版本 v{latestVersion.version}
+        </p>
+      ) : null}
       <div className="mt-7 grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3">
           <div className="mb-3 flex items-center justify-between px-2">
@@ -36,16 +155,17 @@ export function AdminWorkflowsPage() {
             <button
               aria-label="增加步骤"
               className="grid size-9 place-items-center rounded-md hover:bg-[var(--sh-surface-soft)]"
+              onClick={addStep}
               type="button"
             >
               <Plus aria-hidden="true" className="size-4" />
             </button>
           </div>
-          {steps.map((step, index) => (
+          {workflow.draft.steps.map((step, index) => (
             <button
               aria-pressed={selected === index}
               className={`mb-1 flex min-h-11 w-full items-center gap-2 rounded-[var(--sh-radius-sm)] px-3 text-left text-sm ${selected === index ? "bg-[var(--sh-brand-50)] font-semibold text-[var(--sh-brand-700)]" : "text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"}`}
-              key={step}
+              key={step.id}
               onClick={() => setSelected(index)}
               type="button"
             >
@@ -53,17 +173,23 @@ export function AdminWorkflowsPage() {
               <span className="grid size-6 place-items-center rounded-full bg-white text-xs">
                 {index + 1}
               </span>
-              {step}
+              {step.name}
             </button>
           ))}
         </aside>
         <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-7">
           <p className="text-sm font-semibold text-[var(--sh-brand-600)]">步骤 {selected + 1}</p>
-          <h2 className="mt-1 text-xl font-bold text-[var(--sh-ink-strong)]">{steps[selected]}</h2>
+          <h2 className="mt-1 text-xl font-bold text-[var(--sh-ink-strong)]">
+            {selectedStep?.name}
+          </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             <label>
               <span className="text-sm font-semibold">能力包</span>
-              <select className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                onChange={(event) => updateSelectedStep({ capability: event.target.value })}
+                value={selectedStep?.capability}
+              >
                 <option>小学数学教案生成</option>
                 <option>课程锚点生成</option>
                 <option>PPT 页面设计</option>
@@ -71,7 +197,11 @@ export function AdminWorkflowsPage() {
             </label>
             <label>
               <span className="text-sm font-semibold">人工确认</span>
-              <select className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                onChange={(event) => updateSelectedStep({ confirmation: event.target.value })}
+                value={selectedStep?.confirmation}
+              >
                 <option>强制确认</option>
                 <option>按策略确认</option>
                 <option>无需确认</option>
@@ -81,12 +211,17 @@ export function AdminWorkflowsPage() {
               <span className="text-sm font-semibold">预算上限</span>
               <input
                 className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3"
-                defaultValue="8.00"
+                onChange={(event) => updateSelectedStep({ budget: event.target.value })}
+                value={selectedStep?.budget}
               />
             </label>
             <label>
               <span className="text-sm font-semibold">失败重试</span>
-              <select className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
+              <select
+                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
+                onChange={(event) => updateSelectedStep({ retry: event.target.value })}
+                value={selectedStep?.retry}
+              >
                 <option>最多 2 次</option>
                 <option>不自动重试</option>
                 <option>最多 3 次</option>
@@ -96,12 +231,22 @@ export function AdminWorkflowsPage() {
           <fieldset className="mt-6">
             <legend className="text-sm font-semibold">允许读取的上下文</legend>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {["批准课时范围", "教材页码证据", "批准教案", "教师偏好"].map((item) => (
+              {contextOptions.map((item) => (
                 <label
                   className="flex items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-3 text-sm"
                   key={item}
                 >
-                  <input defaultChecked={item !== "批准教案"} type="checkbox" />
+                  <input
+                    checked={selectedStep?.contexts.includes(item) ?? false}
+                    onChange={(event) =>
+                      updateSelectedStep({
+                        contexts: event.target.checked
+                          ? [...(selectedStep?.contexts ?? []), item]
+                          : (selectedStep?.contexts ?? []).filter((context) => context !== item),
+                      })
+                    }
+                    type="checkbox"
+                  />
                   {item}
                 </label>
               ))}
@@ -120,11 +265,48 @@ export function AdminWorkflowsPage() {
                   发布前必须完成工作流检查
                 </span>
               )}
-              <Button className="ml-auto" onClick={() => setChecked(true)} variant="secondary">
+              <Button
+                className="ml-auto"
+                onClick={() => {
+                  setChecked(true);
+                  setMessage("发布检查已通过");
+                }}
+                variant="secondary"
+              >
                 运行发布检查
               </Button>
-              <Button disabled={!checked}>发布新版本</Button>
+              <Button
+                disabled={!checked}
+                onClick={() => {
+                  const version = (latestVersion?.version ?? 0) + 1;
+                  const snapshot: PublishedWorkflowVersion = {
+                    version,
+                    publishedAt: new Date().toISOString(),
+                    steps: workflow.draft.steps.map((step) => ({
+                      ...step,
+                      contexts: [...step.contexts],
+                    })),
+                  };
+                  const next = {
+                    ...workflow,
+                    publishedVersions: [...workflow.publishedVersions, snapshot],
+                  };
+                  save(next);
+                  setChecked(false);
+                  setMessage(`工作流 v${String(version)} 已发布`);
+                }}
+              >
+                发布新版本
+              </Button>
             </div>
+            {message ? (
+              <p
+                aria-live="polite"
+                className="mt-3 text-sm font-semibold text-[var(--sh-brand-700)]"
+              >
+                {message}
+              </p>
+            ) : null}
           </div>
         </section>
       </div>

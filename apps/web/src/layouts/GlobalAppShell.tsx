@@ -1,9 +1,10 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, Menu, Search, Waves } from "lucide-react";
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { GlobalSearchDialog } from "@/features/navigation/GlobalSearchDialog";
 import { NotificationMenu } from "@/features/navigation/NotificationMenu";
+import { signOut, useMockSession } from "@/shared/auth/mockAuth";
 import { cn } from "@/shared/lib/cn";
 import { IconButton } from "@/shared/ui/IconButton";
 
@@ -15,8 +16,11 @@ const navigation = [
 ];
 
 export function GlobalAppShell() {
+  const navigate = useNavigate();
+  const session = useMockSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [accountNotice, setAccountNotice] = useState("");
 
   return (
     <div className="min-h-screen">
@@ -65,7 +69,7 @@ export function GlobalAppShell() {
                   type="button"
                 >
                   <span className="grid size-8 place-items-center rounded-full bg-[var(--sh-warning-soft)] text-sm font-semibold text-[var(--sh-warning)]">
-                    林
+                    {session?.user.name.slice(0, 1) ?? "用"}
                   </span>
                   <ChevronDown aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
                 </button>
@@ -77,21 +81,33 @@ export function GlobalAppShell() {
                   sideOffset={8}
                 >
                   <DropdownMenu.Label className="px-3 py-2 text-xs text-[var(--sh-ink-muted)]">
-                    林老师 · 数学组
+                    {session?.user.name ?? "当前用户"} ·{" "}
+                    {session?.user.role === "admin" ? "管理员" : "教师"}
                   </DropdownMenu.Label>
                   <DropdownMenu.Separator className="my-1 h-px bg-[var(--sh-line-subtle)]" />
-                  <DropdownMenu.Item asChild>
-                    <NavLink
-                      className="block rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]"
-                      to="/admin/content"
-                    >
-                      进入管理端
-                    </NavLink>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]">
+                  {session?.user.role === "admin" ? (
+                    <DropdownMenu.Item asChild>
+                      <NavLink
+                        className="block rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]"
+                        to="/admin/content"
+                      >
+                        进入管理端
+                      </NavLink>
+                    </DropdownMenu.Item>
+                  ) : null}
+                  <DropdownMenu.Item
+                    className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]"
+                    onSelect={() => setAccountNotice("账号资料由学校管理员统一维护。")}
+                  >
                     账号设置
                   </DropdownMenu.Item>
-                  <DropdownMenu.Item className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]">
+                  <DropdownMenu.Item
+                    className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]"
+                    onSelect={() => {
+                      signOut();
+                      void navigate("/login", { replace: true });
+                    }}
+                  >
                     退出登录
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>
@@ -124,6 +140,14 @@ export function GlobalAppShell() {
           </nav>
         ) : null}
       </header>
+      {accountNotice ? (
+        <div
+          className="border-b border-[var(--sh-line-subtle)] bg-[var(--sh-brand-50)] px-5 py-2 text-center text-sm text-[var(--sh-brand-700)]"
+          role="status"
+        >
+          {accountNotice}
+        </div>
+      ) : null}
       <main>
         <Outlet />
       </main>

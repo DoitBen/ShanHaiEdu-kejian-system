@@ -1,7 +1,14 @@
 import { Check, Image, LayoutTemplate, MoreHorizontal, Plus, Replace, Type } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import {
+  getMockDraft,
+  saveMockDraft,
+  updateMockNodeState,
+  useMockRuntime,
+} from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { IconButton } from "@/shared/ui/IconButton";
@@ -17,15 +24,75 @@ const pageLabels = [
   "课堂回望",
 ];
 
+type SavedPptPages = {
+  approved: boolean;
+  page: number;
+  content: Record<string, string>;
+  regeneratedPages: number[];
+};
+
+const defaultContent: SavedPptPages["content"] = {
+  "page-0-subtitle": "从生活中的数据，看见整体与部分",
+  "page-0-title": "认识百分数",
+};
+
 export function PptPagesStep() {
-  const [page, setPage] = useState(2);
-  const [approved, setApproved] = useState(false);
+  const { lessonId = "", projectId = "" } = useParams();
+  const runtime = useMockRuntime();
+  const draftKey = `project:${projectId}:lesson:${lessonId}:ppt-pages`;
+  const stored = runtime.drafts[draftKey]?.value as Partial<SavedPptPages> | undefined;
+  const page =
+    typeof stored?.page === "number" && stored.page >= 0 && stored.page < pageLabels.length
+      ? stored.page
+      : 2;
+  const approved = stored?.approved === true;
+  const content = { ...defaultContent, ...(stored?.content ?? {}) };
+  const regeneratedPages = Array.isArray(stored?.regeneratedPages) ? stored.regeneratedPages : [];
+  const [mobilePagesOpen, setMobilePagesOpen] = useState(false);
+  const [saveState, setSaveState] = useState("已保存");
   const { openContextDrawer } = useWorkbenchUi();
+  const persist = (patch: Partial<SavedPptPages>) => {
+    const latest = getMockDraft<Partial<SavedPptPages>>(draftKey)?.value;
+    return saveMockDraft(
+      draftKey,
+      {
+        approved: latest?.approved ?? approved,
+        content: { ...content, ...(latest?.content ?? {}) },
+        page: latest?.page ?? page,
+        regeneratedPages: latest?.regeneratedPages ?? regeneratedPages,
+        ...patch,
+      },
+      { lessonId, nodeKey: "ppt-pages", projectId },
+    );
+  };
+  const selectPage = (nextPage: number) => persist({ page: nextPage });
+  const saveContent = (key: string, value: string) => {
+    const latestContent = getMockDraft<Partial<SavedPptPages>>(draftKey)?.value.content;
+    persist({ content: { ...content, ...(latestContent ?? {}), [key]: value } });
+    setSaveState("已保存");
+  };
+  const regeneratePage = () => {
+    const currentPage = page;
+    setSaveState("正在重新生成");
+    window.setTimeout(() => {
+      persist({ regeneratedPages: [...new Set([...regeneratedPages, currentPage])] });
+      setSaveState("已重新生成并保存");
+    }, 500);
+  };
   return (
     <div className="min-h-full px-3 py-5 md:px-5">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={() => setApproved(true)}>
+          <Button
+            disabled={approved}
+            onClick={() => {
+              persist({ approved: true });
+              updateMockNodeState(projectId, lessonId, "ppt-pages", {
+                status: "approved",
+                title: "制作 PPT 正文",
+              });
+            }}
+          >
             <Check aria-hidden="true" />
             {approved ? "整套 PPT 已确认" : "确认整套 PPT"}
           </Button>
@@ -42,7 +109,7 @@ export function PptPagesStep() {
               aria-pressed={page === index}
               className={`w-full rounded-[var(--sh-radius-sm)] border p-2 text-left ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
               key={label}
-              onClick={() => setPage(index)}
+              onClick={() => selectPage(index)}
               type="button"
             >
               <div className="aspect-video rounded bg-white p-2 shadow-sm">
@@ -67,18 +134,20 @@ export function PptPagesStep() {
             <IconButton label="画布设置" onClick={() => openContextDrawer("checks")}>
               <LayoutTemplate aria-hidden="true" />
             </IconButton>
-            <IconButton label="替换主视觉">
+            <IconButton label="替换主视觉" onClick={() => openContextDrawer("references")}>
               <Image aria-hidden="true" />
             </IconButton>
-            <IconButton label="文字设置">
+            <IconButton label="文字设置" onClick={() => openContextDrawer("prompt")}>
               <Type aria-hidden="true" />
             </IconButton>
-            <Button size="sm" variant="quiet">
+            <Button onClick={regeneratePage} size="sm" variant="quiet">
               <Replace aria-hidden="true" />
               重新生成本页
             </Button>
-            <span className="ml-auto text-xs text-[var(--sh-success)]">第 {page + 1} 页已保存</span>
-            <IconButton label="更多页面操作">
+            <span className="ml-auto text-xs text-[var(--sh-success)]">
+              第 {page + 1} 页{saveState}
+            </span>
+            <IconButton label="更多页面操作" onClick={() => openContextDrawer("history")}>
               <MoreHorizontal aria-hidden="true" />
             </IconButton>
           </div>
@@ -88,18 +157,26 @@ export function PptPagesStep() {
                 <div className="aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-art-navy)] p-[8%] text-white shadow-[var(--sh-shadow-floating)]">
                   <p className="text-sm opacity-70">六年级数学</p>
                   <h2
+                    aria-label="封面标题"
                     contentEditable
                     suppressContentEditableWarning
                     className="mt-3 text-4xl font-bold outline-none focus:bg-white/10"
+                    onBlur={(event) => saveContent("page-0-title", event.currentTarget.textContent)}
+                    onInput={() => setSaveState("有未保存修改")}
                   >
-                    认识百分数
+                    {content["page-0-title"]}
                   </h2>
                   <p
+                    aria-label="封面副标题"
                     contentEditable
                     suppressContentEditableWarning
                     className="mt-4 text-base opacity-80 outline-none focus:bg-white/10"
+                    onBlur={(event) =>
+                      saveContent("page-0-subtitle", event.currentTarget.textContent)
+                    }
+                    onInput={() => setSaveState("有未保存修改")}
                   >
-                    从生活中的数据，看见整体与部分
+                    {content["page-0-subtitle"]}
                   </p>
                 </div>
               ) : page === 2 ? (
@@ -110,11 +187,16 @@ export function PptPagesStep() {
                     {pageLabels[page]}
                   </p>
                   <h2
+                    aria-label={`第 ${String(page + 1)} 页正文`}
                     contentEditable
                     suppressContentEditableWarning
                     className="mt-4 max-w-[60%] text-3xl font-bold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
+                    onBlur={(event) =>
+                      saveContent(`page-${String(page)}-body`, event.currentTarget.textContent)
+                    }
+                    onInput={() => setSaveState("有未保存修改")}
                   >
-                    百分数表示一个数是另一个数的百分之几
+                    {content[`page-${String(page)}-body`] ?? "百分数表示一个数是另一个数的百分之几"}
                   </h2>
                   <div className="absolute bottom-[12%] right-[8%] grid w-[32%] grid-cols-10 gap-0.5">
                     {Array.from({ length: 100 }, (_, index) => (
@@ -130,11 +212,31 @@ export function PptPagesStep() {
           </div>
           <button
             className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] text-sm font-semibold text-[var(--sh-brand-600)] lg:hidden"
+            aria-expanded={mobilePagesOpen}
+            onClick={() => setMobilePagesOpen((value) => !value)}
             type="button"
           >
             <Plus aria-hidden="true" className="size-4" />
             选择其他页面
           </button>
+          {mobilePagesOpen ? (
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-2 lg:hidden">
+              {pageLabels.map((label, index) => (
+                <button
+                  aria-pressed={page === index}
+                  className={`min-h-10 shrink-0 rounded-[var(--sh-radius-sm)] border px-3 text-sm ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
+                  key={label}
+                  onClick={() => {
+                    selectPage(index);
+                    setMobilePagesOpen(false);
+                  }}
+                  type="button"
+                >
+                  {index + 1}. {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </section>
       </div>
     </div>

@@ -1,23 +1,45 @@
 import { ArrowRight, BookOpenCheck, ListOrdered } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import type { LessonSummary } from "@/entities/project/model";
+import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { buttonVariants } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
 export function PreparationStep({ type }: { type: "materials" | "lesson-division" }) {
   const { projectId = "" } = useParams();
+  const runtime = useMockRuntime();
   const isMaterials = type === "materials";
   const Icon = isMaterials ? BookOpenCheck : ListOrdered;
+  const files = runtime.textbookFiles[projectId] ?? [];
+  const savedLessons = runtime.drafts[`project:${projectId}:lessons`]?.value;
+  const lessonItems = Array.isArray(savedLessons) ? (savedLessons as LessonSummary[]) : [];
+  const lessonDivision = Object.values(runtime.nodeStates).find(
+    (node) =>
+      node.project_id === projectId &&
+      node.lesson_id === null &&
+      node.node_key === "lesson-division",
+  );
+  const status = isMaterials
+    ? files.some((file) => file.status === "ready")
+      ? "ready"
+      : "not_ready"
+    : (lessonDivision?.status ?? (lessonItems.length > 0 ? "review_required" : "not_ready"));
+  const ready = status === "approved" || status === "ready";
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:px-8">
       <FocusPageHeader
         description={
           isMaterials
-            ? "教材已经完成检查，当前课时引用第 82—84 页。"
-            : "项目包含 2 个已批准课时，调整课时会影响后续新版本。"
+            ? files.length > 0
+              ? `已收到 ${String(files.length)} 个教材文件的演示元数据；真实内容解析等待后端接入。`
+              : "当前项目还没有教材文件，请先返回项目上传。"
+            : lessonItems.length > 0
+              ? `项目当前保存了 ${String(lessonItems.length)} 个课时，批准后才会开放下游制作。`
+              : "当前项目还没有已保存的课时安排。"
         }
         eyebrow="课程准备"
-        status={<StatusBadge status="approved" />}
+        status={<StatusBadge status={status} />}
         title={isMaterials ? "查看教材" : "安排课时"}
       />
       <div className="mt-8 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-8 text-center">
@@ -25,10 +47,16 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
           <Icon aria-hidden="true" className="size-6" />
         </span>
         <h2 className="mt-5 text-lg font-semibold text-[var(--sh-ink-strong)]">
-          {isMaterials ? "教材范围已固定" : "课时安排已批准"}
+          {isMaterials
+            ? ready
+              ? "教材文件已准备"
+              : "等待教材文件"
+            : status === "approved"
+              ? "课时安排已批准"
+              : "课时安排等待确认"}
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--sh-ink-muted)]">
-          如需更改，请回到项目的教材与课时页面。批准新版本后，只会标记实际受影响的下游内容。
+          请在教材与课时页面核对文件元数据和课时范围。只有明确批准后，下游节点才会使用当前版本。
         </p>
         <Link
           className={`${buttonVariants({ variant: "secondary" })} mt-6`}

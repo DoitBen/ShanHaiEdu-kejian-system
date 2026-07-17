@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { loginAsAdmin, loginAsTeacher } from "./support/auth";
 
 const projectId = "01960000-0000-7000-8000-000000000001";
 const lessonId = "01960000-0000-7000-8000-000000000101";
 
 test("首页进入项目并恢复课时工作台", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto("/app");
   await expect(page.getByRole("heading", { name: "把一份教材，变成完整的课堂作品" })).toBeVisible();
   await page
@@ -17,14 +19,18 @@ test("首页进入项目并恢复课时工作台", async ({ page }) => {
 });
 
 test("三类九套选择不阻塞教案", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/intro-options`);
   await expect(page.getByText("选择只决定课堂导入视频，不影响教案通过和 PPT 制作。")).toBeVisible();
   await expect(page.getByRole("button", { name: "选择故事方案：失而复得的航海图" })).toBeVisible();
   await page.getByRole("button", { name: "采用这套方案并继续" }).click();
   await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
 });
 
 test("独立创作按生成、采用、保存阶段推进", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto("/app/creation/images");
   await page.getByRole("button", { name: "开始生成图片" }).click();
   await expect(page.getByText("正在生成候选作品")).toBeVisible();
@@ -35,14 +41,31 @@ test("独立创作按生成、采用、保存阶段推进", async ({ page }) => 
 });
 
 test("管理端内容包按检查流程发布", async ({ page }) => {
+  await loginAsAdmin(page);
   await page.goto("/admin/content");
   await page.getByRole("button", { name: "导入内容包" }).click();
   await expect(page.getByText("标准导入流程")).toBeVisible();
+  await page.getByLabel("选择内容包文件").setInputFiles({
+    name: "shanhai-content-小学数学教案结构-v2.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("content-package"),
+  });
+  await expect(page.getByText("ZIP 文件名元数据符合规则；未读取压缩包内容。")).toBeVisible();
   await page.getByRole("button", { name: "继续" }).click();
-  await expect(page.getByText("结构与依赖检查通过")).toBeVisible();
+  await expect(page.getByLabel("选择内容包文件")).toHaveCount(0);
+  await expect(page.getByText("ZIP 文件名元数据符合规则；未读取压缩包内容。")).toBeVisible();
+  await page.getByRole("button", { name: "继续" }).click();
+  await expect(page.getByText("将发布“小学数学教案结构”归档版本 v2")).toBeVisible();
+  await page.getByRole("button", { name: "继续" }).click();
+  await expect(page.getByText("本地样例试运行通过")).toBeVisible();
+  await page.getByRole("button", { name: "发布新版本" }).click();
+  await expect(page.getByText("新版本已发布并加入内容列表")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("cell", { name: "小学数学教案结构" })).toBeVisible();
 });
 
 test("全局搜索与通知可以打开并跳转", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto("/app");
   await page.getByRole("button", { name: "搜索" }).click();
   await page.getByRole("textbox", { name: "搜索项目、课时和功能" }).fill("创作");
@@ -54,6 +77,7 @@ test("全局搜索与通知可以打开并跳转", async ({ page }) => {
 });
 
 test("手机端可以从流程抽屉切换步骤", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
   await page.getByRole("button", { name: "打开课时流程" }).click();
@@ -63,6 +87,7 @@ test("手机端可以从流程抽屉切换步骤", async ({ page }) => {
 });
 
 test("课时和 PPT 页面排序支持键盘移动", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/materials`);
   const lessonHandle = page.getByRole("button", { name: /拖动第 1 课时/ }).first();
   await lessonHandle.press("ArrowDown");
@@ -75,6 +100,7 @@ test("课时和 PPT 页面排序支持键盘移动", async ({ page }) => {
 });
 
 test("空项目、部分成功和过期内容提供明确处理入口", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}?scenario=project_empty`);
   await expect(page.getByRole("heading", { name: "先上传当前知识点的教材" })).toBeVisible();
   await page.goto(
@@ -89,8 +115,13 @@ test("空项目、部分成功和过期内容提供明确处理入口", async ({
 });
 
 test("保存冲突显示替换和另存为选择", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto("/app/creation/batches/mock-batch");
   await page.getByRole("button", { name: "采用这个结果" }).click();
+  await page.getByRole("button", { name: "保存到项目" }).click();
+  await page.getByRole("button", { name: "保存到这个位置" }).click();
+  await expect(page.getByText("候选已保存，已进入目标项目的素材与成果。")).toBeVisible();
+  await page.getByRole("button", { name: /观察标签的学生/ }).click();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await page.getByRole("button", { name: "保存到这个位置" }).click();
   await expect(page.getByText("该位置已有当前作品")).toBeVisible();
@@ -98,9 +129,10 @@ test("保存冲突显示替换和另存为选择", async ({ page }) => {
 });
 
 test("任务中心可以恢复实时更新并处理局部重试", async ({ page }) => {
+  await loginAsTeacher(page);
   await page.goto("/app/tasks");
   await page.getByRole("button", { name: "重新连接" }).click();
-  await expect(page.getByText("实时更新已恢复，任务状态已核对")).toBeVisible();
+  await expect(page.getByText("本地演示任务已重新载入")).toBeVisible();
   await page.getByRole("tab", { name: "等待处理" }).click();
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();

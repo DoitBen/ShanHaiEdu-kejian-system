@@ -1,7 +1,21 @@
 import { X } from "lucide-react";
 import { IconButton } from "@/shared/ui/IconButton";
 
-export function CreationAdvancedPanel({ onClose }: { onClose: () => void }) {
+export type CreationAdvancedSettings = {
+  composition: string;
+  negativePrompt: string;
+  referenceStrength: number;
+};
+
+export function CreationAdvancedPanel({
+  onChange,
+  onClose,
+  settings,
+}: {
+  onChange: (settings: Partial<CreationAdvancedSettings>) => void;
+  onClose: () => void;
+  settings: CreationAdvancedSettings;
+}) {
   return (
     <aside className="border-l border-[var(--sh-line-subtle)] bg-white p-5">
       <div className="flex items-center justify-between">
@@ -15,14 +29,16 @@ export function CreationAdvancedPanel({ onClose }: { onClose: () => void }) {
           <span className="text-sm font-semibold">构图</span>
           <textarea
             className="mt-2 min-h-24 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-3 text-sm"
-            defaultValue="主体位于画面中部，保留清晰前后层次；不出现复杂背景。"
+            onChange={(event) => onChange({ composition: event.target.value })}
+            value={settings.composition}
           />
         </label>
         <label className="block">
           <span className="text-sm font-semibold">禁止项</span>
           <textarea
             className="mt-2 min-h-24 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-3 text-sm"
-            defaultValue="文字、水印、Logo、准确数字、过度卡通化、恐怖元素。"
+            onChange={(event) => onChange({ negativePrompt: event.target.value })}
+            value={settings.negativePrompt}
           />
         </label>
         <label className="block">
@@ -30,10 +46,11 @@ export function CreationAdvancedPanel({ onClose }: { onClose: () => void }) {
           <input
             aria-label="参考强度"
             className="mt-3 w-full accent-[var(--sh-brand-500)]"
-            defaultValue="65"
             max="100"
             min="0"
+            onChange={(event) => onChange({ referenceStrength: event.target.valueAsNumber })}
             type="range"
+            value={settings.referenceStrength}
           />
         </label>
       </div>
