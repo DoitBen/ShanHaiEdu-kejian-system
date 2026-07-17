@@ -41,20 +41,20 @@ export function CreationSetupPanel({
 }: CreationSetupPanelProps) {
   const Icon = config.icon;
   return (
-    <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 shadow-[var(--sh-shadow-card)] md:p-8">
+    <section className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-5 shadow-[var(--sh-shadow-card)] md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-[var(--sh-brand-600)]">开始创作</p>
-          <h2 className="mt-1 text-2xl font-bold text-[var(--sh-ink-strong)]">
+          <h2 className="mt-1 text-xl font-semibold text-[var(--sh-ink-strong)]">
             {config.entryTitle}
           </h2>
         </div>
-        <span className="grid size-12 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+        <span className="grid size-12 place-items-center rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-soft)] text-[var(--sh-brand-600)]">
           <Icon aria-hidden="true" className="size-6" />
         </span>
       </div>
-      <div className="mt-5 flex gap-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-4">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
+      <div className="mt-5 flex gap-3 rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-50)] p-4">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--sh-surface-elevated)] text-[var(--sh-brand-600)] shadow-[var(--sh-shadow-card)]">
           <Sparkles aria-hidden="true" className="size-4" />
         </span>
         <div>
@@ -69,7 +69,7 @@ export function CreationSetupPanel({
           {descriptionLabel}
         </span>
         <textarea
-          className="mt-2 min-h-36 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-4 leading-7 outline-none focus:border-[var(--sh-brand-500)]"
+          className="mt-2 min-h-28 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] p-4 text-sm leading-6 outline-none transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)]"
           onChange={(event) => onDescriptionChange(event.target.value)}
           value={description}
         />
@@ -81,7 +81,7 @@ export function CreationSetupPanel({
         <div className="mt-2 flex flex-wrap gap-2">
           {teacherPromptSuggestions[type].map((suggestion) => (
             <button
-              className="min-h-9 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-3 text-sm font-medium text-[var(--sh-brand-700)] transition-[background-color,border-color] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-white"
+              className="min-h-9 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-3 text-sm font-medium text-[var(--sh-brand-700)] transition-[background-color,border-color,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-px hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-surface-elevated)]"
               key={suggestion.label}
               onClick={() => onDescriptionChange(appendTeacherSuggestion(description, suggestion))}
               type="button"
@@ -95,7 +95,7 @@ export function CreationSetupPanel({
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">画面风格</span>
           <select
-            className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+            className="mt-1 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 text-sm"
             onChange={(event) => onSettingsChange({ style: event.target.value })}
             value={settings.style}
           >
@@ -107,7 +107,7 @@ export function CreationSetupPanel({
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">比例</span>
           <select
-            className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+            className="mt-1 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 text-sm"
             onChange={(event) => onSettingsChange({ ratio: event.target.value })}
             value={settings.ratio}
           >
@@ -119,7 +119,7 @@ export function CreationSetupPanel({
         <label>
           <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">一次给几张</span>
           <select
-            className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+            className="mt-1 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 text-sm"
             onChange={(event) => onSettingsChange({ candidateCount: event.target.value })}
             value={settings.candidateCount}
           >
@@ -132,7 +132,7 @@ export function CreationSetupPanel({
           <label>
             <span className="text-xs font-semibold text-[var(--sh-ink-muted)]">持续时间</span>
             <select
-              className="mt-1 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-sm"
+              className="mt-1 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 text-sm"
               onChange={(event) => onSettingsChange({ duration: event.target.value })}
               value={settings.duration}
             >
@@ -142,7 +142,7 @@ export function CreationSetupPanel({
           </label>
         ) : (
           <label className="flex min-h-16 cursor-pointer items-end">
-            <span className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] text-sm font-semibold text-[var(--sh-brand-600)]">
+            <span className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] bg-[var(--sh-surface-canvas)] text-sm font-medium text-[var(--sh-brand-600)] transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-surface-soft)]">
               <ImagePlus aria-hidden="true" className="size-4" />
               {settings.referenceName || "添加参考图"}
             </span>

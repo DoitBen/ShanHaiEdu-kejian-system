@@ -113,7 +113,7 @@ test("1440×900 首屏可看全预览候选指令和关键操作", async ({ page
   expect(previewBox).not.toBeNull();
   expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(448);
   expect(adjustBox).not.toBeNull();
-  expect((adjustBox?.x ?? 0) - ((previewBox?.x ?? 0) + (previewBox?.width ?? 0))).toBe(20);
+  expect((adjustBox?.x ?? 0) - ((previewBox?.x ?? 0) + (previewBox?.width ?? 0))).toBe(16);
 
   for (const control of [
     page.getByRole("button", { name: "备选作品 1" }),

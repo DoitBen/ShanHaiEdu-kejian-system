@@ -68,10 +68,10 @@ export function CreationResultsPanel({
 
   return (
     <section aria-busy={running} aria-label="创作结果" data-generation={generation}>
-      <div className="mx-auto grid max-w-[888px] gap-5 xl:grid-cols-[minmax(0,488px)_minmax(320px,380px)] xl:items-start xl:justify-center">
+      <div className="mx-auto grid max-w-[824px] gap-4 xl:grid-cols-[minmax(0,488px)_320px] xl:items-start xl:justify-center">
         <div className="min-w-0">
           <div
-            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-stage)] p-3 shadow-[var(--sh-shadow-card)] sm:p-4"
+            className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-soft)] p-3 shadow-[var(--sh-shadow-card)] sm:p-4"
             data-testid="creation-preview-panel"
           >
             <div className="mb-3 flex items-center justify-between gap-3">
@@ -87,7 +87,7 @@ export function CreationResultsPanel({
                   从 {candidateCount} 张里挑一张
                 </p>
               </div>
-              <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs text-[var(--sh-ink-muted)]">
+              <span className="rounded-full border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]/80 px-2.5 py-1 text-xs text-[var(--sh-ink-muted)]">
                 {type === "image"
                   ? ratio === "1:1"
                     ? "方形画面"
@@ -110,12 +110,12 @@ export function CreationResultsPanel({
             </div>
           </div>
 
-          <div aria-label="备选作品" className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          <div aria-label="备选作品" className="mt-2 flex gap-2 overflow-x-auto pb-1">
             {candidates.map((item) => (
               <button
                 aria-label={`备选作品 ${String(item + 1)}`}
                 aria-pressed={candidate === item}
-                className={`w-[88px] shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 text-left transition-[border-color,box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-55 ${candidate === item ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)] hover:border-[var(--sh-brand-300)]"}`}
+                className={`w-[88px] shrink-0 rounded-[var(--sh-radius-md)] border bg-[var(--sh-surface-base)] p-1.5 text-left transition-[border-color,box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-55 ${candidate === item ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-default)] hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"}`}
                 disabled={running}
                 key={item}
                 onClick={() => onCandidateChange(item)}
@@ -132,7 +132,7 @@ export function CreationResultsPanel({
 
         <aside
           aria-label="创作要求调整"
-          className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-0"
+          className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-4 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-0"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -151,7 +151,7 @@ export function CreationResultsPanel({
           <div className="mt-4 grid grid-cols-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1">
             <button
               aria-pressed={!advancedOpen}
-              className={`min-h-9 rounded-md px-3 text-sm font-semibold transition-[color,background-color,box-shadow] duration-[var(--sh-duration-fast)] ${!advancedOpen ? "bg-white text-[var(--sh-ink-strong)] shadow-sm" : "text-[var(--sh-ink-muted)] hover:text-[var(--sh-ink-strong)]"}`}
+              className={`min-h-9 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium transition-[color,background-color,box-shadow] duration-[var(--sh-duration-fast)] ${!advancedOpen ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)] hover:text-[var(--sh-ink-strong)]"}`}
               onClick={() => onAdvancedOpenChange(false)}
               type="button"
             >
@@ -159,7 +159,7 @@ export function CreationResultsPanel({
             </button>
             <button
               aria-pressed={advancedOpen}
-              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-[color,background-color,box-shadow] duration-[var(--sh-duration-fast)] disabled:cursor-wait disabled:opacity-50 ${advancedOpen ? "bg-white text-[var(--sh-ink-strong)] shadow-sm" : "text-[var(--sh-ink-muted)] hover:text-[var(--sh-ink-strong)]"}`}
+              className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium transition-[color,background-color,box-shadow] duration-[var(--sh-duration-fast)] disabled:cursor-wait disabled:opacity-50 ${advancedOpen ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)] hover:text-[var(--sh-ink-strong)]"}`}
               onClick={() => onAdvancedOpenChange(true)}
               disabled={running}
               type="button"
@@ -179,7 +179,7 @@ export function CreationResultsPanel({
                     创作要求
                   </span>
                   <textarea
-                    className="mt-2 min-h-36 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white p-3 text-sm leading-6 transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)]"
+                    className="mt-2 min-h-36 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] p-3 text-sm leading-6 transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)]"
                     id="creation-result-prompt"
                     disabled={running}
                     onChange={(event) => onDescriptionChange(event.target.value)}
@@ -200,7 +200,7 @@ export function CreationResultsPanel({
                 <div aria-label="课堂创作建议" className="mt-3 flex gap-2 overflow-x-auto pb-1">
                   {teacherPromptSuggestions[type].slice(0, 2).map((suggestion) => (
                     <button
-                      className="min-h-8 shrink-0 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-2.5 text-xs font-medium text-[var(--sh-brand-700)] transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-white disabled:cursor-wait disabled:opacity-50"
+                      className="min-h-8 shrink-0 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-2.5 text-xs font-medium text-[var(--sh-brand-700)] transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-surface-elevated)] disabled:cursor-wait disabled:opacity-50"
                       disabled={running}
                       key={suggestion.label}
                       onClick={() =>

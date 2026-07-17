@@ -36,7 +36,7 @@ export function ProjectWorkbenchLayout() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[var(--sh-topbar-height)] z-30 flex flex-col bg-[var(--sh-surface-canvas)]">
-      <header className="flex min-h-14 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-3 md:px-5">
+      <header className="flex min-h-[60px] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 md:px-5">
         <Link
           aria-label="返回项目"
           className="inline-grid size-10 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"
@@ -55,7 +55,7 @@ export function ProjectWorkbenchLayout() {
         </div>
         <select
           aria-label="制作方式"
-          className="ml-auto hidden min-h-9 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 text-xs font-medium hover:bg-[var(--sh-surface-soft)] sm:block"
+          className="ml-auto hidden min-h-10 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 text-xs font-medium hover:bg-[var(--sh-surface-soft)] sm:block"
           onChange={(event) =>
             updateMockProject(projectId, {
               automation_mode: event.target.value as "manual" | "assisted" | "automatic",
@@ -86,7 +86,7 @@ export function ProjectWorkbenchLayout() {
       <div className="flex min-h-0 flex-1">
         <aside
           className={cn(
-            "hidden shrink-0 overflow-y-auto border-r border-[var(--sh-line-subtle)] bg-white transition-[width] duration-[var(--sh-duration-normal)] md:block",
+            "hidden shrink-0 overflow-y-auto border-r border-[var(--sh-line-default)] bg-[var(--sh-brand-50)] transition-[width] duration-[var(--sh-duration-normal)] md:block",
             sidebarCollapsed ? "w-16" : "w-[var(--sh-project-sidebar-width)]",
           )}
         >
@@ -111,7 +111,7 @@ export function ProjectWorkbenchLayout() {
       <Dialog.Root onOpenChange={setMobileOpen} open={mobileOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30" />
-          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[min(86vw,320px)] overflow-y-auto bg-white p-3 shadow-[var(--sh-shadow-floating)] md:hidden">
+          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[min(86vw,320px)] overflow-y-auto bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-modal)] md:hidden">
             <div className="mb-3 flex min-h-12 items-center justify-between px-2">
               <Dialog.Title className="font-semibold text-[var(--sh-ink-strong)]">
                 课时制作流程

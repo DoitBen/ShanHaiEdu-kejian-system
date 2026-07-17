@@ -49,12 +49,12 @@ export function HomePage() {
   return (
     <div className="bg-[var(--sh-surface-canvas)]">
       <section className="overflow-hidden border-b border-[var(--sh-line-subtle)] bg-[image:var(--sh-hero-gradient)]">
-        <div className="mx-auto grid min-h-[400px] max-w-[1440px] items-center gap-10 px-5 py-12 md:grid-cols-[0.92fr_1.08fr] md:px-10 lg:px-16">
+        <div className="mx-auto grid min-h-[352px] max-w-[1440px] items-center gap-8 px-5 py-10 md:grid-cols-[0.95fr_1.05fr] md:px-10 lg:px-16">
           <div className="max-w-xl">
             <p className="mb-3 text-sm font-semibold text-[var(--sh-brand-600)]">
               {session?.user.name ?? "老师"}，你好
             </p>
-            <h1 className="text-[36px] font-bold leading-[1.2] text-[var(--sh-ink-strong)] md:text-[42px]">
+            <h1 className="text-[28px] font-semibold leading-[1.3] text-[var(--sh-ink-strong)]">
               把一份教材，变成完整的课堂作品
             </h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-[var(--sh-ink-muted)]">
@@ -76,14 +76,14 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-2xl pb-7 pt-3">
-            <div className="ml-auto w-[78%] rotate-[1.5deg]">
+          <div className="relative mx-auto w-full max-w-xl pb-7 pt-3">
+            <div className="ml-auto w-[74%] rotate-[1deg]">
               <PercentSlidePreview />
             </div>
-            <div className="absolute bottom-0 left-0 w-[48%] -rotate-2">
+            <div className="absolute bottom-0 left-[3%] w-[42%] -rotate-1">
               <VideoScenePreview />
             </div>
-            <div className="absolute bottom-2 right-0 w-[31%] rounded-[var(--sh-radius-sm)] border border-white/80 bg-white p-4 shadow-[var(--sh-shadow-floating)]">
+            <div className="absolute bottom-2 right-0 w-[30%] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-floating)]">
               <p className="text-[10px] font-semibold text-[var(--sh-brand-600)]">课堂首问</p>
               <p className="mt-2 text-sm font-semibold leading-5 text-[var(--sh-ink-strong)]">
                 为什么同一杯果汁，会有不同的甜度表示？
@@ -97,7 +97,7 @@ export function HomePage() {
         <section aria-labelledby="continue-title">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold text-[var(--sh-ink-strong)]" id="continue-title">
+              <h2 className="text-xl font-semibold text-[var(--sh-ink-strong)]" id="continue-title">
                 继续创作
               </h2>
               <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">从最需要你确认的地方继续</p>
@@ -110,7 +110,7 @@ export function HomePage() {
             </Link>
           </div>
           {currentProject ? (
-            <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] bg-white shadow-[var(--sh-shadow-card)] md:grid-cols-[0.78fr_1.22fr]">
+            <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] shadow-[var(--sh-shadow-card)] md:grid-cols-[0.78fr_1.22fr]">
               <div className="bg-[var(--sh-brand-50)] p-6 md:p-8">
                 <PercentSlidePreview compact />
               </div>
@@ -145,7 +145,7 @@ export function HomePage() {
               </div>
             </article>
           ) : (
-            <div className="rounded-[var(--sh-radius-md)] bg-white p-8 text-center">
+            <div className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-8 text-center shadow-[var(--sh-shadow-card)]">
               <p className="text-sm text-[var(--sh-ink-muted)]">还没有项目，从教材开始创建。</p>
               <Link className={buttonVariants({ className: "mt-4" })} to="/app/projects/new">
                 创建项目
@@ -160,7 +160,7 @@ export function HomePage() {
               <Sparkles aria-hidden="true" className="size-4" />
             </span>
             <div>
-              <h2 className="text-2xl font-bold text-[var(--sh-ink-strong)]" id="creative-title">
+              <h2 className="text-xl font-semibold text-[var(--sh-ink-strong)]" id="creative-title">
                 今天想制作什么
               </h2>
               <p className="text-sm text-[var(--sh-ink-muted)]">
@@ -171,7 +171,7 @@ export function HomePage() {
           <div className="grid gap-4 md:grid-cols-3">
             {creativeEntries.map(({ className, detail, icon: Icon, title, to }) => (
               <Link
-                className="group flex min-h-32 items-center gap-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 transition-[border-color,transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
+                className="group flex min-h-32 items-center gap-5 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-5 shadow-[var(--sh-shadow-card)] transition-[border-color,transform,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-hover)]"
                 key={to}
                 to={to}
               >
@@ -194,10 +194,10 @@ export function HomePage() {
         </section>
 
         <section aria-labelledby="pending-title" className="pb-6">
-          <h2 className="text-2xl font-bold text-[var(--sh-ink-strong)]" id="pending-title">
+          <h2 className="text-xl font-semibold text-[var(--sh-ink-strong)]" id="pending-title">
             等待处理
           </h2>
-          <div className="mt-5 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white px-5">
+          <div className="mt-5 divide-y divide-[var(--sh-line-default)] rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] px-5 shadow-[var(--sh-shadow-card)]">
             {runtime.tasks.map((task) => (
               <Link
                 className="flex flex-wrap items-center gap-4 py-5 hover:text-[var(--sh-brand-600)]"

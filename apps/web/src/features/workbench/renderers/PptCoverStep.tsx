@@ -168,7 +168,7 @@ export function PptCoverStep() {
           onClick={() =>
             downloadExampleFile(
               `认识百分数_封面候选${String(selectedId)}.svg`,
-              `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#17324d"/><circle cx="1030" cy="170" r="90" fill="#f4bf4f"/><text x="110" y="280" fill="white" font-size="76" font-family="sans-serif" font-weight="700">认识百分数</text><text x="110" y="370" fill="#d9e8f5" font-size="34" font-family="sans-serif">${selected.label}</text></svg>`,
+              `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#6B5344"/><circle cx="1030" cy="170" r="90" fill="#C98A5C"/><text x="110" y="280" fill="#FFF9F2" font-size="76" font-family="sans-serif" font-weight="700">认识百分数</text><text x="110" y="370" fill="#E8DCCE" font-size="34" font-family="sans-serif">${selected.label}</text></svg>`,
               "image/svg+xml;charset=utf-8",
             )
           }

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* Tailwind 的 white 是产品里的奶油白，不再引入冷白色块。 */
+@theme {
+  --color-white: #fff9f2;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -17,9 +22,9 @@ body {
   color: var(--sh-ink-default);
   background: var(--sh-surface-canvas);
   font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -28,8 +33,19 @@ button,
 input,
 textarea,
 select {
-  font: inherit;
+  font-family: inherit;
   letter-spacing: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--sh-ink-disabled);
+}
+
+select,
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  accent-color: var(--sh-brand-500);
 }
 
 button,
@@ -46,7 +62,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--sh-brand-500);
+  outline: 2px solid var(--sh-brand-600);
   outline-offset: 2px;
   box-shadow: var(--sh-shadow-focus);
 }
@@ -54,6 +70,24 @@ button {
 ::selection {
   color: var(--sh-ink-strong);
   background: var(--sh-brand-100);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--sh-ink-strong);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+button,
+a,
+select,
+textarea,
+input {
+  transition-timing-function: var(--sh-ease-standard);
 }
 
 #root {

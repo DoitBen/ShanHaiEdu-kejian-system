@@ -60,7 +60,7 @@ function downloadCreationResult({
   if (type === "image") {
     const { height, width } = getImageDimensions(ratio);
     const fontSize = Math.round(Math.min(width, height) * 0.04);
-    const content = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="100%" height="100%" fill="#dceee8"/><ellipse cx="50%" cy="73%" rx="39%" ry="10%" fill="#9a6d44" opacity=".34"/><rect x="24%" y="28%" width="15%" height="42%" rx="48" fill="#f1b94b"/><rect x="42.5%" y="24%" width="15%" height="46%" rx="48" fill="#f29472"/><rect x="61%" y="28%" width="15%" height="42%" rx="48" fill="#64a992"/><text x="50%" y="92%" text-anchor="middle" fill="#17324d" font-size="${String(fontSize)}" font-family="sans-serif">${title} · 作品 ${candidateLabel}</text></svg>`;
+    const content = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="100%" height="100%" fill="#F5EDE0"/><ellipse cx="50%" cy="73%" rx="39%" ry="10%" fill="#9A7659" opacity=".28"/><rect x="24%" y="28%" width="15%" height="42%" rx="48" fill="#C98A5C"/><rect x="42.5%" y="24%" width="15%" height="46%" rx="48" fill="#D4A5A5"/><rect x="61%" y="28%" width="15%" height="42%" rx="48" fill="#7F9D78"/><text x="50%" y="92%" text-anchor="middle" fill="#6B5344" font-size="${String(fontSize)}" font-family="sans-serif">${title} · 作品 ${candidateLabel}</text></svg>`;
     downloadExampleFile(
       `${title}_作品${candidateLabel}.svg`,
       content,
@@ -77,7 +77,7 @@ function downloadCreationResult({
   }
   downloadExampleFile(
     `${title}_作品${candidateLabel}_页面预览.html`,
-    `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>${title}页面预览</title><style>body{font-family:sans-serif;margin:48px;color:#17324d}section{aspect-ratio:16/9;border:1px solid #dbe3ec;margin:24px 0;padding:40px;background:white}</style><h1>${title} · 作品 ${candidateLabel}</h1><section><h2>认识百分数</h2><p>每页只承担一个教学任务。</p></section><section><h2>生活中的百分数</h2><p>从真实数据进入整体与部分的关系。</p></section></html>`,
+    `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>${title}页面预览</title><style>body{font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;margin:48px;color:#5C5248;background:#FFF9F2}section{aspect-ratio:16/9;border:1px solid #E8DCCE;border-radius:16px;margin:24px 0;padding:40px;background:#FAF3E9;box-shadow:0 2px 8px rgba(166,139,110,.08)}h1,h2{color:#6B5344}</style><h1>${title} · 作品 ${candidateLabel}</h1><section><h2>认识百分数</h2><p>每页只承担一个教学任务。</p></section><section><h2>生活中的百分数</h2><p>从真实数据进入整体与部分的关系。</p></section></html>`,
     "text/html;charset=utf-8",
   );
 }
@@ -206,7 +206,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
 
   return (
     <div className="flex min-h-[calc(100vh-var(--sh-topbar-height))] flex-col bg-[var(--sh-surface-canvas)]">
-      <header className="flex min-h-16 flex-wrap items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-4 md:px-6">
+      <header className="flex min-h-[60px] flex-wrap items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-4 md:px-6">
         <Link
           aria-label="返回创作中心"
           className="grid size-10 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
@@ -218,16 +218,16 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
           <p className="text-xs text-[var(--sh-ink-muted)]">独立创作</p>
           <h1 className="truncate font-semibold text-[var(--sh-ink-strong)]">{config.title}</h1>
         </div>
-        <span className="ml-auto text-xs text-[var(--sh-success)]">
+        <span className="ml-auto rounded-full bg-[var(--sh-success-soft)] px-2.5 py-1 text-xs font-medium text-[var(--sh-success-strong)]">
           {stage === "running" ? "正在创作" : "草稿已保存"}
         </span>
       </header>
 
       <div
-        className={`grid min-h-0 flex-1 ${advancedOpen && stage === "draft" ? "lg:grid-cols-[minmax(0,1fr)_380px]" : "grid-cols-1"}`}
+        className={`grid min-h-0 flex-1 ${advancedOpen && stage === "draft" ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "grid-cols-1"}`}
       >
-        <main className="min-w-0 overflow-y-auto p-4 md:px-5 md:py-2.5" ref={mainRef}>
-          <div className="mx-auto max-w-6xl">
+        <main className="min-w-0 overflow-y-auto p-4 md:px-5 md:py-4" ref={mainRef}>
+          <div className="mx-auto max-w-[1040px]">
             {stage === "draft" ? (
               <CreationSetupPanel
                 config={config}

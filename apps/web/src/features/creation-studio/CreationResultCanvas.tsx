@@ -81,7 +81,7 @@ function RenderingVisual({
       animate={{ opacity: 1, scale: 1 }}
       className="relative overflow-hidden rounded-[var(--sh-radius-sm)]"
       initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.985 }}
-      transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.2, 0.8, 0.2, 1] }}
     >
       <div aria-hidden="true" className="scale-[1.02] opacity-35 blur-[2px]">
         <ResultVisual candidate={candidate} generation={generation} ratio={ratio} type={type} />
@@ -101,7 +101,7 @@ function RenderingVisual({
         role="status"
       >
         <div>
-          <span className="mx-auto grid size-11 place-items-center rounded-full bg-white/95 text-[var(--sh-brand-600)] shadow-[var(--sh-shadow-card)]">
+          <span className="mx-auto grid size-11 place-items-center rounded-full bg-[var(--sh-surface-elevated)]/95 text-[var(--sh-brand-600)] shadow-[var(--sh-shadow-floating)]">
             <LoaderCircle
               aria-hidden="true"
               className="size-5 animate-spin motion-reduce:animate-none"
@@ -144,7 +144,7 @@ export function CreationResultCanvas({
           animate={{ opacity: 1, scale: 1 }}
           initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.985 }}
           key={`candidate-${String(candidate)}`}
-          transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: reduceMotion ? 0 : 0.65, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <ResultVisual candidate={candidate} generation={generation} ratio={ratio} type={type} />
         </motion.div>

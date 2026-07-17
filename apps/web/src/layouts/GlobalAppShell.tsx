@@ -23,15 +23,15 @@ export function GlobalAppShell() {
   const [accountNotice, setAccountNotice] = useState("");
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 h-[var(--sh-topbar-height)] border-b border-[var(--sh-line-subtle)] bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[var(--sh-surface-canvas)]">
+      <header className="sticky top-0 z-40 h-[var(--sh-topbar-height)] border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/92 shadow-[0_1px_3px_rgb(166_139_110_/_6%)] backdrop-blur-[10px]">
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-3 px-4 md:px-6">
           <NavLink
             aria-label="山海教育课件系统首页"
             className="flex shrink-0 items-center gap-2"
             to="/app"
           >
-            <span className="grid size-9 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-500)] text-white">
+            <span className="grid size-9 place-items-center rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] text-white shadow-[0_4px_12px_rgb(166_139_110_/_20%)]">
               <Waves aria-hidden="true" className="size-5" />
             </span>
             <span className="hidden font-bold text-[var(--sh-ink-strong)] sm:inline">山海教育</span>
@@ -42,9 +42,9 @@ export function GlobalAppShell() {
               <NavLink
                 className={({ isActive }) =>
                   cn(
-                    "relative flex h-full items-center px-4 text-sm font-medium text-[var(--sh-ink-muted)] transition-colors hover:text-[var(--sh-ink-strong)]",
+                    "relative flex h-full items-center px-4 text-sm font-medium text-[var(--sh-ink-muted)] transition-colors duration-[var(--sh-duration-fast)] hover:text-[var(--sh-brand-700)]",
                     isActive &&
-                      "text-[var(--sh-ink-strong)] after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-[var(--sh-brand-500)]",
+                      "font-semibold text-[var(--sh-brand-700)] after:absolute after:inset-x-4 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-[var(--sh-brand-500)]",
                   )
                 }
                 end={item.to === "/app"}
@@ -77,7 +77,7 @@ export function GlobalAppShell() {
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
                   align="end"
-                  className="z-50 min-w-48 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-1.5 shadow-[var(--sh-shadow-floating)]"
+                  className="z-50 min-w-48 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] p-1.5 shadow-[var(--sh-shadow-floating)]"
                   sideOffset={8}
                 >
                   <DropdownMenu.Label className="px-3 py-2 text-xs text-[var(--sh-ink-muted)]">
@@ -125,7 +125,7 @@ export function GlobalAppShell() {
         {mobileOpen ? (
           <nav
             aria-label="移动端导航"
-            className="border-b border-[var(--sh-line-subtle)] bg-white px-4 py-3 lg:hidden"
+            className="border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-4 py-3 shadow-[var(--sh-shadow-card)] lg:hidden"
           >
             {navigation.map((item) => (
               <NavLink

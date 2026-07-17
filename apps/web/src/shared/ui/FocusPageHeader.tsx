@@ -19,16 +19,18 @@ export function FocusPageHeader({
     <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 max-w-3xl">
         {eyebrow ? (
-          <p className="mb-1 text-sm font-semibold text-[var(--sh-brand-600)]">{eyebrow}</p>
+          <p className="mb-1 text-xs font-semibold tracking-[0.08em] text-[var(--sh-brand-600)]">
+            {eyebrow}
+          </p>
         ) : null}
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h1 className="break-words text-2xl font-bold text-[var(--sh-ink-strong)] md:text-[28px]">
+          <h1 className="break-words text-[28px] font-semibold leading-tight text-[var(--sh-ink-strong)]">
             {title}
           </h1>
           {status}
         </div>
         {description ? (
-          <p className="mt-2 max-w-2xl text-sm text-[var(--sh-ink-muted)] md:text-base">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--sh-ink-muted)]">
             {description}
           </p>
         ) : null}

@@ -13,9 +13,9 @@ const adminNav = [
 
 export function AdminLayout() {
   return (
-    <div className="min-h-screen bg-[var(--sh-surface-soft)]">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-4 md:px-6">
-        <span className="grid size-9 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-inverse)] text-white">
+    <div className="min-h-screen bg-[var(--sh-surface-canvas)]">
+      <header className="sticky top-0 z-30 flex h-[var(--sh-topbar-height)] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/92 px-4 backdrop-blur-[10px] md:px-6">
+        <span className="grid size-9 place-items-center rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] text-white">
           <Waves aria-hidden="true" className="size-5" />
         </span>
         <div>
@@ -30,15 +30,16 @@ export function AdminLayout() {
           返回教师端
         </NavLink>
       </header>
-      <div className="mx-auto grid max-w-[1600px] md:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="hidden min-h-[calc(100vh-64px)] border-r border-[var(--sh-line-subtle)] bg-white p-3 md:block">
+      <div className="mx-auto grid max-w-[1600px] md:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="hidden min-h-[calc(100vh-var(--sh-topbar-height))] border-r border-[var(--sh-line-default)] bg-[var(--sh-brand-50)] p-3 md:block">
           <nav aria-label="管理端导航" className="space-y-1">
             {adminNav.map(({ icon: Icon, label, to }) => (
               <NavLink
                 className={({ isActive }) =>
                   cn(
                     "flex min-h-11 items-center gap-3 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]",
-                    isActive && "bg-[var(--sh-brand-50)] font-semibold text-[var(--sh-brand-700)]",
+                    isActive &&
+                      "bg-[var(--sh-surface-soft)] font-semibold text-[var(--sh-brand-700)]",
                   )
                 }
                 key={to}
@@ -51,7 +52,7 @@ export function AdminLayout() {
           </nav>
         </aside>
         <main className="min-w-0">
-          <div className="flex gap-1 overflow-x-auto border-b border-[var(--sh-line-subtle)] bg-white px-3 md:hidden">
+          <div className="flex gap-1 overflow-x-auto border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3 md:hidden">
             {adminNav.map(({ label, to }) => (
               <NavLink className="shrink-0 px-3 py-3 text-sm font-medium" key={to} to={to}>
                 {label}

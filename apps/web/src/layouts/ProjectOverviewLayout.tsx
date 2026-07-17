@@ -20,7 +20,7 @@ export function ProjectOverviewLayout() {
 
   return (
     <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[var(--sh-surface-warm)]">
-      <div className="border-b border-[var(--sh-line-subtle)] bg-white">
+      <div className="border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]">
         <div className="mx-auto max-w-[1600px] px-4 pt-5 md:px-8">
           <div className="mb-4 flex items-center gap-2 text-sm text-[var(--sh-ink-muted)]">
             <FolderOpen aria-hidden="true" className="size-4" />

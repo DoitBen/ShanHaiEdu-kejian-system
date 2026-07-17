@@ -56,8 +56,9 @@ export function ProjectStepNavigation({
               <NavLink
                 className={({ isActive }) =>
                   cn(
-                    "mb-0.5 flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] px-3 text-sm text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]",
-                    isActive && "bg-[var(--sh-brand-50)] font-semibold text-[var(--sh-brand-700)]",
+                    "relative mb-0.5 flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-sm)] px-3 text-sm text-[var(--sh-ink-muted)] transition-colors duration-[var(--sh-duration-fast)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]",
+                    isActive &&
+                      "bg-[var(--sh-surface-soft)] font-semibold text-[var(--sh-brand-700)] before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-r-full before:bg-[var(--sh-brand-500)]",
                     collapsed && "justify-center px-2",
                   )
                 }

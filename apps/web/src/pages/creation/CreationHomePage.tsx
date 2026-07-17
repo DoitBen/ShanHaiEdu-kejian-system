@@ -15,8 +15,8 @@ export function CreationHomePage() {
         eyebrow="创作中心"
         title="今天想创作什么"
       />
-      <section className="flex flex-col gap-4 rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-50)] p-5 sm:flex-row sm:items-center">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
+      <section className="flex flex-col gap-4 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-brand-50)] p-5 shadow-[var(--sh-shadow-card)] sm:flex-row sm:items-center">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--sh-surface-elevated)] text-[var(--sh-brand-600)] shadow-[var(--sh-shadow-card)]">
           <Sparkles aria-hidden="true" className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -28,7 +28,7 @@ export function CreationHomePage() {
           </p>
         </div>
         <Link
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-500)] px-4 text-sm font-semibold text-white hover:bg-[var(--sh-brand-600)]"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-700)] bg-[image:var(--sh-action-gradient)] px-4 text-sm font-medium text-white shadow-[0_4px_12px_rgb(166_139_110_/_25%)] transition-[box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 hover:shadow-[var(--sh-shadow-hover)] active:translate-y-px"
           to="/app/creation/images"
         >
           去画一张
@@ -40,7 +40,7 @@ export function CreationHomePage() {
           const Icon = studio.icon;
           return (
             <Link
-              className="group overflow-hidden rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
+              className="group overflow-hidden rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] shadow-[var(--sh-shadow-card)] transition-[border-color,box-shadow,transform] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-hover)]"
               key={studio.type}
               to={`/app/creation/${studio.path}`}
             >
@@ -77,7 +77,7 @@ export function CreationHomePage() {
             </span>
           </div>
           <Link
-            className="flex items-start gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 hover:border-[var(--sh-brand-300)]"
+            className="flex items-start gap-4 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-5 shadow-[var(--sh-shadow-card)] transition-[border-color,box-shadow,transform] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-hover)]"
             to="/app/creation/batches/video-assets-01960000"
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] text-[var(--sh-success)]">
@@ -101,7 +101,7 @@ export function CreationHomePage() {
           <div className="space-y-3">
             {taskItems.slice(1).map((task) => (
               <div
-                className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-4"
+                className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-4 shadow-[var(--sh-shadow-card)]"
                 key={task.id}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -126,7 +126,7 @@ export function CreationHomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {["image", "presentation", "image", "video"].map((type, index) => (
             <article
-              className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-3"
+              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-3 shadow-[var(--sh-shadow-card)] transition-[box-shadow,transform] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:shadow-[var(--sh-shadow-hover)]"
               key={`${type}-${String(index)}`}
             >
               <CreativeResultVisual

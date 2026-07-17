@@ -37,7 +37,9 @@ export function CreationAdvancedPanel({
   return (
     <aside
       aria-label="画面细节调整"
-      className={embedded ? "" : "border-l border-[var(--sh-line-subtle)] bg-white p-5"}
+      className={
+        embedded ? "" : "border-l border-[var(--sh-line-default)] bg-[var(--sh-surface-base)] p-5"
+      }
     >
       {!embedded ? (
         <div className="flex items-center justify-between">
@@ -55,7 +57,7 @@ export function CreationAdvancedPanel({
         <label className="block">
           <span className="text-sm font-semibold">画面安排</span>
           <textarea
-            className={`${embedded ? "min-h-20" : "min-h-24"} mt-2 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white p-3 text-sm leading-5 transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)]`}
+            className={`${embedded ? "min-h-20" : "min-h-24"} mt-2 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] p-3 text-sm leading-5 transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)]`}
             onChange={(event) => onChange({ composition: event.target.value })}
             ref={firstFieldRef}
             value={settings.composition}
@@ -64,7 +66,7 @@ export function CreationAdvancedPanel({
         <label className="block">
           <span className="text-sm font-semibold">画面里不要出现</span>
           <textarea
-            className={`${embedded ? "min-h-20" : "min-h-24"} mt-2 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white p-3 text-sm leading-5 transition-colors duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)]`}
+            className={`${embedded ? "min-h-20" : "min-h-24"} mt-2 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] p-3 text-sm leading-5 transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)]`}
             onChange={(event) => onChange({ negativePrompt: event.target.value })}
             value={settings.negativePrompt}
           />
