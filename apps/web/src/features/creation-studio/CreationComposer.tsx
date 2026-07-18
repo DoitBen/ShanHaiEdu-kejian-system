@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, LoaderCircle, Sparkles, X } from "lucide-react";
+import { ChevronDown, ChevronUp, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { CreationParameterBar } from "@/features/creation-studio/CreationParameterBar";
 import type {
@@ -157,7 +157,7 @@ export function CreationComposer({
           <div aria-label="课堂创作建议" className="flex shrink-0 gap-2 overflow-x-auto">
             {teacherPromptSuggestions[type].slice(0, 1).map((suggestion) => (
               <button
-                className="min-h-8 shrink-0 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-2.5 text-xs font-medium text-[var(--sh-brand-700)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-surface-elevated)] disabled:cursor-wait disabled:opacity-50"
+                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-2.5 text-xs font-medium text-[var(--sh-brand-700)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-surface-elevated)] disabled:cursor-wait disabled:opacity-50"
                 disabled={running}
                 key={suggestion.label}
                 onClick={() =>
@@ -165,7 +165,8 @@ export function CreationComposer({
                 }
                 type="button"
               >
-                + {suggestion.label}
+                <Plus aria-hidden="true" className="size-3.5" />
+                {suggestion.label}
               </button>
             ))}
           </div>

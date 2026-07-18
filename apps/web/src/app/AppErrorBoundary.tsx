@@ -1,4 +1,5 @@
 import { Component, type PropsWithChildren } from "react";
+import { RefreshCcw } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 type AppErrorBoundaryState = { failed: boolean };
@@ -20,10 +21,10 @@ export class AppErrorBoundary extends Component<PropsWithChildren, AppErrorBound
       <main className="grid min-h-screen place-items-center bg-[var(--sh-surface-canvas)] px-6 py-12">
         <section className="w-full max-w-lg rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-8 text-center shadow-[var(--sh-shadow-card)]">
           <div
-            className="mx-auto grid size-14 place-items-center rounded-full bg-[var(--sh-warning-soft)] text-2xl"
+            className="mx-auto grid size-14 place-items-center rounded-full bg-[var(--sh-warning-soft)] text-[var(--sh-warning)]"
             aria-hidden="true"
           >
-            ↻
+            <RefreshCcw aria-hidden="true" className="size-7" />
           </div>
           <h1 className="mt-5 text-2xl font-semibold text-[var(--sh-ink-strong)]">
             页面暂时无法打开

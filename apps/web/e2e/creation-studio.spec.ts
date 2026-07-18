@@ -44,8 +44,8 @@ test("新老师可按首页引导进入并用课堂建议补全要求", async ({
 
   const description = page.getByLabel("画面内容");
   await chooseSelect(page, "创作模型", "细节增强");
-  await page.getByRole("button", { name: "+ 留出板书区" }).click();
-  await page.getByRole("button", { name: "+ 留出板书区" }).click();
+  await page.getByRole("button", { name: "留出板书区" }).click();
+  await page.getByRole("button", { name: "留出板书区" }).click();
   const value = await description.inputValue();
   expect(value.match(/画面右侧留出干净的提问或板书空间。/g)).toHaveLength(1);
   await page.reload();
@@ -99,7 +99,7 @@ test("图片结果可修改创作要求并经过稳定运行态重新创作", as
   await expect(page.getByText(/满意就选用；还想调整/)).toBeVisible();
   const visualBefore = await page.getByTestId("creation-main-visual").boundingBox();
   const prompt = page.getByRole("textbox", { name: "创作要求" });
-  await page.getByRole("button", { name: "+ 留出板书区" }).click();
+  await page.getByRole("button", { name: "留出板书区" }).click();
   await expect(prompt).toHaveValue(/画面右侧留出干净的提问或板书空间/);
   const revisedPrompt = "三瓶果汁靠近主视觉中央，使用柔和晨光，背景留出课堂提问空间。";
   await prompt.fill(revisedPrompt);

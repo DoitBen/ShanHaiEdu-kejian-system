@@ -1,5 +1,5 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { Check, FileUp, FlaskConical, Plus, UploadCloud } from "lucide-react";
+import { Check, ChevronRight, FileUp, FlaskConical, Plus, UploadCloud } from "lucide-react";
 import { useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
@@ -257,9 +257,16 @@ export function AdminContentPage() {
               <p className="text-sm font-semibold text-[var(--sh-brand-600)]">标准导入流程</p>
               <h2 className="mt-1 text-lg font-bold text-[var(--sh-ink-strong)]">导入新的内容包</h2>
             </div>
-            <div className="flex items-center gap-2 text-xs text-[var(--sh-ink-muted)]">
-              上传 <span>→</span> 元数据检查 <span>→</span> 预览变化 <span>→</span> 试运行{" "}
-              <span>→</span> 发布
+            <div className="flex items-center gap-1.5 text-xs text-[var(--sh-ink-muted)]">
+              <span>上传</span>
+              <ChevronRight aria-hidden="true" className="size-3 shrink-0" />
+              <span>元数据检查</span>
+              <ChevronRight aria-hidden="true" className="size-3 shrink-0" />
+              <span>预览变化</span>
+              <ChevronRight aria-hidden="true" className="size-3 shrink-0" />
+              <span>试运行</span>
+              <ChevronRight aria-hidden="true" className="size-3 shrink-0" />
+              <span>发布</span>
             </div>
           </div>
           {stage === "upload" ? (
