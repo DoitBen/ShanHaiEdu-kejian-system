@@ -14,4 +14,10 @@ describe("全局样式可访问性", () => {
       /@media \(pointer: coarse\)[\s\S]*\.sh-control-compact[\s\S]*min-height: 2\.75rem/,
     );
   });
+
+  it("把旧白色表面统一桥接到主题令牌，同时保留强调文字", () => {
+    const stylesheet = readFileSync(resolve(__dirname, "index.css"), "utf8");
+    expect(stylesheet).toContain("--color-white: var(--sh-surface-elevated)");
+    expect(stylesheet).toMatch(/\.text-white\s*\{[^}]*var\(--sh-on-accent\)/s);
+  });
 });

@@ -77,7 +77,7 @@ export function PptExportStep() {
         <section className="relative overflow-hidden rounded-[var(--sh-radius-lg)] bg-[var(--sh-surface-stage)] p-5 shadow-[var(--sh-shadow-card)] md:p-6">
           <div className="absolute inset-x-[13%] bottom-[7%] top-[15%] rotate-[3deg] rounded-[var(--sh-radius-md)] bg-[var(--sh-accent-rose-soft)] shadow-[var(--sh-shadow-card)]" />
           <div className="absolute inset-x-[10%] bottom-[10%] top-[10%] -rotate-[2deg] rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-100)] shadow-[var(--sh-shadow-card)]" />
-          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[var(--sh-radius-md)] border-[7px] border-[var(--sh-surface-paper)] bg-[var(--sh-surface-paper)] shadow-[var(--sh-shadow-modal)]">
+          <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[var(--sh-radius-md)] border-[7px] border-[var(--sh-artifact-paper)] bg-[var(--sh-artifact-paper)] shadow-[var(--sh-shadow-modal)]">
             <PercentSlidePreview variant={0} />
           </div>
           <div className="relative mx-auto mt-4 flex max-w-3xl items-center justify-between gap-3 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)]/94 px-4 py-3 shadow-[var(--sh-shadow-card)] backdrop-blur-sm">

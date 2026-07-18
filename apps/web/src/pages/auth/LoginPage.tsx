@@ -2,6 +2,7 @@ import { ArrowRight, BookOpenCheck, Waves } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/shared/ui/Button";
+import { ThemeSwitcher } from "@/shared/theme/ThemeSwitcher";
 import {
   getMockLoginDefaults,
   mockAuthEnabled,
@@ -18,7 +19,10 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   return (
-    <div className="grid min-h-screen bg-[var(--sh-surface-canvas)] lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="relative grid min-h-screen bg-[var(--sh-surface-canvas)] lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="absolute right-4 top-4 z-20 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)]/88 shadow-[var(--sh-shadow-card)] backdrop-blur-sm lg:right-6 lg:top-6">
+        <ThemeSwitcher />
+      </div>
       <section className="hidden items-center justify-center overflow-hidden bg-[var(--sh-surface-inverse)] p-12 text-white lg:flex">
         <div className="max-w-xl">
           <span className="grid size-12 place-items-center rounded-[var(--sh-radius-sm)] bg-white/10">
@@ -29,14 +33,14 @@ export function LoginPage() {
             在同一处完成课时、教案、PPT、课堂导入视频与最终交付。
           </p>
           <div className="relative mt-10 pb-10 pr-10">
-            <div className="rotate-[1.5deg] overflow-hidden rounded-[var(--sh-radius-lg)] border-[7px] border-white/90 bg-white shadow-[var(--sh-shadow-modal)]">
+            <div className="rotate-[1.5deg] overflow-hidden rounded-[var(--sh-radius-lg)] border-[7px] border-[var(--sh-artifact-paper)] bg-[var(--sh-artifact-paper)] shadow-[var(--sh-shadow-modal)]">
               <img
                 alt="认识百分数课堂课件封面"
                 className="aspect-video w-full object-cover"
                 src="/assets/creation/slide-percent-cover.svg"
               />
             </div>
-            <div className="absolute -bottom-2 right-0 w-[38%] -rotate-[4deg] overflow-hidden rounded-[var(--sh-radius-md)] border-[5px] border-white/90 bg-white shadow-[var(--sh-shadow-floating)]">
+            <div className="absolute -bottom-2 right-0 w-[38%] -rotate-[4deg] overflow-hidden rounded-[var(--sh-radius-md)] border-[5px] border-[var(--sh-artifact-paper)] bg-[var(--sh-artifact-paper)] shadow-[var(--sh-shadow-floating)]">
               <img
                 alt="果汁标签观察教学插画"
                 className="aspect-[4/3] w-full object-cover"

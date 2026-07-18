@@ -29,7 +29,7 @@ const candidates = [
 
 function CoverVisual({ candidate }: { candidate: (typeof candidates)[number] }) {
   return (
-    <div className="relative aspect-video overflow-hidden rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-paper)]">
+    <div className="relative aspect-video overflow-hidden rounded-[var(--sh-radius-sm)] bg-[var(--sh-artifact-paper)]">
       <img
         alt={`${candidate.label}课件封面`}
         className="size-full object-cover"

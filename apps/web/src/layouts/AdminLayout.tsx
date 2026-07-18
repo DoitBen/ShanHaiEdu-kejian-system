@@ -2,6 +2,7 @@ import { ArrowLeft, Boxes, FileClock, Gauge, KeyRound, Network, Users, Waves } f
 import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/shared/lib/cn";
+import { ThemeSwitcher } from "@/shared/theme/ThemeSwitcher";
 
 const adminNav = [
   { label: "内容中心", to: "/admin/content", icon: Boxes },
@@ -32,12 +33,14 @@ export function AdminLayout() {
           <p className="text-xs text-[var(--sh-ink-muted)]">山海教育</p>
           <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">管理端</p>
         </div>
+        <ThemeSwitcher className="ml-auto" />
         <NavLink
-          className="ml-auto inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] px-3 text-sm font-semibold text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"
+          aria-label="返回教师端"
+          className="inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] px-2 text-sm font-semibold text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)] sm:px-3"
           to="/app"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
-          返回教师端
+          <span className="hidden sm:inline">返回教师端</span>
         </NavLink>
       </header>
       <div className="mx-auto grid max-w-[1600px] md:grid-cols-[240px_minmax(0,1fr)]">

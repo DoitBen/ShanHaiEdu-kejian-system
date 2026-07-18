@@ -1,9 +1,26 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* Tailwind 的 white 是产品里的奶油白，不再引入冷白色块。 */
-@theme {
-  --color-white: #fff9f2;
+/* 旧页面中的 white 统一解释为当前主题的抬升表面。 */
+@theme inline {
+  --color-white: var(--sh-surface-elevated);
+}
+
+/* 强调色上的文字不跟随表面色变化。 */
+.text-white {
+  color: var(--sh-on-accent);
+}
+
+.text-white\/70 {
+  color: color-mix(in srgb, var(--sh-on-accent) 70%, transparent);
+}
+
+.text-white\/80 {
+  color: color-mix(in srgb, var(--sh-on-accent) 80%, transparent);
+}
+
+.text-white\/82 {
+  color: color-mix(in srgb, var(--sh-on-accent) 82%, transparent);
 }
 
 * {
@@ -13,6 +30,11 @@
 html {
   min-width: 320px;
   background: var(--sh-surface-canvas);
+  color-scheme: light;
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
 }
 
 body {
@@ -27,6 +49,9 @@ body {
   letter-spacing: 0;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  transition:
+    color var(--sh-duration-normal) var(--sh-ease-standard),
+    background-color var(--sh-duration-normal) var(--sh-ease-standard);
 }
 
 button,
@@ -72,14 +97,16 @@ button {
   background: var(--sh-brand-100);
 }
 
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
-  color: var(--sh-ink-strong);
-  font-weight: 600;
-  letter-spacing: 0;
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--sh-ink-strong);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
 }
 
 button,

@@ -6,6 +6,7 @@ import { GlobalSearchDialog } from "@/features/navigation/GlobalSearchDialog";
 import { NotificationMenu } from "@/features/navigation/NotificationMenu";
 import { signOut, useMockSession } from "@/shared/auth/mockAuth";
 import { cn } from "@/shared/lib/cn";
+import { ThemeSwitcher } from "@/shared/theme/ThemeSwitcher";
 import { IconButton } from "@/shared/ui/IconButton";
 
 const navigation = [
@@ -67,6 +68,7 @@ export function GlobalAppShell() {
               <Search aria-hidden="true" />
             </IconButton>
             <NotificationMenu />
+            <ThemeSwitcher />
             <NavLink
               aria-label="新建课件"
               className="hidden min-h-10 items-center gap-1.5 rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] px-3.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgb(166_139_110_/_20%)] transition-[box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 hover:bg-[image:var(--sh-action-gradient-hover)] sm:inline-flex"

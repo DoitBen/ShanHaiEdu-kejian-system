@@ -156,12 +156,12 @@ export function PptPagesStep() {
               onClick={() => selectPage(index)}
               type="button"
             >
-              <div className="aspect-video rounded bg-[var(--sh-surface-paper)] p-2 shadow-sm">
-                <div className="h-1.5 w-1/2 rounded bg-[var(--sh-brand-300)]" />
+              <div className="aspect-video rounded bg-[var(--sh-artifact-paper)] p-2 shadow-sm">
+                <div className="h-1.5 w-1/2 rounded bg-[var(--sh-art-green)]" />
                 <div className="mt-2 grid grid-cols-5 gap-px">
                   {Array.from({ length: 20 }, (_, cell) => (
                     <span
-                      className={`aspect-square ${cell < index * 3 ? "bg-[var(--sh-warning)]" : "bg-[var(--sh-brand-50)]"}`}
+                      className={`aspect-square ${cell < index * 3 ? "bg-[var(--sh-art-gold)]" : "bg-[var(--sh-art-paper-green)]"}`}
                       key={cell}
                     />
                   ))}
@@ -248,15 +248,15 @@ export function PptPagesStep() {
               ) : page === 2 ? (
                 <PercentSlidePreview />
               ) : (
-                <div className="relative aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-paper)] p-[7%] shadow-[var(--sh-shadow-floating)]">
-                  <p className="text-sm font-semibold text-[var(--sh-brand-600)]">
+                <div className="relative aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-artifact-paper)] p-[7%] text-[var(--sh-artifact-ink)] shadow-[var(--sh-shadow-floating)]">
+                  <p className="text-sm font-semibold [color:var(--sh-art-green)]">
                     {pageLabels[page]}
                   </p>
                   <h2
                     aria-label={`第 ${String(page + 1)} 页正文`}
                     contentEditable={!approved}
                     suppressContentEditableWarning
-                    className="mt-4 max-w-[60%] text-3xl font-bold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
+                    className="mt-4 max-w-[60%] text-3xl font-bold [color:var(--sh-artifact-ink)] outline-none focus:bg-[var(--sh-art-paper-green)]"
                     onBlur={(event) =>
                       saveContent(`page-${String(page)}-body`, event.currentTarget.textContent)
                     }
@@ -267,7 +267,7 @@ export function PptPagesStep() {
                   <div className="absolute bottom-[12%] right-[8%] grid w-[32%] grid-cols-10 gap-0.5">
                     {Array.from({ length: 100 }, (_, index) => (
                       <span
-                        className={`aspect-square ${index < 37 ? "bg-[var(--sh-warning)]" : "bg-[var(--sh-brand-50)]"}`}
+                        className={`aspect-square ${index < 37 ? "bg-[var(--sh-art-gold)]" : "bg-[var(--sh-art-paper-green)]"}`}
                         key={index}
                       />
                     ))}

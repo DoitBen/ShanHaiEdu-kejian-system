@@ -27,27 +27,51 @@ function contrastRatio(foreground: string, background: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-describe("奶茶摩卡视觉令牌", () => {
+describe("全局三模式视觉令牌", () => {
   it.each([
-    ["奶油白背景", "--sh-surface-canvas: #fff9f2"],
-    ["浅奶茶边框", "--sh-line-default: #e8dcce"],
-    ["摩卡棕主色", "--sh-brand-500: #a68b6e"],
-    ["豆沙粉点缀", "--sh-accent-rose: #d4a5a5"],
-    ["焦糖橘点缀", "--sh-accent-caramel: #c98a5c"],
-    ["薄荷绿成功色", "--sh-success-accent: #a8c5a0"],
-  ])("保留%s", (_, declaration) => {
-    expect(tokens).toContain(declaration);
+    ["护眼", ':root,\n:root[data-theme="eye-care"]'],
+    ["白天", ':root[data-theme="day"]'],
+    ["黑夜", ':root[data-theme="night"]'],
+  ])("定义%s模式", (_, selector) => {
+    expect(tokens).toContain(selector);
   });
 
-  it("锁定手册规定的结构尺寸与动效节奏", () => {
+  it("护眼模式使用低饱和暖绿色", () => {
+    expect(tokens).toContain("--sh-surface-canvas: #f3f7ee");
+    expect(tokens).toContain("--sh-brand-500: #7f9d72");
+  });
+
+  it("白天模式使用纯白主背景", () => {
+    expect(tokens).toMatch(/:root\[data-theme="day"\][\s\S]*--sh-surface-canvas: #ffffff/);
+  });
+
+  it("黑夜模式使用暗灰而不是纯黑", () => {
+    const night = tokens.match(/:root\[data-theme="night"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(night).toContain("--sh-surface-canvas: #272b29");
+    expect(night).not.toMatch(/#000(?:000)?\b/i);
+  });
+
+  it.each([
+    ["护眼", "#465344", "#f3f7ee"],
+    ["白天", "#353a3e", "#ffffff"],
+    ["黑夜", "#dde1da", "#272b29"],
+  ])("%s模式正文满足 AA", (_, foreground, background) => {
+    expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ["护眼", "#526c49", "#e8efe2"],
+    ["白天", "#795c46", "#f6f7f8"],
+    ["黑夜", "#afc0a9", "#303532"],
+  ])("%s模式操作文字在基础表面满足 AA", (_, foreground, background) => {
+    expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("锁定结构尺寸、作品纸张与动效节奏", () => {
+    expect(tokens).toContain("--sh-artifact-paper: #ffffff");
     expect(tokens).toContain("--sh-radius-lg: 16px");
     expect(tokens).toContain("--sh-topbar-height: 60px");
     expect(tokens).toContain("--sh-project-sidebar-width: 240px");
-    expect(tokens).toContain("--sh-advanced-drawer-width: 320px");
     expect(tokens).toContain("--sh-duration-generation: 650ms");
-  });
-
-  it.each(["#fff9f2", "#f5ede0", "#faf3e9"])("占位文字在 %s 上满足 AA", (surface) => {
-    expect(contrastRatio("#6f6258", surface)).toBeGreaterThanOrEqual(4.5);
   });
 });
