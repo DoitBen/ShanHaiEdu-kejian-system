@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleAlert, Cloud, LoaderCircle } from "lucide-react";
+import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 
@@ -14,12 +14,10 @@ export function TaskStatusBar({ projectId }: { projectId: string }) {
       task.status === "failed" ||
       task.status === "partially_completed",
   ).length;
+  if (activeCount === 0 && actionCount === 0) return null;
+
   return (
-    <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4 py-1.5 text-xs text-[var(--sh-ink-muted)]">
-      <span className="flex items-center gap-1.5 text-[var(--sh-success)]">
-        <Cloud aria-hidden="true" className="size-3.5" />
-        草稿已保存
-      </span>
+    <div className="flex min-h-8 items-center border-t border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4 py-1 text-xs text-[var(--sh-ink-muted)]">
       {activeCount > 0 ? (
         <Link
           className="flex items-center gap-1.5 font-medium text-[var(--sh-brand-700)] hover:underline"
@@ -39,13 +37,7 @@ export function TaskStatusBar({ projectId }: { projectId: string }) {
           <CircleAlert aria-hidden="true" className="size-3.5 text-[var(--sh-warning)]" />
           {actionCount} 项需要你处理 · 查看任务
         </Link>
-      ) : (
-        <span>当前没有后台任务</span>
-      )}
-      <span className="ml-auto hidden items-center gap-1.5 text-[var(--sh-success)] sm:flex">
-        <CheckCircle2 aria-hidden="true" className="size-3.5" />
-        状态已同步
-      </span>
+      ) : null}
     </div>
   );
 }

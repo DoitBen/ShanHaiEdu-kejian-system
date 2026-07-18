@@ -1,7 +1,7 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { Check, ChevronRight, Clock3, Edit3, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Clock3, Edit3, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
 import type { IntroCategory, IntroOption } from "@/features/intro-options/model";
 import { markIntroDependentsStale } from "@/features/intro-options/invalidateDependents";
@@ -16,7 +16,7 @@ import {
   returnToAdoptedIntroOption,
 } from "@/features/intro-options/state";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
-import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -137,18 +137,20 @@ export function IntroOptionsStep() {
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3 py-3 md:px-5 md:py-4">
+    <WorkbenchPageFrame width="wide">
       <FocusPageHeader
         action={
-          previewIsAdopted ? undefined : (
-            <Button
-              className="hidden md:inline-flex"
-              disabled={previewIsAdopted}
-              onClick={adoptSelection}
-              size="md"
-            >
+          previewIsAdopted ? (
+            <Button asChild size="md">
+              <Link to={`/app/projects/${projectId}/lessons/${lessonId}/work/master-script`}>
+                编写母版剧本
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <Button className="hidden md:inline-flex" onClick={adoptSelection} size="md">
               <Check aria-hidden="true" />
-              {hasAdoptedOption ? "改用这套方案" : "采用这套方案并继续"}
+              {hasAdoptedOption ? "改用这套方案" : "采用这套方案"}
             </Button>
           )
         }
@@ -157,13 +159,6 @@ export function IntroOptionsStep() {
         status={<StatusBadge status={hasAdoptedOption ? "approved" : "review_required"} />}
         title="课堂导入设计"
       />
-      {hasAdoptedOption ? (
-        <NextStepNotice
-          detail={`已采用“${adoptedBase.title}”，可以继续编写完整故事。`}
-          label="编写母版剧本"
-          to={`/app/projects/${projectId}/lessons/${lessonId}/work/master-script`}
-        />
-      ) : null}
       <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
         <section>
           <Tabs.Root
@@ -218,7 +213,7 @@ export function IntroOptionsStep() {
             <p className="mt-1 line-clamp-1 text-sm leading-5 text-[var(--sh-ink-muted)]">
               {selected.concept}
             </p>
-            <details className="mt-1 text-sm text-[var(--sh-ink-default)] md:hidden">
+            <details className="mt-1 text-sm text-[var(--sh-ink-default)] xl:hidden">
               <summary className="cursor-pointer font-semibold text-[var(--sh-brand-700)]">
                 查看开场与课堂回接
               </summary>
@@ -240,7 +235,7 @@ export function IntroOptionsStep() {
             {!previewIsAdopted ? (
               <Button className="mt-2 w-full md:hidden" onClick={adoptSelection} size="sm">
                 <Check aria-hidden="true" />
-                {hasAdoptedOption ? "改用这套方案" : "采用这套方案并继续"}
+                {hasAdoptedOption ? "改用这套方案" : "采用这套方案"}
               </Button>
             ) : null}
           </div>
@@ -326,6 +321,6 @@ export function IntroOptionsStep() {
           </div>
         </aside>
       </div>
-    </div>
+    </WorkbenchPageFrame>
   );
 }

@@ -2,6 +2,7 @@ import { ArrowRight, CheckCircle2, Image, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button, buttonVariants } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -19,7 +20,7 @@ export function VideoAssetsStep() {
   const [message, setMessage] = useState("");
   const { openContextDrawer } = useWorkbenchUi();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame>
       <FocusPageHeader
         action={
           <Link
@@ -86,6 +87,6 @@ export function VideoAssetsStep() {
           {message}
         </p>
       ) : null}
-    </div>
+    </WorkbenchPageFrame>
   );
 }

@@ -1,13 +1,13 @@
-import { AlertTriangle, Check, PencilLine, Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, PencilLine, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
 import { readIntroOptionsDraft, resolveIntroOption } from "@/features/intro-options/state";
 import {
   MarkdownDocument,
   type DocumentMode,
 } from "@/features/workbench/components/MarkdownDocument";
-import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import {
   parseMasterScript,
   serializeMasterScript,
@@ -143,29 +143,38 @@ export function MasterScriptStep() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="document">
       <FocusPageHeader
         action={
           stale ? (
-            <Button onClick={refreshFromAdoptedOption} size="lg">
+            <Button onClick={refreshFromAdoptedOption} size="md">
               <RefreshCw aria-hidden="true" />
               根据新方案更新剧本
             </Button>
           ) : approved ? (
-            <Button
-              onClick={() =>
-                updateMockNodeState(projectId, lessonId, "master-script", {
-                  stale_reason: null,
-                  status: "review_required",
-                  title: "编写母版剧本",
-                })
-              }
-              size="lg"
-              variant="secondary"
-            >
-              <PencilLine aria-hidden="true" />
-              重新编辑剧本
-            </Button>
+            <>
+              <Button
+                aria-label="重新编辑剧本"
+                onClick={() =>
+                  updateMockNodeState(projectId, lessonId, "master-script", {
+                    stale_reason: null,
+                    status: "review_required",
+                    title: "编写母版剧本",
+                  })
+                }
+                size="md"
+                variant="secondary"
+              >
+                <PencilLine aria-hidden="true" />
+                重新编辑
+              </Button>
+              <Button asChild size="md">
+                <Link to={`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`}>
+                  安排故事镜头
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </>
           ) : (
             <Button
               onClick={() => {
@@ -176,7 +185,7 @@ export function MasterScriptStep() {
                   title: "编写母版剧本",
                 });
               }}
-              size="lg"
+              size="md"
             >
               <Check aria-hidden="true" />
               确认母版剧本
@@ -190,13 +199,6 @@ export function MasterScriptStep() {
         }
         title={title}
       />
-      {approved ? (
-        <NextStepNotice
-          detail="完整故事已经确认，可以把故事拆成课堂镜头。"
-          label="安排故事镜头"
-          to={`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`}
-        />
-      ) : null}
       {stale ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] px-3 py-2 text-sm">
           <AlertTriangle aria-hidden="true" className="size-4 shrink-0 text-[var(--sh-warning)]" />
@@ -243,6 +245,6 @@ export function MasterScriptStep() {
         readOnly={approved || stale}
         title="完整故事稿"
       />
-    </div>
+    </WorkbenchPageFrame>
   );
 }

@@ -23,19 +23,19 @@ export function LessonsPage() {
           : { ...lesson },
       );
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6">
       <FocusPageHeader
         description="每个课时独立拥有教案，以及可选的 PPT 和课堂导入视频。"
         title="课时工作台"
       />
-      <div className="mt-7 space-y-4">
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {lessonItems.map((lesson, index) => (
           <article
-            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 md:p-6"
+            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
             key={lesson.id}
           >
-            <div className="flex flex-wrap items-start gap-5">
-              <span className="grid size-12 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+            <div className="flex flex-wrap items-start gap-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
                 <BookOpen aria-hidden="true" className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -43,8 +43,8 @@ export function LessonsPage() {
                 <h2 className="mt-1 text-lg font-bold text-[var(--sh-ink-strong)]">
                   {lesson.title}
                 </h2>
-                <p className="mt-2 max-w-3xl text-sm text-[var(--sh-ink-muted)]">{lesson.scope}</p>
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-[var(--sh-ink-faint)]">
+                <p className="mt-1.5 text-sm text-[var(--sh-ink-muted)]">{lesson.scope}</p>
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--sh-ink-faint)]">
                   <Clock3 aria-hidden="true" className="size-3.5" />
                   {lesson.duration} 分钟
                 </p>
@@ -57,7 +57,7 @@ export function LessonsPage() {
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
-            <div className="mt-5 grid gap-3 border-t border-[var(--sh-line-subtle)] pt-5 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--sh-line-subtle)] pt-3">
               {(
                 [
                   ["教案", lesson.planStatus],
@@ -67,7 +67,7 @@ export function LessonsPage() {
                 ] as const
               ).map(([label, status]) => (
                 <div
-                  className="flex items-center justify-between gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-3 py-2.5"
+                  className="flex items-center justify-between gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-2.5 py-2"
                   key={label}
                 >
                   <span className="text-sm font-medium text-[var(--sh-ink-default)]">{label}</span>

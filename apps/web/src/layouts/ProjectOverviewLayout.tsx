@@ -30,16 +30,18 @@ export function ProjectOverviewLayout() {
   return (
     <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[var(--sh-surface-warm)]">
       <div className="border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]">
-        <div className="mx-auto max-w-[1600px] px-4 pt-5 md:px-8">
-          <div className="mb-4 flex items-center gap-2 text-sm text-[var(--sh-ink-muted)]">
+        <div className="mx-auto flex min-h-12 max-w-[1600px] items-center gap-4 px-4 md:px-8">
+          <div className="hidden min-w-0 max-w-[260px] shrink items-center gap-2 text-sm text-[var(--sh-ink-muted)] lg:flex xl:max-w-[360px]">
             <FolderOpen aria-hidden="true" className="size-4" />
             <NavLink className="hover:text-[var(--sh-ink-strong)]" to="/app/projects">
               项目
             </NavLink>
             <ChevronRight aria-hidden="true" className="size-4" />
-            <span className="text-[var(--sh-ink-strong)]">{project?.title ?? "项目"}</span>
+            <span className="min-w-0 truncate text-[var(--sh-ink-strong)]">
+              {project?.title ?? "项目"}
+            </span>
           </div>
-          <div className="relative">
+          <div className="relative min-w-0 flex-1">
             <nav
               aria-label="项目导航"
               className="flex gap-1 overflow-x-auto pr-8 [scrollbar-width:none] md:pr-0 [&::-webkit-scrollbar]:hidden"
@@ -51,7 +53,7 @@ export function ProjectOverviewLayout() {
                   <NavLink
                     className={({ isActive }) =>
                       cn(
-                        "shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-[var(--sh-ink-muted)]",
+                        "shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-[var(--sh-ink-muted)]",
                         isActive && "border-[var(--sh-brand-500)] text-[var(--sh-ink-strong)]",
                       )
                     }

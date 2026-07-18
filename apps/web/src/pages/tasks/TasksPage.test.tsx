@@ -18,12 +18,12 @@ describe("TasksPage status feedback", () => {
         <TasksPage />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "重新连接" }));
-    expect(screen.getByRole("button", { name: "正在重新连接" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "恢复更新" }));
+    expect(screen.getByRole("button", { name: "正在恢复" })).toBeDisabled();
 
     await act(() => vi.advanceTimersByTimeAsync(450));
 
-    expect(screen.getByText("任务状态已连接，刚刚更新")).toBeInTheDocument();
+    expect(screen.getByText("进度实时更新中")).toBeInTheDocument();
   });
 
   it("连接失败后显示错误并允许重试", async () => {
@@ -32,11 +32,11 @@ describe("TasksPage status feedback", () => {
         <TasksPage />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "重新连接" }));
+    fireEvent.click(screen.getByRole("button", { name: "恢复更新" }));
     await act(() => vi.advanceTimersByTimeAsync(450));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("仍然无法更新任务");
-    expect(screen.getByRole("button", { name: "重试连接" })).toBeEnabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("进度仍未恢复");
+    expect(screen.getByRole("button", { name: "重试" })).toBeEnabled();
   });
 
   it("向辅助技术公开任务进度", () => {
@@ -49,5 +49,17 @@ describe("TasksPage status feedback", () => {
     expect(progress).toHaveAttribute("aria-valuemin", "0");
     expect(progress).toHaveAttribute("aria-valuemax", "100");
     expect(progress).toHaveAttribute("aria-valuenow", "68");
+  });
+
+  it("桌面任务使用紧凑列表密度", () => {
+    render(
+      <MemoryRouter>
+        <TasksPage />
+      </MemoryRouter>,
+    );
+
+    const rows = screen.getAllByRole("article");
+    expect(rows.length).toBeGreaterThan(1);
+    rows.forEach((row) => expect(row).toHaveAttribute("data-density", "compact"));
   });
 });

@@ -1,6 +1,7 @@
 import { Check, Download, PencilLine, Presentation } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { Button } from "@/shared/ui/Button";
@@ -37,7 +38,7 @@ export function PptExportStep() {
     : ["7 页页面顺序已经安排", "正文还需要你确认", "确认后可下载完整的 7 页预览"];
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-7 md:px-8">
+    <WorkbenchPageFrame>
       <FocusPageHeader
         action={
           approved ? (
@@ -49,13 +50,13 @@ export function PptExportStep() {
                   "text/html;charset=utf-8",
                 )
               }
-              size="lg"
+              size="md"
             >
               <Download aria-hidden="true" />
               下载课件预览
             </Button>
           ) : (
-            <Button asChild size="lg">
+            <Button asChild size="md">
               <Link to={pagesPath}>
                 <PencilLine aria-hidden="true" />
                 去确认 PPT 正文
@@ -73,14 +74,14 @@ export function PptExportStep() {
         title={approved ? "导出认识百分数课件" : "确认正文后再导出课件"}
       />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="relative overflow-hidden rounded-[var(--sh-radius-lg)] bg-[var(--sh-surface-stage)] p-5 shadow-[var(--sh-shadow-card)] md:p-6">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="relative overflow-hidden rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-3 shadow-[var(--sh-shadow-card)] md:p-4">
           <div className="absolute inset-x-[13%] bottom-[7%] top-[15%] rotate-[3deg] rounded-[var(--sh-radius-md)] bg-[var(--sh-accent-rose-soft)] shadow-[var(--sh-shadow-card)]" />
           <div className="absolute inset-x-[10%] bottom-[10%] top-[10%] -rotate-[2deg] rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-100)] shadow-[var(--sh-shadow-card)]" />
           <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[var(--sh-radius-md)] border-[7px] border-[var(--sh-artifact-paper)] bg-[var(--sh-artifact-paper)] shadow-[var(--sh-shadow-modal)]">
             <PercentSlidePreview variant={0} />
           </div>
-          <div className="relative mx-auto mt-4 flex max-w-3xl items-center justify-between gap-3 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)]/94 px-4 py-3 shadow-[var(--sh-shadow-card)] backdrop-blur-sm">
+          <div className="relative mx-auto mt-3 flex max-w-3xl items-center justify-between gap-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)]/94 px-3 py-2 shadow-[var(--sh-shadow-card)] backdrop-blur-sm">
             <span className="flex items-center gap-2 text-sm font-medium text-[var(--sh-ink-strong)]">
               <Presentation aria-hidden="true" className="size-4 text-[var(--sh-brand-700)]" />
               认识百分数 · 7 页
@@ -89,12 +90,12 @@ export function PptExportStep() {
           </div>
         </section>
 
-        <aside className="h-fit rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] p-5 shadow-[var(--sh-shadow-card)]">
+        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)]">
           <p className="text-xs font-medium text-[var(--sh-brand-600)]">课前确认</p>
           <h2 className="mt-1 text-lg font-semibold">
             {approved ? "这套课件已准备好" : "还差最后一次正文确认"}
           </h2>
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-3 space-y-2.5">
             {checks.map((item) => (
               <li
                 className="flex items-start gap-3 text-sm text-[var(--sh-ink-default)]"
@@ -109,13 +110,7 @@ export function PptExportStep() {
               </li>
             ))}
           </ul>
-          <div className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-3 text-sm leading-6">
-            <strong className="text-[var(--sh-brand-700)]">接下来：</strong>
-            {approved
-              ? "下载预览后检查播放效果；需要改字时，返回正文继续调整。"
-              : "先确认正文的文字和页面顺序，确认完成后这里会开放下载。"}
-          </div>
-          <Button asChild className="mt-4 w-full" variant="secondary">
+          <Button asChild className="mt-4 w-full" size="sm" variant="secondary">
             <Link to={pagesPath}>
               <PencilLine aria-hidden="true" />
               {approved ? "返回修改正文" : "去确认正文"}
@@ -123,6 +118,6 @@ export function PptExportStep() {
           </Button>
         </aside>
       </div>
-    </div>
+    </WorkbenchPageFrame>
   );
 }

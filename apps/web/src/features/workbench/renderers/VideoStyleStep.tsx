@@ -1,7 +1,8 @@
-import { Check, RefreshCw } from "lucide-react";
+import { Check, PencilLine, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -59,36 +60,56 @@ export function VideoStyleStep() {
     });
   };
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="workspace">
       <FocusPageHeader
         action={
-          <Button
-            disabled={approved}
-            onClick={() => {
-              saveMockDraft(
-                draftKey,
-                { selectedId: selected.id },
-                { lessonId, nodeKey: "video-style", projectId },
-              );
-              updateMockNodeState(projectId, lessonId, "video-style", {
-                status: "approved",
-                title: "确定画面风格",
-              });
-            }}
-            size="lg"
-          >
-            <Check aria-hidden="true" />
-            {approved ? "画面风格已确定" : "采用这个画面风格"}
-          </Button>
+          approved ? (
+            <Button
+              onClick={() =>
+                updateMockNodeState(projectId, lessonId, "video-style", {
+                  status: "review_required",
+                  title: "确定画面风格",
+                })
+              }
+              size="md"
+              variant="secondary"
+            >
+              <PencilLine aria-hidden="true" />
+              重新选择风格
+            </Button>
+          ) : (
+            <Button
+              onClick={() => {
+                saveMockDraft(
+                  draftKey,
+                  { selectedId: selected.id },
+                  { lessonId, nodeKey: "video-style", projectId },
+                );
+                updateMockNodeState(projectId, lessonId, "video-style", {
+                  status: "approved",
+                  title: "确定画面风格",
+                });
+              }}
+              size="md"
+            >
+              <Check aria-hidden="true" />
+              采用这个画面风格
+            </Button>
+          )
         }
         eyebrow="当前要做：确定视频画面风格"
         hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="果汁标签侦探 · 视觉母图"
       />
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-3 md:p-4">
-          <StyleVisual style={selected} />
+      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <section className="flex min-h-0 items-center justify-center rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-3 md:p-4 lg:max-h-[calc(100dvh-270px)]">
+          <div
+            className="w-full max-w-[min(960px,max(280px,calc((100dvh-302px)*1.7778)))]"
+            data-testid="video-style-preview"
+          >
+            <StyleVisual style={selected} />
+          </div>
         </section>
         <aside className="min-w-0">
           <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">3 种画面风格</p>
@@ -112,46 +133,41 @@ export function VideoStyleStep() {
               </button>
             ))}
           </div>
+          <dl className="mt-3 grid grid-cols-2 gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 text-xs">
+            <div>
+              <dt className="text-[var(--sh-ink-muted)]">画面</dt>
+              <dd className="mt-1 font-semibold text-[var(--sh-ink-strong)]">16:9 · 柔和晨光</dd>
+            </div>
+            <div>
+              <dt className="text-[var(--sh-ink-muted)]">限制</dt>
+              <dd className="mt-1 font-semibold text-[var(--sh-ink-strong)]">无文字与水印</dd>
+            </div>
+          </dl>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button onClick={() => openContextDrawer("prompt")} size="sm" variant="secondary">
+              提出修改
+            </Button>
+            <Button
+              onClick={() => {
+                const index = styles.findIndex((style) => style.id === selected.id);
+                const next = requiredItem(styles, (index + 1) % styles.length, "下一种视频风格");
+                selectStyle(next.id);
+                setMessage("已生成并切换到新的画面风格");
+              }}
+              size="sm"
+              variant="quiet"
+            >
+              <RefreshCw aria-hidden="true" />
+              重新生成
+            </Button>
+          </div>
         </aside>
-      </div>
-      <div className="mt-4 grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 sm:grid-cols-3">
-        <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">媒介与材质</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">{selected.name}</p>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">画幅与光线</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">16:9 · 柔和晨光</p>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">禁止形式</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">
-            文字、水印、Logo、风格漂移
-          </p>
-        </div>
-      </div>
-      <div className="mt-4 flex gap-2">
-        <Button onClick={() => openContextDrawer("prompt")} variant="secondary">
-          提出修改
-        </Button>
-        <Button
-          onClick={() => {
-            const index = styles.findIndex((style) => style.id === selected.id);
-            const next = requiredItem(styles, (index + 1) % styles.length, "下一种视频风格");
-            selectStyle(next.id);
-            setMessage("已生成并切换到新的画面风格");
-          }}
-          variant="quiet"
-        >
-          <RefreshCw aria-hidden="true" />
-          重新生成
-        </Button>
       </div>
       {message ? (
         <p className="mt-3 text-sm font-medium text-[var(--sh-success)]" role="status">
           {message}
         </p>
       ) : null}
-    </div>
+    </WorkbenchPageFrame>
   );
 }

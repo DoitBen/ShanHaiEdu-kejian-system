@@ -1,13 +1,13 @@
-import { Check, History, MessageSquareText, SearchCheck } from "lucide-react";
+import { ArrowRight, Check, History, MessageSquareText, SearchCheck } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { lessonPlanData } from "@/features/content-definition/fixtures";
 import type { ContentData } from "@/features/content-definition/model";
 import {
   MarkdownDocument,
   type DocumentMode,
 } from "@/features/workbench/components/MarkdownDocument";
-import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { parseLessonPlan, serializeLessonPlan } from "@/features/workbench/lib/documentMarkdown";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import type { LessonSummary } from "@/entities/project/model";
@@ -93,26 +93,28 @@ export function LessonPlanStep() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="document">
       <FocusPageHeader
         action={
-          <Button disabled={approved} onClick={approvePlan} size="lg">
-            <Check aria-hidden="true" />
-            {approved ? "教案已确认" : "确认教案并继续"}
-          </Button>
+          approved ? (
+            <Button asChild size="md">
+              <Link to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-outline`}>
+                安排 PPT 页面
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <Button onClick={approvePlan} size="md">
+              <Check aria-hidden="true" />
+              确认教案
+            </Button>
+          )
         }
         eyebrow={`当前要做：修改并确认${lesson?.title ?? "当前课时"}教案`}
         hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={documentTitle}
       />
-      {approved ? (
-        <NextStepNotice
-          detail="教案已经确认，可以开始安排课堂课件页面。"
-          label="安排 PPT 页面"
-          to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-outline`}
-        />
-      ) : null}
       <MarkdownDocument
         ariaLabel="教案正文"
         dirty={dirty}
@@ -140,6 +142,6 @@ export function LessonPlanStep() {
         onSave={savePlan}
         title="完整教案"
       />
-    </div>
+    </WorkbenchPageFrame>
   );
 }

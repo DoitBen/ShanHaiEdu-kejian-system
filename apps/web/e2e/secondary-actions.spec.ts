@@ -69,7 +69,7 @@ test("封面重新生成和下载预览均有结果", async ({ page }) => {
   await page.getByRole("button", { name: "下载预览" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.svg$/);
-  await page.getByRole("button", { name: "采用这张封面并继续" }).click();
+  await page.getByRole("button", { name: "采用这张封面" }).click();
   await expect(page.getByRole("button", { name: "选择百格光窗" })).toBeDisabled();
   await page.getByRole("button", { name: "重新选择封面" }).click();
   await expect(page.getByRole("button", { name: "选择百格光窗" })).toBeEnabled();

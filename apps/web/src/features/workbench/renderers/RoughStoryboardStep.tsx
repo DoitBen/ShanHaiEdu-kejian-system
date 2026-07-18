@@ -1,6 +1,7 @@
 import { Check, Clock3, GripVertical, Image, Plus } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { reorderItem } from "@/shared/lib/reorderItem";
 import { Button } from "@/shared/ui/Button";
@@ -71,7 +72,7 @@ export function RoughStoryboardStep() {
     setReorderMessage(`已将故事节拍移到第 ${String(to + 1)} 位`);
   };
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="wide">
       <FocusPageHeader
         action={
           <Button disabled={approved} onClick={() => persist(items, true)} size="lg">
@@ -168,6 +169,6 @@ export function RoughStoryboardStep() {
         <Plus aria-hidden="true" className="size-4" />
         增加故事节拍
       </button>
-    </div>
+    </WorkbenchPageFrame>
   );
 }

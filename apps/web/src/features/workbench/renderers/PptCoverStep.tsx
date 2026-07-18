@@ -2,6 +2,7 @@ import { Check, Download, PencilLine, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { downloadExampleFile } from "@/shared/lib/downloadExampleFile";
 import { Button } from "@/shared/ui/Button";
@@ -60,7 +61,7 @@ export function PptCoverStep() {
     candidates.find((candidate) => candidate.id === selectedId) ??
     requiredItem(candidates, 0, "默认封面候选");
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="workspace">
       <FocusPageHeader
         action={
           approved ? (
@@ -72,7 +73,7 @@ export function PptCoverStep() {
                 });
                 setMessage("已进入重新选择；确认前仍保留当前封面");
               }}
-              size="lg"
+              size="md"
               variant="secondary"
             >
               <PencilLine aria-hidden="true" />
@@ -91,10 +92,10 @@ export function PptCoverStep() {
                   title: "设计封面",
                 });
               }}
-              size="lg"
+              size="md"
             >
               <Check aria-hidden="true" />
-              采用这张封面并继续
+              采用这张封面
             </Button>
           )
         }
@@ -103,9 +104,12 @@ export function PptCoverStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="认识百分数 · 封面"
       />
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
-        <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-6">
-          <div className="mx-auto max-w-4xl shadow-[var(--sh-shadow-floating)]">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <section className="flex min-h-0 items-center justify-center rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-3 md:p-4 lg:max-h-[calc(100dvh-310px)]">
+          <div
+            className="w-full max-w-[min(960px,max(280px,calc((100dvh-342px)*1.7778)))] shadow-[var(--sh-shadow-floating)]"
+            data-testid="ppt-cover-preview"
+          >
             <CoverVisual candidate={selected} />
           </div>
         </section>
@@ -134,7 +138,7 @@ export function PptCoverStep() {
           </div>
         </aside>
       </div>
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button disabled={approved} onClick={() => openContextDrawer("prompt")} variant="secondary">
           提出修改
         </Button>
@@ -169,6 +173,6 @@ export function PptCoverStep() {
           {message}
         </p>
       ) : null}
-    </div>
+    </WorkbenchPageFrame>
   );
 }

@@ -231,7 +231,10 @@ export function HomePage() {
         </div>
 
         {apiConfig.mode === "mock" ? (
-          <RecentCreationRail className="h-fit lg:sticky lg:top-[calc(var(--sh-topbar-height)+20px)]" />
+          <RecentCreationRail
+            className="h-fit lg:sticky lg:top-[calc(var(--sh-topbar-height)+20px)]"
+            stackAt="lg"
+          />
         ) : null}
       </div>
     </div>

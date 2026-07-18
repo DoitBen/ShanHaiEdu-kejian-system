@@ -71,7 +71,6 @@ export function ProjectWorkbenchLayout() {
           size="sm"
           value={project?.automation_mode ?? "assisted"}
         />
-        <span className="hidden text-xs text-[var(--sh-success)] lg:inline">已保存</span>
         <IconButton
           className="text-[var(--sh-warning)]"
           label={paused ? "继续制作" : "暂停制作"}

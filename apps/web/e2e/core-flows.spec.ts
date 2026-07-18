@@ -37,13 +37,7 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
 
   await page.setViewportSize({ height: 768, width: 1024 });
   await page.reload();
-  const lastOptionBox = await optionCards.last().boundingBox();
-  const taskBarBox = await page.getByText("状态已同步", { exact: true }).boundingBox();
-  expect(lastOptionBox).not.toBeNull();
-  expect(taskBarBox).not.toBeNull();
-  expect((lastOptionBox?.y ?? 0) + (lastOptionBox?.height ?? 0)).toBeLessThanOrEqual(
-    taskBarBox?.y ?? 0,
-  );
+  await expect(optionCards.last()).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
 
   await page.setViewportSize({ height: 844, width: 390 });
@@ -53,20 +47,21 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
   await expect(page.getByRole("button", { name: "选择故事方案：失而复得的航海图" })).toBeVisible();
   await page.getByRole("button", { name: "选择故事方案：失而复得的航海图" }).click();
   await expect(selectedSummary).toContainText("失而复得的航海图");
-  await page.getByRole("button", { name: "采用这套方案并继续" }).click();
+  await page.getByRole("button", { name: "采用这套方案" }).click();
   await expect(selectedSummary).toContainText("当前采用");
   await expect(page.getByRole("button", { name: "当前采用方案" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "选择科普方案：会变色的百格窗" }).click();
   await expect(page.getByRole("button", { name: "改用这套方案" })).toBeEnabled();
-  await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "返回当前方案" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("button", { name: "改用这套方案" })).toBeEnabled();
   await page.getByRole("button", { name: "选择故事方案：失而复得的航海图" }).click();
   await expect(selectedSummary).toContainText("当前采用");
   await expect(page.getByRole("button", { name: "当前采用方案" })).toHaveCount(0);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
-  await expect(page.getByRole("button", { name: "确认教案并继续" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "确认教案" })).toBeVisible();
 });
 
 test("改用课堂导入方案后旧母版剧本需要按新方案更新", async ({ page }) => {
@@ -76,7 +71,7 @@ test("改用课堂导入方案后旧母版剧本需要按新方案更新", async
   const scriptUrl = `/app/projects/${projectId}/lessons/${lessonId}/work/master-script`;
 
   await page.goto(introUrl);
-  await page.getByRole("button", { name: "采用这套方案并继续" }).click();
+  await page.getByRole("button", { name: "采用这套方案" }).click();
   const firstEditButton = page.getByRole("button", { name: "编辑方案" });
   await firstEditButton.click();
   const firstDrawer = page.getByRole("dialog", { name: "内容要求" });
@@ -340,8 +335,8 @@ test("保存冲突显示替换和另存为选择", async ({ page }) => {
 test("任务中心可以恢复实时更新并处理局部重试", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/tasks");
-  await page.getByRole("button", { name: "重新连接" }).click();
-  await expect(page.getByText("任务状态已连接，刚刚更新")).toBeVisible();
+  await page.getByRole("button", { name: "恢复更新" }).click();
+  await expect(page.getByText("进度实时更新中")).toBeVisible();
   await page.getByRole("button", { name: "等待处理" }).click();
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();

@@ -115,7 +115,7 @@ export function ProjectOverviewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-5 py-6 md:px-8 lg:px-12">
+    <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-4 md:px-6 lg:px-8">
       <FocusPageHeader
         action={
           project.automation_mode === "automatic" ? (
@@ -135,23 +135,25 @@ export function ProjectOverviewPage() {
         title={project.title}
       />
 
-      <section className={`grid gap-5 ${showBudgetNotice ? "lg:grid-cols-[1.15fr_0.85fr]" : ""}`}>
-        <article className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-5 shadow-[var(--sh-shadow-card)] md:p-6">
-          <p className="text-sm font-semibold text-[var(--sh-brand-600)]">现在继续</p>
-          <h2 className="mt-2 text-2xl font-bold text-[var(--sh-ink-strong)]">
-            {firstLesson
-              ? `确认教案：${firstLesson.title.replace(/^第\s*\d+\s*课时\s*·\s*/, "")}`
-              : "先安排课时"}
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--sh-ink-muted)]">
-            {firstLesson
-              ? "已检查知识范围和课堂节奏。请重点查看课堂探究环节，再决定是否通过。"
-              : "上传教材后，先确认教材范围和课时安排。"}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+      <section className={`grid gap-3 ${showBudgetNotice ? "lg:grid-cols-[1.15fr_0.85fr]" : ""}`}>
+        <article className="flex flex-col gap-3 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)] lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-[var(--sh-brand-600)]">现在继续</p>
+            <h2 className="mt-1 text-xl font-bold text-[var(--sh-ink-strong)]">
+              {firstLesson
+                ? `确认教案：${firstLesson.title.replace(/^第\s*\d+\s*课时\s*·\s*/, "")}`
+                : "先安排课时"}
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-[var(--sh-ink-muted)]">
+              {firstLesson
+                ? "重点查看课堂探究环节，再决定是否通过。"
+                : "上传教材后，先确认教材范围和课时安排。"}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
             {firstLesson ? (
               <Link
-                className={buttonVariants({ size: "lg" })}
+                className={buttonVariants({ size: "md" })}
                 to={`/app/projects/${projectId}/lessons/${firstLesson.id}/work/lesson-plan`}
               >
                 打开教案
@@ -159,7 +161,7 @@ export function ProjectOverviewPage() {
               </Link>
             ) : null}
             <Link
-              className={buttonVariants({ size: "lg", variant: "secondary" })}
+              className={buttonVariants({ size: "md", variant: "secondary" })}
               to={`/app/projects/${projectId}/materials`}
             >
               查看教材与课时

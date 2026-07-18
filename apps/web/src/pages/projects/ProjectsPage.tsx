@@ -16,7 +16,7 @@ export function ProjectsPage() {
       .includes(search.trim().toLowerCase()),
   );
   return (
-    <div className="mx-auto max-w-[1440px] px-5 py-6 md:px-8 lg:px-12">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 md:px-6 lg:px-8">
       <FocusPageHeader
         action={
           <Link className={buttonVariants()} to="/app/projects/new">
@@ -25,20 +25,21 @@ export function ProjectsPage() {
           </Link>
         }
         description="一个项目对应一个小知识点教材，课时、教案和课堂作品都保留在这里。"
+        supporting={
+          <div className="flex min-h-10 w-full items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3 focus-within:border-[var(--sh-brand-300)] focus-within:shadow-[var(--sh-shadow-focus)]">
+            <Search aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
+            <input
+              aria-label="搜索项目"
+              className="min-h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--sh-ink-faint)]"
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="搜索项目或知识点"
+              type="search"
+              value={search}
+            />
+          </div>
+        }
         title="我的项目"
       />
-
-      <div className="mt-7 flex max-w-md items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3 focus-within:border-[var(--sh-brand-300)]">
-        <Search aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
-        <input
-          aria-label="搜索项目"
-          className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--sh-ink-faint)]"
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="搜索项目或知识点"
-          type="search"
-          value={search}
-        />
-      </div>
 
       {projectQuery.isError ? (
         <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-danger-soft)] p-4 text-sm text-[var(--sh-danger)]">
@@ -46,12 +47,12 @@ export function ProjectsPage() {
         </div>
       ) : null}
       {projectQuery.isLoading ? (
-        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3" role="status">
+        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="status">
           <span className="sr-only">正在读取你的项目</span>
           {Array.from({ length: 3 }, (_, index) => (
             <span
               aria-hidden="true"
-              className="h-72 animate-pulse rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-soft)] motion-reduce:animate-none"
+              className="h-64 animate-pulse rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-soft)] motion-reduce:animate-none"
               key={index}
             />
           ))}
@@ -59,7 +60,7 @@ export function ProjectsPage() {
       ) : null}
       <div
         className={
-          projectQuery.isLoading ? "hidden" : "mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+          projectQuery.isLoading ? "hidden" : "mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         }
         aria-busy={projectQuery.isFetching}
       >
@@ -77,7 +78,7 @@ export function ProjectsPage() {
                     : "h-2 bg-[var(--sh-warning)]"
               }
             />
-            <div className="p-6">
+            <div className="p-5">
               <div className="flex items-start justify-between gap-4">
                 <span className="grid size-11 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
                   <BookOpen aria-hidden="true" className="size-5" />
@@ -86,20 +87,20 @@ export function ProjectsPage() {
                   {project.progressLabel}
                 </span>
               </div>
-              <h2 className="mt-5 text-xl font-bold text-[var(--sh-ink-strong)]">
+              <h2 className="mt-3 text-lg font-bold text-[var(--sh-ink-strong)]">
                 {project.title}
               </h2>
               <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
                 {project.grade} · {project.textbookEdition}
               </p>
-              <p className="mt-4 text-sm font-medium text-[var(--sh-ink-default)]">
+              <p className="mt-3 text-sm font-medium text-[var(--sh-ink-default)]">
                 {project.currentLesson}
               </p>
-              <div className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4">
+              <div className="mt-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-3">
                 <p className="text-xs font-semibold text-[var(--sh-brand-600)]">下一件事</p>
                 <p className="mt-1 text-sm text-[var(--sh-ink-strong)]">{project.nextAction}</p>
               </div>
-              <div className="mt-5 flex items-center justify-between gap-3">
+              <div className="mt-4 flex items-center justify-between gap-3">
                 <span className="flex items-center gap-1.5 text-xs text-[var(--sh-ink-faint)]">
                   <Clock3 aria-hidden="true" className="size-3.5" />
                   {project.updatedAt}

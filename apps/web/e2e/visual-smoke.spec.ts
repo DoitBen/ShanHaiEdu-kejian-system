@@ -159,6 +159,16 @@ test("1440 首页无横向溢出且用户文案纯净", async ({ page }, testInf
   await captureVisiblePage(page, testInfo, "home-1440", "今天想创作什么？", "继续创作");
 });
 
+test("1024 首页侧栏紧凑且无横向溢出", async ({ page }, testInfo) => {
+  await page.setViewportSize({ height: 768, width: 1024 });
+  await loginAsTeacher(page);
+  await page.goto("/app");
+  await captureVisiblePage(page, testInfo, "home-1024", "今天想创作什么？", "继续创作");
+  const recentPreview = await page.getByTestId("recent-primary-preview").boundingBox();
+  expect(recentPreview?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(260);
+  expect(recentPreview?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(260);
+});
+
 test("1280 项目总览无横向溢出且用户文案纯净", async ({ page }, testInfo) => {
   await page.setViewportSize({ height: 900, width: 1280 });
   await loginAsTeacher(page);
@@ -171,6 +181,17 @@ test("1024 教材与课时无横向溢出且用户文案纯净", async ({ page }
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/materials`);
   await captureVisiblePage(page, testInfo, "materials-1024", "教材与课时", "安排课时");
+});
+
+test("390 教材文件名保持完整可辨认", async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/materials`);
+  await waitForStablePage(page, "教材与课时", "安排课时");
+  const fileName = page.getByRole("heading", { name: "百分数教材节选.pdf" });
+  await expect(fileName).toHaveAttribute("title", "百分数教材节选.pdf");
+  expect((await fileName.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(36);
+  await auditScrollableContent(page);
 });
 
 test("390 课时工作台无横向溢出且用户文案纯净", async ({ page }, testInfo) => {
@@ -212,6 +233,28 @@ test("390 封面与视频候选保持紧凑且可横向选择", async ({ page })
   ).toBeLessThanOrEqual(160);
   await auditScrollableContent(page);
   await auditAccessibility(page);
+});
+
+test("844×390 短屏核心预览保持可用尺寸", async ({ page }) => {
+  await page.setViewportSize({ height: 390, width: 844 });
+  await loginAsTeacher(page);
+
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-cover");
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`);
+  const coverBox = await page.getByTestId("ppt-cover-preview").boundingBox();
+  expect(coverBox?.width ?? 0).toBeGreaterThanOrEqual(240);
+  expect(coverBox?.height ?? 0).toBeGreaterThanOrEqual(130);
+
+  await unlockWorkbenchStep(page, projectId, lessonId, "video-style");
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/video-style`);
+  const styleBox = await page.getByTestId("video-style-preview").boundingBox();
+  expect(styleBox?.width ?? 0).toBeGreaterThanOrEqual(240);
+  expect(styleBox?.height ?? 0).toBeGreaterThanOrEqual(130);
+
+  await page.goto("/app/creation/videos");
+  const creationBox = await page.getByTestId("creation-main-visual").boundingBox();
+  expect(creationBox?.width ?? 0).toBeGreaterThanOrEqual(220);
+  expect(creationBox?.height ?? 0).toBeGreaterThanOrEqual(120);
 });
 
 test("390 核心页面优先展示下一步与可操作内容", async ({ page }) => {
@@ -280,6 +323,56 @@ test("1024 通用创作中心无横向溢出且用户文案纯净", async ({ pag
   await captureVisiblePage(page, testInfo, "creation-images-1024", "图片创作台", "画一张教学图片");
 });
 
+test("1024 创作中心最近作品保持紧凑", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1024 });
+  await loginAsTeacher(page);
+  await page.goto("/app/creation");
+  const recentPreview = await page.getByTestId("recent-primary-preview").boundingBox();
+  expect(recentPreview?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(260);
+  expect(recentPreview?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(260);
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollHeight: document.documentElement.scrollHeight,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
+  expect(dimensions.scrollHeight).toBeLessThanOrEqual(1500);
+});
+
+test("1024 视频创作参数完整可达", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1024 });
+  await loginAsTeacher(page);
+  await page.goto("/app/creation/videos");
+  await waitForStablePage(page, "视频创作台", "完整要求");
+  const fullPrompt = page.getByRole("button", { name: "查看完整创作要求" });
+  await expect(fullPrompt).toBeInViewport();
+  const fullPromptBox = await fullPrompt.boundingBox();
+  expect((fullPromptBox?.x ?? 1024) + (fullPromptBox?.width ?? 0)).toBeLessThanOrEqual(1024);
+});
+
+test("1440 素材预览不随卡片无限放大", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 });
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/results`);
+  await waitForStablePage(page, "素材与成果", "项目素材");
+  const previewHeights = await page
+    .locator('[data-slot="artifact-preview"]')
+    .evaluateAll((previews) => previews.map((preview) => preview.getBoundingClientRect().height));
+  expect(previewHeights.length).toBeGreaterThan(1);
+  previewHeights.forEach((height) => expect(height).toBeLessThanOrEqual(161));
+  const mediaRatios = await page
+    .locator('[data-slot="artifact-preview-media"]')
+    .evaluateAll((previews) =>
+      previews.map((preview) => ({
+        actual: preview.getBoundingClientRect().width / preview.getBoundingClientRect().height,
+        expected: preview.getAttribute("data-preview-ratio"),
+      })),
+    );
+  mediaRatios.forEach(({ actual, expected }) => {
+    expect(actual).toBeCloseTo(expected === "square" ? 1 : 16 / 9, 1);
+  });
+});
+
 test("1024 管理端无横向溢出且用户文案纯净", async ({ page }, testInfo) => {
   await page.setViewportSize({ height: 900, width: 1024 });
   await loginAsAdmin(page);
@@ -302,7 +395,7 @@ test("1024 教师端次级页面保持紧凑且无横向溢出", async ({ page }
       path: `/app/projects/${projectId}/delivery`,
       readyText: "交付门槛",
     },
-    { heading: "任务中心", name: "tasks-1024", path: "/app/tasks", readyText: "任务状态" },
+    { heading: "任务中心", name: "tasks-1024", path: "/app/tasks", readyText: "进度更新" },
     {
       heading: "果汁标签侦探 · 视频图片资产",
       name: "creation-batch-1024",

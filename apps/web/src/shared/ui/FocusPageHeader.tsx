@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "@/shared/lib/cn";
 
 type FocusPageHeaderProps = {
   eyebrow?: string;
@@ -6,6 +7,7 @@ type FocusPageHeaderProps = {
   title: string;
   description?: string;
   status?: ReactNode;
+  supporting?: ReactNode;
   action?: ReactNode;
 };
 
@@ -15,10 +17,23 @@ export function FocusPageHeader({
   eyebrow,
   hideEyebrow = false,
   status,
+  supporting,
   title,
 }: FocusPageHeaderProps) {
   return (
-    <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+    <header
+      className={cn(
+        "grid min-w-0 gap-3",
+        supporting && action
+          ? "lg:grid-cols-[minmax(240px,1fr)_minmax(280px,0.85fr)_auto] lg:items-center"
+          : supporting
+            ? "md:grid-cols-[minmax(240px,1fr)_minmax(320px,1fr)] md:items-center"
+            : action
+              ? "sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
+              : undefined,
+      )}
+      data-slot="page-header"
+    >
       <div className="min-w-0 max-w-3xl">
         {eyebrow && !hideEyebrow ? (
           <p className="mb-1 text-xs font-semibold text-[var(--sh-brand-600)]">{eyebrow}</p>
@@ -37,7 +52,23 @@ export function FocusPageHeader({
           </p>
         ) : null}
       </div>
-      {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+      {supporting ? (
+        <div
+          className="min-w-0"
+          data-slot="page-header-supporting"
+          data-testid="page-header-supporting"
+        >
+          {supporting}
+        </div>
+      ) : null}
+      {action ? (
+        <div
+          className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-self-end"
+          data-slot="page-header-action"
+        >
+          {action}
+        </div>
+      ) : null}
     </header>
   );
 }

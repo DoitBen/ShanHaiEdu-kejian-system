@@ -234,13 +234,13 @@ export function DeliveryPage() {
   const pptStatus = aggregateStatus(requirements, "ppt");
   const videoStatus = aggregateStatus(requirements, "video");
   return (
-    <div className="mx-auto max-w-[1100px] px-5 py-6 md:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6">
       <FocusPageHeader
         action={
           <Button
             disabled={stage === "preparing" || !allApproved}
             onClick={preparePackage}
-            size="lg"
+            size="md"
           >
             <FileArchive aria-hidden="true" />
             {stage === "preparing"
@@ -255,55 +255,51 @@ export function DeliveryPage() {
         description="交付只包含已启用分支的当前批准版本，不包含中间候选和失败结果。"
         title="项目交付"
       />
-      <div className="mt-6 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4 text-sm text-[var(--sh-ink-default)]">
-        <p className="font-semibold">交付门槛</p>
-        <ul className="mt-2 space-y-1">
-          {requirements.map((requirement) => (
-            <li className="flex items-center justify-between gap-3" key={requirement.key}>
-              <span>{requirement.label}</span>
-              <StatusBadge status={requirement.status} />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-xs text-[var(--sh-ink-muted)]">
-          每个课时的教案，以及该课时已启用的 PPT 和视频，当前版本全部批准后才能准备交付包。
-        </p>
+      <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
+        <section className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4 text-sm text-[var(--sh-ink-default)]">
+          <p className="font-semibold">交付门槛</p>
+          <ul className="mt-2 grid gap-x-5 gap-y-1 sm:grid-cols-2">
+            {requirements.map((requirement) => (
+              <li className="flex items-center justify-between gap-3" key={requirement.key}>
+                <span>{requirement.label}</span>
+                <StatusBadge status={requirement.status} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-[var(--sh-ink-muted)]">
+            已启用内容的当前版本全部批准后，才能准备交付包。
+          </p>
+        </section>
+        <section className="grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 sm:grid-cols-3 lg:grid-cols-1">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-[var(--sh-ink-muted)]">教案总体状态</p>
+            <StatusBadge status={lessonPlanStatus} />
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-[var(--sh-ink-muted)]">PPT 总体状态</p>
+            <StatusBadge status={pptStatus ?? "disabled"} />
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-[var(--sh-ink-muted)]">视频总体状态</p>
+            <StatusBadge status={videoStatus ?? "disabled"} />
+          </div>
+        </section>
       </div>
       {packageStale ? (
-        <p className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-4 text-sm font-semibold text-[var(--sh-ink-default)]">
+        <p className="mt-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-3 text-sm font-semibold text-[var(--sh-ink-default)]">
           批准状态或当前成果已变化，原交付包已失效；请完成审批后重新准备。
         </p>
       ) : null}
       {stage === "ready" ? (
-        <p className="mt-4 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-4 text-sm font-semibold text-[var(--sh-success)]">
+        <p className="mt-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-3 text-sm font-semibold text-[var(--sh-success)]">
           交付包已准备完成，可以下载。
         </p>
       ) : null}
-      <div className="mt-6 grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 sm:grid-cols-3">
-        <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">教案总体状态</p>
-          <div className="mt-2">
-            <StatusBadge status={lessonPlanStatus} />
-          </div>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">PPT 总体状态</p>
-          <div className="mt-2">
-            <StatusBadge status={pptStatus ?? "disabled"} />
-          </div>
-        </div>
-        <div>
-          <p className="text-xs text-[var(--sh-ink-muted)]">视频总体状态</p>
-          <div className="mt-2">
-            <StatusBadge status={videoStatus ?? "disabled"} />
-          </div>
-        </div>
-      </div>
-      <div className="mt-6 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-5">
+      <div className="mt-4 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4">
         {files.map(({ detail, icon: Icon, name, status }) => (
-          <div className="flex flex-wrap items-center gap-4 py-5" key={name}>
-            <span className="grid size-11 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
-              <Icon aria-hidden="true" className="size-5" />
+          <div className="flex flex-wrap items-center gap-3 py-3.5" key={name}>
+            <span className="grid size-9 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+              <Icon aria-hidden="true" className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[var(--sh-ink-strong)]">{name}</p>

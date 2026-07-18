@@ -1,8 +1,8 @@
-import { Check, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Check, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
-import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { reorderItem } from "@/shared/lib/reorderItem";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -46,40 +46,42 @@ export function PptOutlineStep() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame>
       <FocusPageHeader
         action={
-          <Button
-            disabled={approved || pages.length === 0}
-            onClick={() => {
-              saveMockDraft(draftKey, pages, {
-                lessonId,
-                nodeKey: "ppt-outline",
-                projectId,
-              });
-              updateMockNodeState(projectId, lessonId, "ppt-outline", {
-                title: "安排 PPT 页面",
-                status: "approved",
-              });
-            }}
-            size="lg"
-          >
-            <Check aria-hidden="true" />
-            {approved ? "页面安排已确认" : "确认页面安排"}
-          </Button>
+          approved ? (
+            <Button asChild size="md">
+              <Link to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`}>
+                选择课件封面
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <Button
+              disabled={pages.length === 0}
+              onClick={() => {
+                saveMockDraft(draftKey, pages, {
+                  lessonId,
+                  nodeKey: "ppt-outline",
+                  projectId,
+                });
+                updateMockNodeState(projectId, lessonId, "ppt-outline", {
+                  title: "安排 PPT 页面",
+                  status: "approved",
+                });
+              }}
+              size="md"
+            >
+              <Check aria-hidden="true" />
+              确认页面安排
+            </Button>
+          )
         }
         eyebrow="当前要做：确认 PPT 页面安排"
         hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={`${String(pages.length)} 页课堂课件`}
       />
-      {approved ? (
-        <NextStepNotice
-          detail="页面顺序已经确认，下一步为课件选择封面。"
-          label="选择课件封面"
-          to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`}
-        />
-      ) : null}
       <div className="mt-4 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
         {pages.map((page, index) => (
           <article
@@ -165,6 +167,6 @@ export function PptOutlineStep() {
         <Plus aria-hidden="true" className="size-4" />
         增加一页
       </button>
-    </div>
+    </WorkbenchPageFrame>
   );
 }

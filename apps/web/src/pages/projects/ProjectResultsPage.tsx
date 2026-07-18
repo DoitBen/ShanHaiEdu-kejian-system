@@ -241,7 +241,7 @@ export function ProjectResultsPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-5 py-6 md:px-8 lg:px-12">
       <FocusPageHeader
-        description="这里只展示已保存到项目的当前作品和历史版本；未采用候选不会出现。"
+        description="这里展示已保存到项目的当前作品和历史版本。"
         title="素材与成果"
       />
       <section
@@ -319,7 +319,7 @@ export function ProjectResultsPage() {
           ))}
         </div>
         <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
-          <div className="order-2 grid content-start gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-2">
+          <div className="order-2 grid content-start gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-2 xl:grid-cols-3">
             {otherVisible.map((asset) => {
               const Preview = artifactPreviewRegistry[asset.type];
               return (
@@ -339,11 +339,11 @@ export function ProjectResultsPage() {
               );
             })}
             {visible.length === 0 ? (
-              <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
+              <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 xl:col-span-3">
                 当前筛选下还没有已保存成果。请先在创作中心采用候选并保存到本项目。
               </p>
             ) : otherVisible.length === 0 ? (
-              <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
+              <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 xl:col-span-3">
                 当前筛选下没有其他素材；上方就是正在采用的版本。
               </p>
             ) : null}

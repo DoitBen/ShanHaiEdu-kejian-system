@@ -36,7 +36,10 @@ export function CreationResultsPanel({
 }: CreationResultsPanelProps) {
   const running = stage === "running";
   const renderedGeneration = running ? Math.max(0, generation - 1) : generation;
-  const visualWidth = type === "image" ? "w-[clamp(180px,28vw,240px)]" : "w-full max-w-[600px]";
+  const visualWidth =
+    type === "image"
+      ? "w-[clamp(168px,22vw,220px)]"
+      : "w-full max-w-[min(600px,max(240px,calc((100dvh-430px)*1.7778)))]";
   const workspaceWidth = type === "image" ? "max-w-[720px]" : "max-w-[1040px]";
   const candidates = Array.from({ length: candidateCount }, (_, index) => index);
   const downloadLabel =
@@ -60,7 +63,7 @@ export function CreationResultsPanel({
       data-generation={generation}
       data-testid="creation-output-region"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2">
           <span
             className={`grid size-8 place-items-center rounded-full ${running ? "bg-[var(--sh-warning-soft)] text-[var(--sh-warning)]" : "bg-[var(--sh-success-soft)] text-[var(--sh-success-strong)]"}`}
@@ -74,7 +77,7 @@ export function CreationResultsPanel({
               <Check aria-hidden="true" className="size-4" />
             )}
           </span>
-          <div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
               {running
                 ? "正在创作新作品"
@@ -85,29 +88,21 @@ export function CreationResultsPanel({
             <p className="text-xs text-[var(--sh-ink-muted)]">{nextAction}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 text-xs text-[var(--sh-ink-muted)]">
-          <span className="rounded-full bg-[var(--sh-surface-elevated)] px-3 py-1.5 shadow-[var(--sh-shadow-card)]">
-            {running
-              ? `正在生成 ${String(candidateCount)} ${itemLabel}`
-              : `${String(candidateCount)} 个作品`}
-          </span>
-          <span className="rounded-full bg-[var(--sh-surface-elevated)] px-3 py-1.5 shadow-[var(--sh-shadow-card)]">
-            {running ? "队列处理中" : "队列空闲"}
-          </span>
-        </div>
+        <span className="text-xs font-medium text-[var(--sh-ink-muted)]">
+          {running
+            ? `正在生成 ${String(candidateCount)} ${itemLabel}`
+            : `${String(candidateCount)} 个作品`}
+        </span>
       </div>
 
       <div
-        className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] p-3 shadow-[var(--sh-shadow-card)]"
+        className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] p-2.5 shadow-[var(--sh-shadow-card)]"
         data-testid="creation-preview-panel"
       >
-        <div className="mb-2 flex items-center justify-between gap-3 px-1">
-          <div>
-            <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
-              当前作品 {String(candidate + 1)}
-            </p>
-            <p className="text-xs text-[var(--sh-ink-muted)]">点击下方缩略图可以比较本轮结果</p>
-          </div>
+        <div className="mb-1.5 flex items-center justify-between gap-3 px-1">
+          <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
+            当前作品 {String(candidate + 1)}
+          </p>
           <span className="rounded-full border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-2.5 py-1 text-xs text-[var(--sh-ink-muted)]">
             {ratio}
           </span>
@@ -127,7 +122,7 @@ export function CreationResultsPanel({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <div aria-label="备选作品" className="flex min-w-0 gap-2 overflow-x-auto pb-1">
           {candidates.map((item) => (
             <button
@@ -170,7 +165,7 @@ export function CreationResultsPanel({
       </div>
 
       {stage === "saved" ? (
-        <p className="mt-3 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] px-4 py-2 text-sm font-semibold text-[var(--sh-ink-strong)]">
+        <p className="mt-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] px-3 py-1.5 text-sm font-semibold text-[var(--sh-ink-strong)]">
           已放进“{savedTarget ?? "目标项目"}”，可在项目的素材与成果中查看。
         </p>
       ) : null}

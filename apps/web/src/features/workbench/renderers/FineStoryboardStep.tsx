@@ -1,7 +1,8 @@
-import { Check, Clock3, Image, Play, RefreshCw, Volume2 } from "lucide-react";
+import { Check, Clock3, Image, PencilLine, Play, RefreshCw, Volume2 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { VideoScenePreview } from "@/features/home/components/VideoScenePreview";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { saveMockDraft, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -77,21 +78,35 @@ export function FineStoryboardStep() {
     );
   };
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="wide">
       <FocusPageHeader
         action={
-          <Button
-            disabled={adopted}
-            onClick={() =>
-              updateStoryboard({
-                adoptedShots: [...new Set([...(saved?.adoptedShots ?? []), shot.id])],
-              })
-            }
-            size="lg"
-          >
-            <Check aria-hidden="true" />
-            {adopted ? "已采用这个片段" : "采用这个结果"}
-          </Button>
+          adopted ? (
+            <Button
+              onClick={() =>
+                updateStoryboard({
+                  adoptedShots: (saved?.adoptedShots ?? []).filter((id) => id !== shot.id),
+                })
+              }
+              size="md"
+              variant="secondary"
+            >
+              <PencilLine aria-hidden="true" />
+              重新选择片段
+            </Button>
+          ) : (
+            <Button
+              onClick={() =>
+                updateStoryboard({
+                  adoptedShots: [...new Set([...(saved?.adoptedShots ?? []), shot.id])],
+                })
+              }
+              size="md"
+            >
+              <Check aria-hidden="true" />
+              采用这个结果
+            </Button>
+          )
         }
         eyebrow="当前要做：检查并采用视频片段"
         hideEyebrow
@@ -198,6 +213,6 @@ export function FineStoryboardStep() {
           ) : null}
         </aside>
       </div>
-    </div>
+    </WorkbenchPageFrame>
   );
 }

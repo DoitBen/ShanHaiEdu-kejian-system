@@ -54,7 +54,7 @@ test("预算暂停可以确认并恢复", async ({ page }) => {
 test("未完成全部批准时不把说明文件当成交付物下载", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
-  await page.getByRole("button", { name: "确认教案并继续" }).click();
+  await page.getByRole("button", { name: "确认教案" }).click();
   await expect(page.getByRole("link", { name: "安排 PPT 页面" })).toBeVisible();
   await page.goto(`/app/projects/${projectId}/delivery`);
   await expect(page.getByRole("button", { name: "等待交付包" }).first()).toBeDisabled();

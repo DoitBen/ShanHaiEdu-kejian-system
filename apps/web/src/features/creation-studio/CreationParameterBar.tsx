@@ -22,7 +22,7 @@ const modelOptions: Record<StudioType, Array<{ label: string; value: string }>> 
 };
 
 const controlClass =
-  "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] px-3 text-xs text-[var(--sh-ink-muted)] transition-colors hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)] focus-within:border-[var(--sh-brand-500)]";
+  "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] px-2.5 text-xs text-[var(--sh-ink-muted)] transition-colors hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)] focus-within:border-[var(--sh-brand-500)]";
 
 function ParameterSelect({
   ariaLabel,
@@ -80,7 +80,7 @@ export function CreationParameterBar({
     <div className="relative min-w-0">
       <div
         aria-label="创作参数"
-        className="flex min-w-0 items-center gap-2 overflow-x-auto pb-0.5 pr-10 [scrollbar-width:none] sm:pr-0 [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 pr-10 [scrollbar-width:none] xl:pr-0 [&::-webkit-scrollbar]:hidden"
         data-testid="creation-parameter-bar"
       >
         <ParameterSelect
@@ -184,7 +184,7 @@ export function CreationParameterBar({
       </div>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 flex w-11 items-center justify-end bg-gradient-to-l from-[var(--sh-surface-elevated)] via-[var(--sh-surface-elevated)]/88 to-transparent pr-1 text-[var(--sh-brand-600)] sm:hidden"
+        className="pointer-events-none absolute inset-y-0 right-0 flex w-11 items-center justify-end bg-gradient-to-l from-[var(--sh-surface-elevated)] via-[var(--sh-surface-elevated)]/88 to-transparent pr-1 text-[var(--sh-brand-600)] xl:hidden"
         data-testid="creation-parameter-overflow-hint"
       >
         <ChevronRight className="size-4" />

@@ -67,7 +67,10 @@ export function ProjectMaterialsPage() {
             <FileText aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-semibold text-[var(--sh-ink-strong)]">
+            <h2
+              className="line-clamp-2 break-all font-semibold leading-5 text-[var(--sh-ink-strong)] sm:line-clamp-1 sm:break-normal"
+              title={textbookFile?.name ?? "尚未上传教材"}
+            >
               {textbookFile?.name ?? "尚未上传教材"}
             </h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">

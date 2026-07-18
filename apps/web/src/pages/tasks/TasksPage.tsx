@@ -82,7 +82,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6">
       <FocusPageHeader
         description={
           projectOnly
@@ -91,22 +91,54 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
               ? "这里汇总正在准备、等待确认和需要重新处理的课堂作品。"
               : "离开制作页面不会中断任务；返回后会继续显示最新状态。"
         }
+        supporting={
+          <div className="flex min-w-0 flex-wrap items-center gap-2 md:justify-end">
+            <div
+              aria-label="任务筛选"
+              className="inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
+              role="group"
+            >
+              {[
+                { label: "全部", value: "all" },
+                { label: "进行中", value: "running" },
+                { label: "等待处理", value: "action" },
+              ].map((item) => (
+                <button
+                  aria-pressed={filter === item.value}
+                  className="rounded-md px-3 py-1.5 text-sm data-[state=active]:bg-[var(--sh-surface-elevated)] data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+                  data-state={filter === item.value ? "active" : "inactive"}
+                  key={item.value}
+                  onClick={() => setFilter(item.value)}
+                  type="button"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {connected || !isMockMode ? (
+              <span className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full bg-[var(--sh-success-soft)] px-2.5 text-xs font-semibold text-[var(--sh-success)]">
+                <CheckCircle2 aria-hidden="true" className="size-3.5" />
+                进度实时更新中
+              </span>
+            ) : null}
+          </div>
+        }
         title={projectOnly ? "项目任务" : "任务中心"}
       />
       {isMockMode && !connected ? (
         <div
-          className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4"
+          className="mt-4 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-3"
           role={connectionRequest === "error" ? "alert" : undefined}
         >
           <CloudOff aria-hidden="true" className="size-5 text-[var(--sh-warning)]" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
-              {connectionRequest === "error" ? "仍然无法更新任务状态" : "任务状态尚未连接"}
+              {connectionRequest === "error" ? "进度仍未恢复" : "进度更新暂时中断"}
             </p>
             <p className="mt-1 text-xs text-[var(--sh-ink-muted)]">
               {connectionRequest === "error"
                 ? "请检查网络后重试，正在制作的课堂作品不会受到影响。"
-                : "下方任务可以正常查看；重新连接后会继续接收最新进度。"}
+                : "下方任务可以正常查看；恢复后会继续显示最新进度。"}
             </p>
           </div>
           <Button
@@ -124,45 +156,14 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
               <RefreshCw aria-hidden="true" />
             )}
             {connectionRequest === "pending"
-              ? "正在重新连接"
+              ? "正在恢复"
               : connectionRequest === "error"
-                ? "重试连接"
-                : "重新连接"}
+                ? "重试"
+                : "恢复更新"}
           </Button>
         </div>
-      ) : isMockMode ? (
-        <div className="mt-6 flex items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-3 text-sm font-semibold text-[var(--sh-success)]">
-          <CheckCircle2 aria-hidden="true" className="size-4" />
-          任务状态已连接，刚刚更新
-        </div>
-      ) : (
-        <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-3 text-sm text-[var(--sh-ink-muted)]">
-          任务列表会自动保持更新；网络恢复后会继续显示最新状态。
-        </div>
-      )}
-      <div
-        aria-label="任务筛选"
-        className="mt-6 inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
-        role="group"
-      >
-        {[
-          { label: "全部", value: "all" },
-          { label: "进行中", value: "running" },
-          { label: "等待处理", value: "action" },
-        ].map((item) => (
-          <button
-            aria-pressed={filter === item.value}
-            className="rounded-md px-4 py-2 text-sm data-[state=active]:bg-[var(--sh-surface-elevated)] data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-            data-state={filter === item.value ? "active" : "inactive"}
-            key={item.value}
-            onClick={() => setFilter(item.value)}
-            type="button"
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="mt-5 space-y-3">
+      ) : null}
+      <div className="mt-4 space-y-2">
         {tasks.map((task) => {
           const taskProjectId = task.project_id ?? demoProjectId;
           const lessonDraft = runtime.drafts[`project:${taskProjectId}:lessons`]?.value;
@@ -171,20 +172,21 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
             : demoLessonId;
           return (
             <article
-              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5"
+              className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 md:grid md:grid-cols-[120px_minmax(0,1fr)_auto] md:items-center md:gap-4"
+              data-density="compact"
               key={task.id}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 md:block">
                 <StatusBadge status={task.status} />
-                <span className="text-xs text-[var(--sh-ink-faint)]">
+                <span className="text-xs text-[var(--sh-ink-faint)] md:mt-1 md:block">
                   {taskTime(task.updated_at)}
                 </span>
               </div>
-              <div className="mt-3 min-w-0">
+              <div className="mt-2 min-w-0 md:mt-0">
                 <h2 className="font-semibold text-[var(--sh-ink-strong)]">{task.title}</h2>
                 <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
                 {task.status === "running" || task.status === "paused" ? (
-                  <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3">
+                  <div className="mt-2 grid gap-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3">
                     <span
                       aria-label={`${task.title}进度`}
                       aria-valuemax={100}
@@ -204,7 +206,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
                   </div>
                 ) : null}
               </div>
-              <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[var(--sh-line-subtle)] pt-3">
+              <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-[var(--sh-line-subtle)] pt-2 md:mt-0 md:border-0 md:pt-0">
                 {task.status === "partially_completed" ? (
                   <Button
                     onClick={() =>

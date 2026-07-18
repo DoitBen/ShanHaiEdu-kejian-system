@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  ArrowRight,
   Check,
   CheckCircle2,
   MoreHorizontal,
@@ -9,9 +10,9 @@ import {
   Settings2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
-import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import {
   getMockDraft,
@@ -136,23 +137,33 @@ export function PptPagesStep() {
     regenerationTimers.current.add(timer);
   };
   return (
-    <div className="min-h-full px-3 py-3 md:px-4 md:py-3">
+    <WorkbenchPageFrame fitViewport width="wide">
       <FocusPageHeader
         action={
           approved ? (
-            <Button
-              onClick={() => {
-                persist({ approved: false });
-                updateMockNodeState(projectId, lessonId, "ppt-pages", {
-                  status: "review_required",
-                  title: "制作 PPT 正文",
-                });
-              }}
-              variant="secondary"
-            >
-              <PencilLine aria-hidden="true" />
-              重新编辑 PPT
-            </Button>
+            <>
+              <Button
+                aria-label="重新编辑 PPT"
+                onClick={() => {
+                  persist({ approved: false });
+                  updateMockNodeState(projectId, lessonId, "ppt-pages", {
+                    status: "review_required",
+                    title: "制作 PPT 正文",
+                  });
+                }}
+                size="md"
+                variant="secondary"
+              >
+                <PencilLine aria-hidden="true" />
+                重新编辑
+              </Button>
+              <Button asChild size="md">
+                <Link to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`}>
+                  检查并导出
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </>
           ) : (
             <Button
               onClick={() => {
@@ -162,6 +173,7 @@ export function PptPagesStep() {
                   title: "制作 PPT 正文",
                 });
               }}
+              size="md"
             >
               <Check aria-hidden="true" />
               确认整套 PPT
@@ -173,14 +185,7 @@ export function PptPagesStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="认识百分数 · 7 页"
       />
-      {approved ? (
-        <NextStepNotice
-          detail="整套课件已经确认，可以检查并导出课堂文件。"
-          label="检查并导出 PPT"
-          to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`}
-        />
-      ) : null}
-      <div className="mt-3 grid gap-3 lg:h-[min(680px,calc(100dvh-255px))] lg:min-h-0 lg:grid-cols-[132px_minmax(0,1fr)] lg:overflow-hidden">
+      <div className="mt-3 grid gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[116px_minmax(0,1fr)] lg:overflow-hidden">
         <aside className="hidden space-y-1.5 overflow-y-auto lg:block">
           {pageLabels.map((label, index) => (
             <button
@@ -362,6 +367,6 @@ export function PptPagesStep() {
           ) : null}
         </section>
       </div>
-    </div>
+    </WorkbenchPageFrame>
   );
 }

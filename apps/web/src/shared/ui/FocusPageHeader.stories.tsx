@@ -21,3 +21,19 @@ export const GuidedAction: Story = {
     status: <StatusBadge status="review_required" />,
   },
 };
+
+export const WithSupportingControl: Story = {
+  args: {
+    action: <Button>创建项目</Button>,
+    description: "课时、教案和课堂作品都保留在这里。",
+    supporting: (
+      <input
+        aria-label="搜索项目"
+        className="min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3 text-sm"
+        placeholder="搜索项目或知识点"
+        type="search"
+      />
+    ),
+    title: "我的项目",
+  },
+};

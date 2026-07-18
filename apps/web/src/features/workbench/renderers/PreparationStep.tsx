@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpenCheck, ListOrdered } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
+import { WorkbenchPageFrame } from "@/features/workbench/components/WorkbenchPageFrame";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { buttonVariants } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -27,7 +28,7 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
     : (lessonDivision?.status ?? (lessonItems.length > 0 ? "review_required" : "not_ready"));
   const ready = status === "approved" || status === "ready";
   return (
-    <div className="mx-auto max-w-4xl px-4 py-4 md:px-6 md:py-5">
+    <WorkbenchPageFrame width="narrow">
       <FocusPageHeader
         description={
           isMaterials
@@ -66,6 +67,6 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
           <ArrowRight aria-hidden="true" />
         </Link>
       </div>
-    </div>
+    </WorkbenchPageFrame>
   );
 }
