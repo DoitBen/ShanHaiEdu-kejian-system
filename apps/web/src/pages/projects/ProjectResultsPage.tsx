@@ -250,7 +250,7 @@ export function ProjectResultsPage() {
       >
         {resultCards.map(({ detail, icon: Icon, status, title }) => (
           <article
-            className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3 md:p-5"
+            className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 md:p-5"
             key={title}
           >
             <div className="flex flex-col items-start gap-2 md:flex-row md:justify-between md:gap-3">
@@ -325,7 +325,7 @@ export function ProjectResultsPage() {
               return (
                 <button
                   aria-pressed={selectedId === asset.id}
-                  className={`rounded-[var(--sh-radius-sm)] border bg-white p-3 text-left ${selectedId === asset.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)] hover:border-[var(--sh-brand-300)]"}`}
+                  className={`rounded-[var(--sh-radius-sm)] border bg-[var(--sh-surface-elevated)] p-3 text-left ${selectedId === asset.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)] hover:border-[var(--sh-brand-300)]"}`}
                   key={asset.id}
                   onClick={() => selectAsset(asset.id)}
                   type="button"
@@ -339,18 +339,18 @@ export function ProjectResultsPage() {
               );
             })}
             {visible.length === 0 ? (
-              <p className="rounded-[var(--sh-radius-sm)] bg-white p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
+              <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
                 当前筛选下还没有已保存成果。请先在创作中心采用候选并保存到本项目。
               </p>
             ) : otherVisible.length === 0 ? (
-              <p className="rounded-[var(--sh-radius-sm)] bg-white p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
+              <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 lg:col-span-3">
                 当前筛选下没有其他素材；上方就是正在采用的版本。
               </p>
             ) : null}
           </div>
           {selected ? (
             <aside
-              className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4 lg:order-2 lg:sticky lg:top-20 lg:p-5"
+              className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 lg:order-2 lg:sticky lg:top-20 lg:p-5"
               data-testid="current-result-summary"
             >
               <div className="flex items-start justify-between gap-3">

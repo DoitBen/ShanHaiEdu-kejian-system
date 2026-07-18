@@ -20,7 +20,7 @@ export function CreationHomePage() {
         <CreatorRail className="sticky top-[calc(var(--sh-topbar-height)+20px)] hidden h-[calc(100vh-var(--sh-topbar-height)-40px)] xl:block" />
 
         <div className="min-w-0">
-          <header className="flex flex-col gap-3 rounded-[var(--sh-radius-lg)] border border-white/70 bg-[var(--sh-surface-elevated)]/76 px-5 py-4 shadow-[var(--sh-shadow-card)] backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+          <header className="flex flex-col gap-3 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]/76 px-5 py-4 shadow-[var(--sh-shadow-card)] backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium text-[var(--sh-brand-600)]">创作中心</p>
               <h1 className="mt-0.5 text-[28px] font-semibold leading-tight">今天想创作什么</h1>
@@ -86,7 +86,7 @@ export function CreationHomePage() {
 
           <section className="mt-5 grid gap-4 lg:grid-cols-[1fr_0.72fr]">
             <Link
-              className="group flex items-center gap-4 rounded-[var(--sh-radius-lg)] border border-white/80 bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[var(--sh-shadow-hover)]"
+              className="group flex items-center gap-4 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[var(--sh-shadow-hover)]"
               to="/app/creation/batches/video-assets-01960000"
             >
               <span className="grid size-12 shrink-0 place-items-center rounded-[var(--sh-radius-md)] bg-[var(--sh-success-soft)] text-[var(--sh-success)]">
@@ -106,7 +106,7 @@ export function CreationHomePage() {
                 className="size-5 shrink-0 text-[var(--sh-brand-700)] transition-transform group-hover:translate-x-1"
               />
             </Link>
-            <div className="flex items-center gap-3 rounded-[var(--sh-radius-lg)] border border-white/80 bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)]">
+            <div className="flex items-center gap-3 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)]">
               <StatusBadge status={taskItems[1]?.status ?? "queued"} />
               <span className="min-w-0">
                 <strong className="block truncate text-sm text-[var(--sh-ink-strong)]">

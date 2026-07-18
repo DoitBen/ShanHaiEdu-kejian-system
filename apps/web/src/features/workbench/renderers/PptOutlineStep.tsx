@@ -83,7 +83,7 @@ export function PptOutlineStep() {
       <div className="mt-6 space-y-3">
         {pages.map((page, index) => (
           <article
-            className="flex items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4"
+            className="flex items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
             key={page.id}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => {

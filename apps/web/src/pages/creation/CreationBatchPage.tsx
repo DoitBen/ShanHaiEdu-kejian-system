@@ -101,7 +101,7 @@ export function CreationBatchPage() {
   };
   return (
     <div className="flex min-h-[calc(100vh-var(--sh-topbar-height))] flex-col bg-[var(--sh-surface-canvas)]">
-      <header className="flex min-h-14 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-4">
+      <header className="flex min-h-14 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4">
         <Link
           aria-label="返回创作中心"
           className="inline-grid size-10 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
@@ -121,7 +121,7 @@ export function CreationBatchPage() {
         </Button>
       </header>
       <div className="grid min-h-0 flex-1 md:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="order-2 border-t border-[var(--sh-line-subtle)] bg-white p-3 md:order-1 md:border-r md:border-t-0">
+        <aside className="order-2 border-t border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 md:order-1 md:border-r md:border-t-0">
           <div className="mb-3 flex items-center gap-2 px-2 py-1">
             <PackageOpen aria-hidden="true" className="size-4 text-[var(--sh-brand-600)]" />
             <span className="text-sm font-semibold">4 个画面等你完成</span>
@@ -202,7 +202,7 @@ export function CreationBatchPage() {
                     <button
                       aria-label={`备选作品 ${String(candidate + 1)}`}
                       aria-pressed={selectedCandidate === candidate}
-                      className={`min-w-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 ${candidate === selectedCandidate ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
+                      className={`min-w-0 rounded-[var(--sh-radius-sm)] border bg-[var(--sh-surface-elevated)] p-1.5 ${candidate === selectedCandidate ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
                       key={candidate}
                       onClick={() => {
                         updateBatch({
@@ -257,7 +257,7 @@ export function CreationBatchPage() {
               </aside>
             </div>
             {modificationOpen ? (
-              <section className="mt-5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-4">
+              <section className="mt-5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4">
                 <h3 className="font-semibold text-[var(--sh-ink-strong)]">想怎么改</h3>
                 <label className="mt-3 block text-sm font-semibold">
                   说明希望调整的画面

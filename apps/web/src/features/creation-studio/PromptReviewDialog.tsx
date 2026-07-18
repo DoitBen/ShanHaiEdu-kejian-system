@@ -24,8 +24,8 @@ export function PromptReviewDialog({
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,720px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-floating)]">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-overlay-scrim)]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,720px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-6 shadow-[var(--sh-shadow-floating)]">
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-xl font-bold text-[var(--sh-ink-strong)]">
               完整创作要求

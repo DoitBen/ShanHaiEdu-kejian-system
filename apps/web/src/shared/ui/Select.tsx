@@ -59,7 +59,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       <SelectPrimitive.Trigger
         aria-label={ariaLabel}
         className={cn(
-          "group inline-flex min-w-0 items-center justify-between gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] text-left text-[var(--sh-ink-default)] shadow-[0_1px_2px_rgb(113_82_58_/_4%)] outline-none transition-[border-color,background-color,box-shadow] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)] focus-visible:border-[var(--sh-brand-500)] focus-visible:shadow-[var(--sh-shadow-focus)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+          "group inline-flex min-w-0 items-center justify-between gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] text-left text-[var(--sh-ink-default)] shadow-[var(--sh-shadow-card)] outline-none transition-[border-color,background-color,box-shadow] duration-[var(--sh-duration-fast)] hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)] focus-visible:border-[var(--sh-brand-500)] focus-visible:shadow-[var(--sh-shadow-focus)] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
           sizeClasses[size],
           className,
         )}

@@ -152,7 +152,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
         ].map((item) => (
           <button
             aria-pressed={filter === item.value}
-            className="rounded-md px-4 py-2 text-sm data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+            className="rounded-md px-4 py-2 text-sm data-[state=active]:bg-[var(--sh-surface-elevated)] data-[state=active]:font-semibold data-[state=active]:shadow-sm"
             data-state={filter === item.value ? "active" : "inactive"}
             key={item.value}
             onClick={() => setFilter(item.value)}
@@ -171,7 +171,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
             : demoLessonId;
           return (
             <article
-              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5"
+              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5"
               key={task.id}
             >
               <div className="flex items-center justify-between gap-3">
@@ -255,7 +255,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
           );
         })}
         {tasks.length === 0 ? (
-          <p className="rounded-[var(--sh-radius-sm)] bg-white p-6 text-sm text-[var(--sh-ink-muted)]">
+          <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)]">
             当前筛选下没有任务。
           </p>
         ) : null}

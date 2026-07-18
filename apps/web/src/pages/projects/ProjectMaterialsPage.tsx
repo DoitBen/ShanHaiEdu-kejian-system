@@ -61,7 +61,7 @@ export function ProjectMaterialsPage() {
         title="教材与课时"
       />
 
-      <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-6">
+      <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-6">
         <div className="flex flex-wrap items-center gap-4">
           <span className="grid size-12 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
             <FileText aria-hidden="true" className="size-5" />
@@ -138,7 +138,7 @@ export function ProjectMaterialsPage() {
         <div className="mt-4 space-y-3">
           {lessonItems.map((lesson, index) => (
             <article
-              className="flex items-start gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4 md:p-5"
+              className="flex items-start gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 md:p-5"
               key={lesson.id}
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => {
@@ -212,7 +212,7 @@ export function ProjectMaterialsPage() {
         </p>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white/95 p-4 shadow-[var(--sh-shadow-floating)] backdrop-blur xl:sticky xl:bottom-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]/95 p-4 shadow-[var(--sh-shadow-floating)] backdrop-blur xl:sticky xl:bottom-4">
         <p className="text-sm text-[var(--sh-ink-muted)]">
           {approved
             ? "课时安排已批准，可以进入各课时工作台。"

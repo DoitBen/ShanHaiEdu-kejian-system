@@ -17,7 +17,7 @@ export function NextStepNotice({
         {detail}
       </p>
       <Link
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 font-semibold text-[var(--sh-brand-700)] hover:bg-white"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 font-semibold text-[var(--sh-brand-700)] hover:bg-[var(--sh-surface-elevated)]"
         to={to}
       >
         {label}

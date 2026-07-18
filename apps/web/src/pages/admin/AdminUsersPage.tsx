@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { HorizontalScrollArea } from "@/shared/ui/HorizontalScrollArea";
 import { IconButton } from "@/shared/ui/IconButton";
 import { Select } from "@/shared/ui/Select";
 
@@ -133,7 +134,7 @@ export function AdminUsersPage() {
           description="按角色和资源范围授予权限；普通教师不会看到无权限的管理入口。"
           title="用户权限"
         />
-        <div className="mt-7 flex max-w-md items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
+        <div className="mt-7 flex max-w-md items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3">
           <Search aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
           <input
             aria-label="搜索成员"
@@ -143,7 +144,12 @@ export function AdminUsersPage() {
             value={query}
           />
         </div>
-        <div className="mt-5 overflow-x-auto rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white">
+        <HorizontalScrollArea
+          ariaLabel="成员权限列表"
+          className="mt-5"
+          hintTestId="admin-users-table-scroll-next"
+          viewportClassName="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]"
+        >
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-[var(--sh-surface-soft)] text-xs text-[var(--sh-ink-muted)]">
               <tr>
@@ -197,14 +203,14 @@ export function AdminUsersPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </HorizontalScrollArea>
         {visibleUsers.length === 0 ? (
           <p className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4 text-sm text-[var(--sh-ink-muted)]">
             没有找到匹配成员。
           </p>
         ) : null}
         {selectedUser ? (
-          <section className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-white p-5">
+          <section className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-[var(--sh-surface-elevated)] p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-[var(--sh-brand-600)]">
@@ -266,8 +272,8 @@ export function AdminUsersPage() {
         ) : null}
       </div>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30 backdrop-blur-[1px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-floating)]">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-overlay-scrim)] backdrop-blur-[1px]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,560px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-6 shadow-[var(--sh-shadow-floating)]">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-xl font-bold text-[var(--sh-ink-strong)]">

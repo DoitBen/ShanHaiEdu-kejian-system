@@ -31,6 +31,7 @@
   --sh-surface-inverse: #465b42;
   --sh-surface-stage: #dbe6d3;
   --sh-surface-player: #3d493d;
+  --sh-overlay-scrim: rgb(28 38 27 / 38%);
   --sh-line-subtle: #e1e8dc;
   --sh-line-default: #d3decc;
   --sh-line-strong: #b8c6b2;
@@ -86,6 +87,7 @@
   --sh-surface-inverse: #303438;
   --sh-surface-stage: #e7e9eb;
   --sh-surface-player: #34383b;
+  --sh-overlay-scrim: rgb(26 28 30 / 34%);
   --sh-line-subtle: #eceeef;
   --sh-line-default: #dfe2e4;
   --sh-line-strong: #c4c9cd;
@@ -141,6 +143,7 @@
   --sh-surface-inverse: #414743;
   --sh-surface-stage: #3a403c;
   --sh-surface-player: #222624;
+  --sh-overlay-scrim: rgb(8 10 9 / 58%);
   --sh-line-subtle: #3a403c;
   --sh-line-default: #484f4a;
   --sh-line-strong: #5d655f;
@@ -167,6 +170,8 @@
 :root {
   --sh-artifact-paper: #ffffff;
   --sh-artifact-ink: #5c5248;
+  --sh-artifact-on-dark: #ffffff;
+  --sh-artifact-on-dark-muted: #f5ede0;
   --sh-art-navy: #6b5344;
   --sh-art-navy-deep: #4e3b31;
   --sh-art-navy-muted: #7b6658;

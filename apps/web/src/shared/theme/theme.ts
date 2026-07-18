@@ -1,19 +1,14 @@
 import { useSyncExternalStore } from "react";
 
-export type ThemeMode = "eye-care" | "day" | "night";
+export const THEME_MODES = ["eye-care", "day", "night"] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];
 
 export const DEFAULT_THEME: ThemeMode = "eye-care";
 export const THEME_STORAGE_KEY = "shanhaiedu.theme";
 
 const themeChangeEvent = "shanhaiedu-theme-change";
-const themeColors: Record<ThemeMode, string> = {
-  "eye-care": "#f3f7ee",
-  day: "#ffffff",
-  night: "#272b29",
-};
-
 export function isThemeMode(value: unknown): value is ThemeMode {
-  return value === "eye-care" || value === "day" || value === "night";
+  return typeof value === "string" && THEME_MODES.some((mode) => mode === value);
 }
 
 export function getThemeMode(): ThemeMode {
@@ -26,9 +21,14 @@ function applyThemeToDocument(mode: ThemeMode) {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.colorScheme = mode === "night" ? "dark" : "light";
-  document
-    .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    ?.setAttribute("content", themeColors[mode]);
+  const themeColor = getComputedStyle(document.documentElement)
+    .getPropertyValue("--sh-theme-color")
+    .trim();
+  if (themeColor) {
+    document
+      .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      ?.setAttribute("content", themeColor);
+  }
 }
 
 export function setThemeMode(mode: ThemeMode) {
@@ -43,6 +43,11 @@ export function setThemeMode(mode: ThemeMode) {
 
 function subscribe(listener: () => void) {
   const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || (event.key === THEME_STORAGE_KEY && event.newValue === null)) {
+      applyThemeToDocument(DEFAULT_THEME);
+      listener();
+      return;
+    }
     if (event.key !== THEME_STORAGE_KEY || !isThemeMode(event.newValue)) return;
     applyThemeToDocument(event.newValue);
     listener();

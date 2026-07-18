@@ -134,9 +134,9 @@ export function SaveToProjectDialog({
       open={open}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30 backdrop-blur-[1px]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-overlay-scrim)] backdrop-blur-[1px]" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-floating)]"
+          className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-6 shadow-[var(--sh-shadow-floating)]"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             (returnFocusRef?.current ?? returnFocusElement.current)?.focus();
@@ -202,7 +202,7 @@ export function SaveToProjectDialog({
                   替换会保留原版本，并提示受影响的 PPTX 重新导出。
                 </p>
                 <div className="mt-3 grid gap-2">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white p-3 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md bg-[var(--sh-surface-elevated)] p-3 text-sm">
                     <input
                       checked={replaceMode === "replace"}
                       onChange={() => setReplaceMode("replace")}
@@ -210,7 +210,7 @@ export function SaveToProjectDialog({
                     />
                     替换当前版本，保留历史
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-md bg-white p-3 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-md bg-[var(--sh-surface-elevated)] p-3 text-sm">
                     <input
                       checked={replaceMode === "append"}
                       onChange={() => setReplaceMode("append")}

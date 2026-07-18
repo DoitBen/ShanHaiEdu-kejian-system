@@ -36,7 +36,7 @@ export function NotificationMenu() {
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
-          className="z-50 w-[min(92vw,380px)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-2 shadow-[var(--sh-shadow-floating)]"
+          className="z-50 w-[min(92vw,380px)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-2 shadow-[var(--sh-shadow-floating)]"
           sideOffset={8}
         >
           <div className="flex items-center justify-between px-2 py-2">

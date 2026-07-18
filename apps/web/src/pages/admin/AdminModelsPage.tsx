@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { HorizontalScrollArea } from "@/shared/ui/HorizontalScrollArea";
 import { Select } from "@/shared/ui/Select";
 
 const MODELS_DRAFT_KEY = "admin.model-services";
@@ -141,7 +142,7 @@ export function AdminModelsPage() {
         title="模型服务"
       />
       <div className="mt-5 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-4">
-        <div className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3 sm:p-5">
+        <div className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 sm:p-5">
           <Server aria-hidden="true" className="size-4 text-[var(--sh-brand-600)] sm:size-5" />
           <p className="mt-2 text-xl font-bold text-[var(--sh-ink-strong)] sm:mt-3 sm:text-2xl">
             {draft.services.length}
@@ -150,14 +151,14 @@ export function AdminModelsPage() {
             已配置逻辑能力
           </p>
         </div>
-        <div className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3 sm:p-5">
+        <div className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 sm:p-5">
           <PlugZap aria-hidden="true" className="size-4 text-[var(--sh-success)] sm:size-5" />
           <p className="mt-2 text-xl font-bold text-[var(--sh-ink-strong)] sm:mt-3 sm:text-2xl">
             7 / 8
           </p>
           <p className="text-[11px] leading-4 text-[var(--sh-ink-muted)] sm:text-sm">连接正常</p>
         </div>
-        <div className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3 sm:p-5">
+        <div className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 sm:p-5">
           <KeyRound aria-hidden="true" className="size-4 text-[var(--sh-warning)] sm:size-5" />
           <p className="mt-2 text-xl font-bold text-[var(--sh-ink-strong)] sm:mt-3 sm:text-2xl">
             8
@@ -172,7 +173,7 @@ export function AdminModelsPage() {
         <div aria-label="模型服务列表" className="mt-4 grid gap-3">
           {draft.services.map((service) => (
             <article
-              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4"
+              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
               key={service.capability}
             >
               <div className="flex items-start justify-between gap-3">
@@ -208,7 +209,12 @@ export function AdminModelsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white">
+        <HorizontalScrollArea
+          ariaLabel="模型服务列表"
+          className="mt-6"
+          hintTestId="admin-models-table-scroll-next"
+          viewportClassName="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]"
+        >
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-[var(--sh-surface-soft)] text-xs text-[var(--sh-ink-muted)]">
               <tr>
@@ -247,11 +253,11 @@ export function AdminModelsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </HorizontalScrollArea>
       )}
       {selectedService ? (
         <section
-          className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-white p-5"
+          className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-[var(--sh-surface-elevated)] p-5"
           ref={configSectionRef}
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -318,7 +324,7 @@ export function AdminModelsPage() {
           </Button>
         </section>
       ) : null}
-      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5">
+      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5">
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold text-[var(--sh-ink-strong)]">连接测试</h2>
           <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">

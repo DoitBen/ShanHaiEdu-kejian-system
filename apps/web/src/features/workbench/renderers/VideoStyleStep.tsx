@@ -97,7 +97,7 @@ export function VideoStyleStep() {
               <button
                 aria-label={`选择${style.name}`}
                 aria-pressed={selected.id === style.id}
-                className={`w-40 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left lg:w-full ${selected.id === style.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
+                className={`w-40 shrink-0 rounded-[var(--sh-radius-sm)] border bg-[var(--sh-surface-elevated)] p-2 text-left lg:w-full ${selected.id === style.id ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
                 key={style.id}
                 onClick={() => {
                   selectStyle(style.id);
@@ -114,7 +114,7 @@ export function VideoStyleStep() {
           </div>
         </aside>
       </div>
-      <div className="mt-5 grid gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 sm:grid-cols-3">
+      <div className="mt-5 grid gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 sm:grid-cols-3">
         <div>
           <p className="text-xs text-[var(--sh-ink-muted)]">媒介与材质</p>
           <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">{selected.name}</p>

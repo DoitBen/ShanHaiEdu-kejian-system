@@ -4,6 +4,7 @@ import { useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { HorizontalScrollArea } from "@/shared/ui/HorizontalScrollArea";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
 const CONTENT_PACKAGES_KEY = "admin.content-packages";
@@ -132,7 +133,12 @@ function ContentPackagesTable({
   onSelect: (item: ContentPackage) => void;
 }) {
   return (
-    <div className="mt-5 overflow-x-auto rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white">
+    <HorizontalScrollArea
+      ariaLabel="内容包列表"
+      className="mt-5"
+      hintTestId="admin-content-table-scroll-next"
+      viewportClassName="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]"
+    >
       <table className="w-full min-w-[720px] border-collapse text-left text-sm">
         <thead className="bg-[var(--sh-surface-soft)] text-xs text-[var(--sh-ink-muted)]">
           <tr>
@@ -167,7 +173,7 @@ function ContentPackagesTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </HorizontalScrollArea>
   );
 }
 
@@ -245,7 +251,7 @@ export function AdminContentPage() {
         title="内容中心"
       />
       {importOpen ? (
-        <section className="mt-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-white p-6 shadow-[var(--sh-shadow-card)]">
+        <section className="mt-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-[var(--sh-surface-elevated)] p-6 shadow-[var(--sh-shadow-card)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-[var(--sh-brand-600)]">标准导入流程</p>
@@ -271,7 +277,7 @@ export function AdminContentPage() {
                 type="file"
               />
               {fileName ? (
-                <span className="mt-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--sh-brand-700)]">
+                <span className="mt-3 rounded-full bg-[var(--sh-surface-elevated)] px-3 py-1 text-xs font-semibold text-[var(--sh-brand-700)]">
                   {fileName}
                 </span>
               ) : null}
@@ -357,7 +363,7 @@ export function AdminContentPage() {
       {selectedPackage ? (
         <section
           aria-label={`${selectedPackage.title}详情`}
-          className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-white p-5"
+          className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-[var(--sh-surface-elevated)] p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

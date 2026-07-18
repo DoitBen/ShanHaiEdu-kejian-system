@@ -33,7 +33,7 @@ function TextField({
     <input
       aria-describedby={descriptionId}
       aria-labelledby={labelId}
-      className="mt-3 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] px-3 text-base outline-none hover:border-[var(--sh-line-default)] focus:border-[var(--sh-brand-500)] focus:bg-white"
+      className="mt-3 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] px-3 text-base outline-none hover:border-[var(--sh-line-default)] focus:border-[var(--sh-brand-500)] focus:bg-[var(--sh-surface-elevated)]"
       disabled={!field.editable}
       id={inputId}
       onChange={(event) => onChange(event.target.value)}
@@ -55,7 +55,7 @@ function RichTextField({
     <textarea
       aria-describedby={descriptionId}
       aria-labelledby={labelId}
-      className="mt-3 min-h-28 w-full resize-y rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-3 text-base leading-7 outline-none hover:border-[var(--sh-line-default)] focus:border-[var(--sh-brand-500)] focus:bg-white"
+      className="mt-3 min-h-28 w-full resize-y rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-3 text-base leading-7 outline-none hover:border-[var(--sh-line-default)] focus:border-[var(--sh-brand-500)] focus:bg-[var(--sh-surface-elevated)]"
       disabled={!field.editable}
       id={inputId}
       onChange={(event) => onChange(event.target.value)}
@@ -74,7 +74,7 @@ function ListField({ descriptionId, field, inputId, onChange, value }: FieldRend
           <input
             aria-describedby={descriptionId}
             aria-label={`${field.label}第 ${String(index + 1)} 项`}
-            className="min-h-10 min-w-0 flex-1 rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] px-3 outline-none focus:border-[var(--sh-brand-500)] focus:bg-white"
+            className="min-h-10 min-w-0 flex-1 rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] px-3 outline-none focus:border-[var(--sh-brand-500)] focus:bg-[var(--sh-surface-elevated)]"
             disabled={!field.editable}
             id={`${inputId}-${String(index)}`}
             onChange={(event) =>

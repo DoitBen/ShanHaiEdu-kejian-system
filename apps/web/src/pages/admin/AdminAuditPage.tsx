@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { HorizontalScrollArea } from "@/shared/ui/HorizontalScrollArea";
 import { Select } from "@/shared/ui/Select";
 
 const AUDIT_FILTERS_KEY = "admin.audit-filters";
@@ -150,7 +151,7 @@ export function AdminAuditPage() {
         title="审计记录"
       />
       <div className="mt-7 flex flex-wrap gap-3">
-        <label className="flex min-w-64 flex-1 items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3">
+        <label className="flex min-w-64 flex-1 items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3">
           <Search aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
           <input
             aria-label="搜索审计记录"
@@ -161,7 +162,7 @@ export function AdminAuditPage() {
           />
         </label>
         <button
-          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-4 text-sm"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-4 text-sm"
           onClick={() =>
             changeFilters({ ...filters, rangeDays: filters.rangeDays === 30 ? 7 : 30 })
           }
@@ -184,7 +185,12 @@ export function AdminAuditPage() {
           value={filters.actionType}
         />
       </div>
-      <div className="mt-5 overflow-x-auto rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white">
+      <HorizontalScrollArea
+        ariaLabel="审计记录列表"
+        className="mt-5"
+        hintTestId="admin-audit-table-scroll-next"
+        viewportClassName="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]"
+      >
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-[var(--sh-surface-soft)] text-xs text-[var(--sh-ink-muted)]">
             <tr>
@@ -221,14 +227,14 @@ export function AdminAuditPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </HorizontalScrollArea>
       {visibleRecords.length === 0 ? (
         <p className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-4 text-sm text-[var(--sh-ink-muted)]">
           当前筛选条件下没有审计记录。
         </p>
       ) : null}
       {selectedRecord ? (
-        <section className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-white p-5">
+        <section className="mt-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-brand-100)] bg-[var(--sh-surface-elevated)] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[var(--sh-brand-600)]">

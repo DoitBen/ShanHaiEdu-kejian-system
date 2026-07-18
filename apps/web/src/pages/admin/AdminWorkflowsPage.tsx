@@ -150,7 +150,7 @@ export function AdminWorkflowsPage() {
         </p>
       ) : null}
       <div className="mt-7 grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3">
+        <aside className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3">
           <div className="mb-3 flex items-center justify-between px-2">
             <h2 className="font-semibold text-[var(--sh-ink-strong)]">课件项目流程</h2>
             <button
@@ -171,14 +171,14 @@ export function AdminWorkflowsPage() {
               type="button"
             >
               <GripVertical aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
-              <span className="grid size-6 place-items-center rounded-full bg-white text-xs">
+              <span className="grid size-6 place-items-center rounded-full bg-[var(--sh-surface-elevated)] text-xs">
                 {index + 1}
               </span>
               {step.name}
             </button>
           ))}
         </aside>
-        <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-7">
+        <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 md:p-7">
           <p className="text-sm font-semibold text-[var(--sh-brand-600)]">步骤 {selected + 1}</p>
           <h2 className="mt-1 text-xl font-bold text-[var(--sh-ink-strong)]">
             {selectedStep?.name}

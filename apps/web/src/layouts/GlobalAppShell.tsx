@@ -6,7 +6,7 @@ import { GlobalSearchDialog } from "@/features/navigation/GlobalSearchDialog";
 import { NotificationMenu } from "@/features/navigation/NotificationMenu";
 import { signOut, useMockSession } from "@/shared/auth/mockAuth";
 import { cn } from "@/shared/lib/cn";
-import { ThemeSwitcher } from "@/shared/theme/ThemeSwitcher";
+import { ThemeMenuItems, ThemeSwitcher } from "@/shared/theme/ThemeSwitcher";
 import { IconButton } from "@/shared/ui/IconButton";
 
 const navigation = [
@@ -31,14 +31,14 @@ export function GlobalAppShell() {
       >
         跳到主要内容
       </a>
-      <header className="sticky top-0 z-40 h-[var(--sh-topbar-height)] border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/92 shadow-[0_1px_3px_rgb(166_139_110_/_6%)] backdrop-blur-[10px]">
+      <header className="sticky top-0 z-40 h-[var(--sh-topbar-height)] border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/92 shadow-[var(--sh-shadow-card)] backdrop-blur-[10px]">
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-3 px-4 md:px-6">
           <NavLink
             aria-label="山海教育课件系统首页"
             className="flex shrink-0 items-center gap-2"
             to="/app"
           >
-            <span className="grid size-9 place-items-center rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] text-white shadow-[0_4px_12px_rgb(166_139_110_/_20%)]">
+            <span className="grid size-9 place-items-center rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] text-white shadow-[var(--sh-shadow-card)]">
               <Waves aria-hidden="true" className="size-5" />
             </span>
             <span className="hidden font-bold text-[var(--sh-ink-strong)] sm:inline">山海教育</span>
@@ -71,7 +71,7 @@ export function GlobalAppShell() {
             <ThemeSwitcher />
             <NavLink
               aria-label="新建课件"
-              className="hidden min-h-10 items-center gap-1.5 rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] px-3.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgb(166_139_110_/_20%)] transition-[box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 hover:bg-[image:var(--sh-action-gradient-hover)] sm:inline-flex"
+              className="hidden min-h-10 items-center gap-1.5 rounded-[var(--sh-radius-md)] bg-[image:var(--sh-action-gradient)] px-3.5 text-sm font-semibold text-white shadow-[var(--sh-shadow-card)] transition-[box-shadow,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 hover:bg-[image:var(--sh-action-gradient-hover)] hover:shadow-[var(--sh-shadow-hover)] sm:inline-flex"
               to="/app/projects/new"
             >
               <Plus aria-hidden="true" className="size-4" />
@@ -111,6 +111,7 @@ export function GlobalAppShell() {
                       </NavLink>
                     </DropdownMenu.Item>
                   ) : null}
+                  <ThemeMenuItems />
                   <DropdownMenu.Item
                     className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none hover:bg-[var(--sh-surface-soft)]"
                     onSelect={() => setAccountNotice("账号资料由学校管理员统一维护。")}

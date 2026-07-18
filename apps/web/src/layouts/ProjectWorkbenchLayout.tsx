@@ -116,7 +116,7 @@ export function ProjectWorkbenchLayout() {
       <ContextDrawer />
       <Dialog.Root onOpenChange={setMobileOpen} open={mobileOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-overlay-scrim)]" />
           <Dialog.Content
             className="fixed inset-y-0 left-0 z-50 w-[min(86vw,320px)] overflow-y-auto bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-modal)] md:hidden"
             onCloseAutoFocus={(event) => {

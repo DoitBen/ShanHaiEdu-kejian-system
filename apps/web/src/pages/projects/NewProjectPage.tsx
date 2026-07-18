@@ -131,7 +131,7 @@ export function NewProjectPage() {
 
       <ol
         aria-label="创建项目步骤"
-        className="mt-5 grid grid-cols-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-1 lg:hidden"
+        className="mt-5 grid grid-cols-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-1 lg:hidden"
       >
         <li className="rounded-lg bg-[var(--sh-surface-soft)] px-3 py-2 text-xs font-semibold text-[var(--sh-brand-700)]">
           1&nbsp; 填写项目信息
@@ -153,7 +153,7 @@ export function NewProjectPage() {
           void submit(event);
         }}
       >
-        <section className="space-y-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6">
+        <section className="space-y-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 md:p-6">
           <div>
             <h2 className="text-lg font-semibold text-[var(--sh-ink-strong)]">项目信息</h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
@@ -264,7 +264,7 @@ export function NewProjectPage() {
         </section>
 
         <section
-          className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6"
+          className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 md:p-6"
           id="textbook-upload-step"
           ref={uploadStepRef}
         >
@@ -276,7 +276,7 @@ export function NewProjectPage() {
           {file ? (
             <div className="mt-6 rounded-[var(--sh-radius-sm)] border border-[var(--sh-success)] bg-[var(--sh-success-soft)] p-4">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-md bg-white text-[var(--sh-success)]">
+                <span className="grid size-10 place-items-center rounded-md bg-[var(--sh-surface-elevated)] text-[var(--sh-success)]">
                   <FileText aria-hidden="true" className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -289,7 +289,7 @@ export function NewProjectPage() {
                 </div>
                 <button
                   aria-label="移除教材文件"
-                  className="grid size-9 place-items-center rounded-md hover:bg-white"
+                  className="grid size-9 place-items-center rounded-md hover:bg-[var(--sh-surface-elevated)]"
                   onClick={() => selectFile(null)}
                   type="button"
                 >
@@ -310,7 +310,7 @@ export function NewProjectPage() {
                 selectFile(event.dataTransfer.files[0] ?? null);
               }}
             >
-              <span className="grid size-12 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
+              <span className="grid size-12 place-items-center rounded-full bg-[var(--sh-surface-elevated)] text-[var(--sh-brand-600)] shadow-sm">
                 <Upload aria-hidden="true" className="size-5" />
               </span>
               <strong className="mt-4 text-sm text-[var(--sh-ink-strong)]">
@@ -359,7 +359,7 @@ export function NewProjectPage() {
         </section>
       </form>
       {!uploadStepVisible ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgb(166_139_110_/_12%)] backdrop-blur-lg lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[var(--sh-shadow-floating)] backdrop-blur-lg lg:hidden">
           <Button
             className="mx-auto flex w-full max-w-sm"
             onClick={() => uploadStepRef.current?.scrollIntoView({ block: "start" })}

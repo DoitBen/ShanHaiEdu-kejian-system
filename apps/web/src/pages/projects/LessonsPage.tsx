@@ -31,7 +31,7 @@ export function LessonsPage() {
       <div className="mt-7 space-y-4">
         {lessonItems.map((lesson, index) => (
           <article
-            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6"
+            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 md:p-6"
             key={lesson.id}
           >
             <div className="flex flex-wrap items-start gap-5">

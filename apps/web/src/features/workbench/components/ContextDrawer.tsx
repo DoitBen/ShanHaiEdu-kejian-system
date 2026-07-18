@@ -44,8 +44,8 @@ export function ContextDrawer() {
   return (
     <Dialog.Root onOpenChange={(open) => !open && closeContextDrawer()} open={contextDrawerOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[var(--sh-surface-inverse)]/20 backdrop-blur-[1px]" />
-        <Dialog.Content className="fixed inset-y-0 right-0 z-50 w-[min(100%,var(--sh-advanced-drawer-width))] overflow-y-auto border-l border-[var(--sh-line-subtle)] bg-white p-6 shadow-[var(--sh-shadow-floating)]">
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-[var(--sh-overlay-scrim)] backdrop-blur-[1px]" />
+        <Dialog.Content className="fixed inset-y-0 right-0 z-50 w-[min(100%,var(--sh-advanced-drawer-width))] overflow-y-auto border-l border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-6 shadow-[var(--sh-shadow-floating)]">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">

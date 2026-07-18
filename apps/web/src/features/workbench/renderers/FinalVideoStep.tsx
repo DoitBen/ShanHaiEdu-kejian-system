@@ -57,7 +57,7 @@ export function FinalVideoStep() {
           const Comp = Icon as typeof FileCheck2;
           return (
             <div
-              className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-4"
+              className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
               key={String(title)}
             >
               <Comp aria-hidden="true" className="size-5 text-[var(--sh-success)]" />

@@ -28,7 +28,7 @@ export function ProjectsPage() {
         title="我的项目"
       />
 
-      <div className="mt-7 flex max-w-md items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 focus-within:border-[var(--sh-brand-300)]">
+      <div className="mt-7 flex max-w-md items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3 focus-within:border-[var(--sh-brand-300)]">
         <Search aria-hidden="true" className="size-4 text-[var(--sh-ink-faint)]" />
         <input
           aria-label="搜索项目"
@@ -65,7 +65,7 @@ export function ProjectsPage() {
       >
         {filteredProjects.map((project, index) => (
           <article
-            className="group overflow-hidden rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white transition-[transform,border-color,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
+            className="group overflow-hidden rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] transition-[transform,border-color,box-shadow] duration-[var(--sh-duration-normal)] hover:-translate-y-0.5 hover:border-[var(--sh-brand-300)] hover:shadow-[var(--sh-shadow-card)]"
             key={project.id}
           >
             <div
@@ -120,14 +120,14 @@ export function ProjectsPage() {
         ))}
       </div>
       {!projectQuery.isLoading && !projectQuery.isError && filteredProjects.length === 0 ? (
-        <p className="mt-7 rounded-[var(--sh-radius-md)] bg-white p-8 text-center text-sm text-[var(--sh-ink-muted)]">
+        <p className="mt-7 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-8 text-center text-sm text-[var(--sh-ink-muted)]">
           {search.trim() ? "没有找到匹配的项目，请调整搜索词。" : "还没有项目，从一份教材开始吧。"}
         </p>
       ) : null}
       {projectQuery.hasNextPage ? (
         <div className="mt-7 text-center">
           <button
-            className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-4 py-2 text-sm font-semibold text-[var(--sh-brand-700)] hover:bg-[var(--sh-brand-50)] disabled:cursor-wait disabled:opacity-60"
+            className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-4 py-2 text-sm font-semibold text-[var(--sh-brand-700)] hover:bg-[var(--sh-brand-50)] disabled:cursor-wait disabled:opacity-60"
             disabled={projectQuery.isFetchingNextPage}
             onClick={() => void projectQuery.fetchNextPage()}
             type="button"

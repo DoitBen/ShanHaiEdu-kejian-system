@@ -206,11 +206,11 @@ export function PptPagesStep() {
               <Replace aria-hidden="true" />
               重新生成本页
             </Button>
-            <span className="ml-auto shrink-0 text-xs text-[var(--sh-success)]">
+            <span className="sr-only text-xs text-[var(--sh-success)] sm:not-sr-only sm:ml-auto sm:shrink-0">
               第 {page + 1} 页{saveState}
             </span>
             <IconButton
-              className="shrink-0"
+              className="ml-auto shrink-0 sm:ml-0"
               label="更多页面操作"
               onClick={() => openContextDrawer("history")}
             >
@@ -221,12 +221,12 @@ export function PptPagesStep() {
             <div className="w-full max-w-5xl">
               {page === 0 ? (
                 <div className="aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-art-navy)] p-[8%] text-white shadow-[var(--sh-shadow-floating)]">
-                  <p className="text-sm opacity-70">六年级数学</p>
+                  <p className="text-sm [color:var(--sh-artifact-on-dark-muted)]">六年级数学</p>
                   <h2
                     aria-label="封面标题"
                     contentEditable={!approved}
                     suppressContentEditableWarning
-                    className="mt-3 text-4xl font-bold outline-none focus:bg-white/10"
+                    className="mt-3 text-4xl font-bold [color:var(--sh-artifact-on-dark)] outline-none focus:bg-white/10"
                     onBlur={(event) => saveContent("page-0-title", event.currentTarget.textContent)}
                     onInput={() => setSaveState("有未保存修改")}
                   >
@@ -236,7 +236,7 @@ export function PptPagesStep() {
                     aria-label="封面副标题"
                     contentEditable={!approved}
                     suppressContentEditableWarning
-                    className="mt-4 text-base opacity-80 outline-none focus:bg-white/10"
+                    className="mt-4 text-base [color:var(--sh-artifact-on-dark-muted)] outline-none focus:bg-white/10"
                     onBlur={(event) =>
                       saveContent("page-0-subtitle", event.currentTarget.textContent)
                     }

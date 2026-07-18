@@ -88,7 +88,7 @@ export function RoughStoryboardStep() {
         <div className="flex min-w-[980px] items-stretch gap-3">
           {items.map((beat, index) => (
             <article
-              className="relative flex min-h-72 w-[220px] shrink-0 flex-col rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4"
+              className="relative flex min-h-72 w-[220px] shrink-0 flex-col rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
               key={beat.title}
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => {
@@ -125,7 +125,7 @@ export function RoughStoryboardStep() {
               <h2 className="mt-3 font-semibold text-[var(--sh-ink-strong)]">{beat.title}</h2>
               <textarea
                 aria-label={`${beat.title}主要事件`}
-                className="mt-3 min-h-24 flex-1 resize-none rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 text-sm leading-6 outline-none focus:border-[var(--sh-brand-500)] focus:bg-white"
+                className="mt-3 min-h-24 flex-1 resize-none rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 text-sm leading-6 outline-none focus:border-[var(--sh-brand-500)] focus:bg-[var(--sh-surface-elevated)]"
                 onChange={(event) =>
                   persist(
                     items.map((item, itemIndex) =>

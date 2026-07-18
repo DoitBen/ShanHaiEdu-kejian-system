@@ -1,28 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* 旧页面中的 white 统一解释为当前主题的抬升表面。 */
-@theme inline {
-  --color-white: var(--sh-surface-elevated);
-}
-
-/* 强调色上的文字不跟随表面色变化。 */
-.text-white {
-  color: var(--sh-on-accent);
-}
-
-.text-white\/70 {
-  color: color-mix(in srgb, var(--sh-on-accent) 70%, transparent);
-}
-
-.text-white\/80 {
-  color: color-mix(in srgb, var(--sh-on-accent) 80%, transparent);
-}
-
-.text-white\/82 {
-  color: color-mix(in srgb, var(--sh-on-accent) 82%, transparent);
-}
-
 * {
   box-sizing: border-box;
 }

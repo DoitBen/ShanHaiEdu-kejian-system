@@ -116,7 +116,7 @@ export function PptCoverStep() {
               <button
                 aria-label={`选择${candidate.label}`}
                 aria-pressed={selectedId === candidate.id}
-                className={`w-40 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left lg:w-full ${selectedId === candidate.id ? "border-[var(--sh-brand-500)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)]"}`}
+                className={`w-40 shrink-0 rounded-[var(--sh-radius-sm)] border bg-[var(--sh-surface-elevated)] p-2 text-left lg:w-full ${selectedId === candidate.id ? "border-[var(--sh-brand-500)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)]"}`}
                 disabled={approved}
                 key={candidate.id}
                 onClick={() => {

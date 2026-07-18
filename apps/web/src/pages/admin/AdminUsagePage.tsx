@@ -82,7 +82,7 @@ export function AdminUsagePage() {
           const Comp = Icon as typeof ListTodo;
           return (
             <article
-              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5"
+              className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5"
               key={String(title)}
             >
               <Comp aria-hidden="true" className="size-5 text-[var(--sh-brand-600)]" />
@@ -107,7 +107,7 @@ export function AdminUsagePage() {
           </Button>
         </div>
         {ruleOpen ? (
-          <div className="mt-4 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-white p-4 text-sm">
+          <div className="mt-4 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-surface-elevated)] p-4 text-sm">
             <h3 className="font-semibold text-[var(--sh-ink-strong)]">课堂视频服务规则</h3>
             <p className="mt-2 text-[var(--sh-ink-muted)]">
               新任务并发上限为 2，单任务最长等待 20 分钟；超时任务进入人工确认，不自动取消已有任务。
@@ -123,7 +123,7 @@ export function AdminUsagePage() {
             刷新
           </Button>
         </div>
-        <div className="divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white px-5">
+        <div className="divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-5">
           {failedJobs.map((job) => {
             const runtimeTask = tasks.find((task) => task.title === job.title);
             const canRetry =

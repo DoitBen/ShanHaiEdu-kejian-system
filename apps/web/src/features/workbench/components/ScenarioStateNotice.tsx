@@ -90,7 +90,7 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
   }
   if (scenario === "prompt_review") {
     return (
-      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4 py-3 text-sm">
         <MessageSquareText aria-hidden="true" className="size-5 text-[var(--sh-brand-600)]" />
         <span className="flex-1 text-[var(--sh-ink-default)]">
           生成前可以检查并修改业务要求，平台锁定约束保持只读。

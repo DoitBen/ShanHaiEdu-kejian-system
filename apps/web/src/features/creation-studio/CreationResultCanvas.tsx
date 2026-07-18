@@ -18,7 +18,7 @@ function PresentationResult({ variation }: { variation: number }) {
         {presentationPreviewPages.map((label, index) => (
           <button
             aria-pressed={page === index}
-            className={`w-24 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-1.5 text-left transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] ${page === index ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
+            className={`w-24 shrink-0 rounded-[var(--sh-radius-sm)] border bg-[var(--sh-surface-elevated)] p-1.5 text-left transition-[border-color,box-shadow] duration-[var(--sh-duration-fast)] ${page === index ? "border-[var(--sh-brand-500)] ring-2 ring-[var(--sh-brand-100)]" : "border-[var(--sh-line-subtle)]"}`}
             key={label}
             onClick={() => setPage(index)}
             type="button"

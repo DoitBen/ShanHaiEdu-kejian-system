@@ -88,7 +88,7 @@ export function CreationComposer({
       ) : null}
 
       <div
-        className="mx-auto max-w-[1040px] rounded-[22px] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)]/96 p-3 shadow-[0_14px_38px_rgb(113_82_58_/_16%)] backdrop-blur-xl"
+        className="mx-auto max-w-[1040px] rounded-[22px] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)]/96 p-3 shadow-[var(--sh-shadow-modal)] backdrop-blur-xl"
         data-testid="creation-composer-panel"
       >
         <div className="flex items-center justify-between gap-3 px-1 text-xs">

@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/shared/lib/cn";
 import { ThemeSwitcher } from "@/shared/theme/ThemeSwitcher";
+import { HorizontalScrollArea } from "@/shared/ui/HorizontalScrollArea";
 
 const adminNav = [
   { label: "内容中心", to: "/admin/content", icon: Boxes },
@@ -33,7 +34,7 @@ export function AdminLayout() {
           <p className="text-xs text-[var(--sh-ink-muted)]">山海教育</p>
           <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">管理端</p>
         </div>
-        <ThemeSwitcher className="ml-auto" />
+        <ThemeSwitcher className="ml-auto" showLabel />
         <NavLink
           aria-label="返回教师端"
           className="inline-flex min-h-10 items-center gap-2 rounded-[var(--sh-radius-sm)] px-2 text-sm font-semibold text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)] sm:px-3"
@@ -66,9 +67,11 @@ export function AdminLayout() {
         </aside>
         <main className="min-w-0">
           <div className="relative border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] md:hidden">
-            <div
-              className="flex gap-1 overflow-x-auto px-3 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            <HorizontalScrollArea
+              ariaLabel="管理端页面"
+              hintTestId="admin-navigation-scroll-next"
               ref={mobileNavRef}
+              viewportClassName="flex gap-1 px-3 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {adminNav.map(({ label, to }) => (
                 <NavLink
@@ -85,11 +88,7 @@ export function AdminLayout() {
                   {label}
                 </NavLink>
               ))}
-            </div>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--sh-surface-elevated)] via-[var(--sh-surface-elevated)]/90 to-transparent"
-            />
+            </HorizontalScrollArea>
           </div>
           <Outlet />
         </main>

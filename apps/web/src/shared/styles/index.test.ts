@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -15,9 +15,25 @@ describe("全局样式可访问性", () => {
     );
   });
 
-  it("把旧白色表面统一桥接到主题令牌，同时保留强调文字", () => {
+  it("保留 Tailwind 白色语义，不把真实白色劫持为主题表面", () => {
     const stylesheet = readFileSync(resolve(__dirname, "index.css"), "utf8");
-    expect(stylesheet).toContain("--color-white: var(--sh-surface-elevated)");
-    expect(stylesheet).toMatch(/\.text-white\s*\{[^}]*var\(--sh-on-accent\)/s);
+    expect(stylesheet).not.toContain("--color-white: var(--sh-surface-elevated)");
+    expect(stylesheet).not.toMatch(/\.text-white(?:\\\/[0-9]+)?\s*\{/);
+  });
+
+  it("界面表面不再使用含义模糊的纯 bg-white", () => {
+    const sourceRoot = resolve(__dirname, "../..");
+    const sourceFiles = readdirSync(sourceRoot, { recursive: true, withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isFile() &&
+          /\.(?:ts|tsx)$/.test(entry.name) &&
+          !/\.(?:test|stories)\.(?:ts|tsx)$/.test(entry.name),
+      )
+      .map((entry) => resolve(entry.parentPath, entry.name));
+    const offenders = sourceFiles.filter((file) =>
+      /(?:^|[\s:])bg-white(?=[\s"'`}])/.test(readFileSync(file, "utf8")),
+    );
+    expect(offenders).toEqual([]);
   });
 });

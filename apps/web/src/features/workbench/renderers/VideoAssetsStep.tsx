@@ -38,7 +38,7 @@ export function VideoAssetsStep() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {assets.map(([type, title, status], index) => (
           <article
-            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5"
+            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5"
             key={title}
           >
             <div className="flex items-center justify-between">

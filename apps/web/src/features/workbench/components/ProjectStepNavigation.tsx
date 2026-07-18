@@ -35,7 +35,7 @@ export function ProjectStepNavigation({
       {projectSteps.map((group) => (
         <div className="mb-5" key={group.group}>
           {!collapsed ? (
-            <p className="mb-1 px-3 text-xs font-semibold text-[var(--sh-ink-faint)]">
+            <p className="mb-1 px-3 text-xs font-semibold text-[var(--sh-ink-muted)]">
               {group.group}
             </p>
           ) : null}
@@ -74,7 +74,7 @@ export function ProjectStepNavigation({
                     {!collapsed ? (
                       <>
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                        <span className="shrink-0 text-[11px] font-medium text-[var(--sh-ink-faint)]">
+                        <span className="shrink-0 text-[11px] font-medium text-[var(--sh-ink-muted)]">
                           {isActive ? "当前" : statusLabel(status)}
                         </span>
                       </>

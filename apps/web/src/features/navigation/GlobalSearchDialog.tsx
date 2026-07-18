@@ -35,8 +35,11 @@ export function GlobalSearchDialog({ onOpenChange, open }: GlobalSearchDialogPro
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30 backdrop-blur-[1px]" />
-        <Dialog.Content className="fixed left-1/2 top-[12vh] z-50 w-[min(92vw,640px)] -translate-x-1/2 rounded-[var(--sh-radius-md)] bg-white p-4 shadow-[var(--sh-shadow-floating)]">
+        <Dialog.Overlay
+          className="fixed inset-0 z-50 bg-[var(--sh-overlay-scrim)] backdrop-blur-[1px]"
+          data-testid="global-search-overlay"
+        />
+        <Dialog.Content className="fixed left-1/2 top-[12vh] z-50 w-[min(92vw,640px)] -translate-x-1/2 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-floating)]">
           <div className="flex items-center gap-3">
             <Search aria-hidden="true" className="size-5 shrink-0 text-[var(--sh-ink-faint)]" />
             <Dialog.Title className="sr-only">全局搜索</Dialog.Title>

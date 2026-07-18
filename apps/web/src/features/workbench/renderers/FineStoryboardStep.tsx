@@ -103,7 +103,7 @@ export function FineStoryboardStep() {
           {shots.map((item, index) => (
             <button
               aria-pressed={selected === index}
-              className={`w-full rounded-[var(--sh-radius-sm)] border p-3 text-left ${selected === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-white"}`}
+              className={`w-full rounded-[var(--sh-radius-sm)] border p-3 text-left ${selected === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]"}`}
               key={item.id}
               onClick={() => {
                 updateStoryboard({ selectedShot: index });
@@ -127,7 +127,7 @@ export function FineStoryboardStep() {
             {[1, 2, 3].map((candidate) => (
               <button
                 aria-pressed={selectedCandidate === candidate}
-                className={`w-32 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left ${selectedCandidate === candidate ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
+                className={`w-32 shrink-0 rounded-[var(--sh-radius-sm)] border bg-[var(--sh-surface-elevated)] p-2 text-left ${selectedCandidate === candidate ? "border-[var(--sh-brand-500)]" : "border-[var(--sh-line-subtle)]"}`}
                 key={candidate}
                 onClick={() =>
                   updateStoryboard({
@@ -146,7 +146,7 @@ export function FineStoryboardStep() {
             ))}
           </div>
         </section>
-        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5">
+        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5">
           <h2 className="font-semibold text-[var(--sh-ink-strong)]">镜头内容</h2>
           <div className="mt-4 space-y-4 text-sm">
             <div>

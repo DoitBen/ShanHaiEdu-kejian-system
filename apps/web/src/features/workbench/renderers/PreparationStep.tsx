@@ -42,7 +42,7 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
         status={<StatusBadge status={status} />}
         title={isMaterials ? "查看教材" : "安排课时"}
       />
-      <div className="mt-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-6 text-center">
+      <div className="mt-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-6 text-center">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
           <Icon aria-hidden="true" className="size-6" />
         </span>

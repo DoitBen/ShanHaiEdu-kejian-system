@@ -67,11 +67,38 @@ describe("全局三模式视觉令牌", () => {
     expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("工作台分组标题使用满足 AA 的次级文字令牌", () => {
+    const navigation = readFileSync(
+      join(appRoot, "src/features/workbench/components/ProjectStepNavigation.tsx"),
+      "utf8",
+    );
+    expect(contrastRatio("#596657", "#eaf1e5")).toBeGreaterThanOrEqual(4.5);
+    expect(navigation).toMatch(
+      /<p className="[^"]*text-\[var\(--sh-ink-muted\)\][^"]*">\s*\{group\.group\}/,
+    );
+  });
+
   it("锁定结构尺寸、作品纸张与动效节奏", () => {
     expect(tokens).toContain("--sh-artifact-paper: #ffffff");
+    expect(tokens).toContain("--sh-artifact-on-dark: #ffffff");
+    expect(tokens).toMatch(/--sh-overlay-scrim: rgb\([^)]+\)/);
     expect(tokens).toContain("--sh-radius-lg: 16px");
     expect(tokens).toContain("--sh-topbar-height: 60px");
     expect(tokens).toContain("--sh-project-sidebar-width: 240px");
     expect(tokens).toContain("--sh-duration-generation: 650ms");
+  });
+
+  it("主题相关组件不再硬编码摩卡阴影", () => {
+    const files = [
+      "src/layouts/GlobalAppShell.tsx",
+      "src/shared/ui/Button.tsx",
+      "src/shared/ui/Select.tsx",
+      "src/features/creation-studio/CreationComposer.tsx",
+      "src/pages/projects/NewProjectPage.tsx",
+      "src/pages/creation/CreationStudioPage.tsx",
+    ];
+    for (const file of files) {
+      expect(readFileSync(join(appRoot, file), "utf8"), file).not.toMatch(/shadow-\[[^\]]*rgb\(/);
+    }
   });
 });

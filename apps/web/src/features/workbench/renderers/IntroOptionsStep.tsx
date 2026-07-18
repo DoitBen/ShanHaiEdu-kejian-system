@@ -34,12 +34,12 @@ function OptionCard({
     <button
       aria-label={`选择${categoryLabel}方案：${option.title}`}
       aria-pressed={active}
-      className={`w-full rounded-[var(--sh-radius-md)] border p-4 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 ${active ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)] bg-white hover:border-[var(--sh-brand-300)]"}`}
+      className={`w-full rounded-[var(--sh-radius-md)] border p-4 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 ${active ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] hover:border-[var(--sh-brand-300)]"}`}
       onClick={onSelect}
       type="button"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[var(--sh-brand-600)]">
+        <span className="rounded-full bg-[var(--sh-surface-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--sh-brand-600)]">
           {categoryLabel}
         </span>
         <strong className="text-lg text-[var(--sh-brand-600)]">
@@ -130,7 +130,7 @@ export function IntroOptionsStep() {
             >
               {categories.map((category) => (
                 <Tabs.Trigger
-                  className="min-h-9 rounded-md px-3 text-sm font-medium text-[var(--sh-ink-muted)] data-[state=active]:bg-white data-[state=active]:text-[var(--sh-ink-strong)] data-[state=active]:shadow-sm"
+                  className="min-h-9 rounded-md px-3 text-sm font-medium text-[var(--sh-ink-muted)] data-[state=active]:bg-[var(--sh-surface-elevated)] data-[state=active]:text-[var(--sh-ink-strong)] data-[state=active]:shadow-sm"
                   key={category.value}
                   value={category.value}
                 >
@@ -150,7 +150,7 @@ export function IntroOptionsStep() {
             ))}
           </div>
         </section>
-        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-4">
+        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[var(--sh-brand-600)]">

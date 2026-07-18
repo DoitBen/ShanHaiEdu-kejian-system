@@ -279,7 +279,7 @@ export function DeliveryPage() {
           交付包已准备完成，可以下载。
         </p>
       ) : null}
-      <div className="mt-6 grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4 sm:grid-cols-3">
+      <div className="mt-6 grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 sm:grid-cols-3">
         <div>
           <p className="text-xs text-[var(--sh-ink-muted)]">教案总体状态</p>
           <div className="mt-2">
@@ -299,7 +299,7 @@ export function DeliveryPage() {
           </div>
         </div>
       </div>
-      <div className="mt-6 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white px-5">
+      <div className="mt-6 divide-y divide-[var(--sh-line-subtle)] rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-5">
         {files.map(({ detail, icon: Icon, name, status }) => (
           <div className="flex flex-wrap items-center gap-4 py-5" key={name}>
             <span className="grid size-11 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">

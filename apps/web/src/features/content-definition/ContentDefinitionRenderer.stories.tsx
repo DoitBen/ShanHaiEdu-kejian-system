@@ -54,7 +54,7 @@ type Story = StoryObj<typeof meta>;
 export const DefaultLessonPlan: Story = {
   decorators: [
     (Story) => (
-      <article className="mx-auto max-w-4xl rounded-[var(--sh-radius-md)] bg-white px-8">
+      <article className="mx-auto max-w-4xl rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] px-8">
         <Story />
       </article>
     ),
@@ -67,7 +67,7 @@ export const AlternateSchema: Story = {
   },
   decorators: [
     (Story) => (
-      <article className="mx-auto max-w-3xl rounded-[var(--sh-radius-md)] bg-white px-8">
+      <article className="mx-auto max-w-3xl rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] px-8">
         <Story />
       </article>
     ),

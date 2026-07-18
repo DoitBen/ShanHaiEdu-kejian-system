@@ -21,14 +21,16 @@ export function LoginPage() {
   return (
     <div className="relative grid min-h-screen bg-[var(--sh-surface-canvas)] lg:grid-cols-[1.05fr_0.95fr]">
       <div className="absolute right-4 top-4 z-20 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)]/88 shadow-[var(--sh-shadow-card)] backdrop-blur-sm lg:right-6 lg:top-6">
-        <ThemeSwitcher />
+        <ThemeSwitcher showLabel />
       </div>
       <section className="hidden items-center justify-center overflow-hidden bg-[var(--sh-surface-inverse)] p-12 text-white lg:flex">
         <div className="max-w-xl">
           <span className="grid size-12 place-items-center rounded-[var(--sh-radius-sm)] bg-white/10">
             <Waves aria-hidden="true" className="size-6" />
           </span>
-          <h1 className="mt-8 text-[42px] font-bold leading-tight">把教材变成完整的课堂作品</h1>
+          <h1 className="mt-8 text-[42px] font-bold leading-tight text-white">
+            把教材变成完整的课堂作品
+          </h1>
           <p className="mt-5 max-w-lg leading-7 text-white/70">
             在同一处完成课时、教案、PPT、课堂导入视频与最终交付。
           </p>
@@ -52,7 +54,7 @@ export function LoginPage() {
       </section>
       <main className="flex items-center justify-center p-6">
         <form
-          className="w-full max-w-md rounded-[var(--sh-radius-md)] bg-white p-7 shadow-[var(--sh-shadow-card)]"
+          className="w-full max-w-md rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-elevated)] p-7 shadow-[var(--sh-shadow-card)]"
           onSubmit={(event) => {
             event.preventDefault();
             if (!mockAuthEnabled) {
