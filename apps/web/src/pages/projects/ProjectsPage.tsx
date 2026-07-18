@@ -1,7 +1,6 @@
 import { ArrowRight, BookOpen, Clock3, FolderPlus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { projects } from "@/shared/data/mockData";
 import { useProjectsQuery } from "@/features/projects/hooks/useProjectsQuery";
 import { buttonVariants } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -9,7 +8,7 @@ import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 export function ProjectsPage() {
   const projectQuery = useProjectsQuery();
   const [search, setSearch] = useState("");
-  const visibleProjects = projectQuery.data ?? projects;
+  const visibleProjects = projectQuery.data ?? [];
   const filteredProjects = visibleProjects.filter((project) =>
     project.title
       .concat(" ", project.knowledgePoint)
@@ -43,11 +42,25 @@ export function ProjectsPage() {
 
       {projectQuery.isError ? (
         <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-danger-soft)] p-4 text-sm text-[var(--sh-danger)]">
-          项目列表暂时无法更新，正在显示上次可用内容。请稍后刷新。
+          项目列表暂时无法加载，请检查网络后重试。
+        </div>
+      ) : null}
+      {projectQuery.isLoading ? (
+        <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3" role="status">
+          <span className="sr-only">正在读取你的项目</span>
+          {Array.from({ length: 3 }, (_, index) => (
+            <span
+              aria-hidden="true"
+              className="h-72 animate-pulse rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-soft)] motion-reduce:animate-none"
+              key={index}
+            />
+          ))}
         </div>
       ) : null}
       <div
-        className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+        className={
+          projectQuery.isLoading ? "hidden" : "mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3"
+        }
         aria-busy={projectQuery.isFetching}
       >
         {filteredProjects.map((project, index) => (
@@ -95,7 +108,7 @@ export function ProjectsPage() {
                   className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--sh-brand-600)]"
                   to={`/app/projects/${project.id}`}
                 >
-                  继续制作
+                  {project.archived ? "查看项目" : "继续制作"}
                   <ArrowRight
                     aria-hidden="true"
                     className="size-4 transition-transform group-hover:translate-x-0.5"
@@ -106,10 +119,22 @@ export function ProjectsPage() {
           </article>
         ))}
       </div>
-      {filteredProjects.length === 0 ? (
+      {!projectQuery.isLoading && !projectQuery.isError && filteredProjects.length === 0 ? (
         <p className="mt-7 rounded-[var(--sh-radius-md)] bg-white p-8 text-center text-sm text-[var(--sh-ink-muted)]">
-          没有找到匹配的项目，请调整搜索词。
+          {search.trim() ? "没有找到匹配的项目，请调整搜索词。" : "还没有项目，从一份教材开始吧。"}
         </p>
+      ) : null}
+      {projectQuery.hasNextPage ? (
+        <div className="mt-7 text-center">
+          <button
+            className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-4 py-2 text-sm font-semibold text-[var(--sh-brand-700)] hover:bg-[var(--sh-brand-50)] disabled:cursor-wait disabled:opacity-60"
+            disabled={projectQuery.isFetchingNextPage}
+            onClick={() => void projectQuery.fetchNextPage()}
+            type="button"
+          >
+            {projectQuery.isFetchingNextPage ? "正在读取更多项目" : "加载更多项目"}
+          </button>
+        </div>
       ) : null}
     </div>
   );

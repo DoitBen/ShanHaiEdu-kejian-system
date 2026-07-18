@@ -26,7 +26,7 @@
 | `/app/creation/videos`                                     | `CreationStudioPage`                    | 独立视频创作                         |
 | `/app/creation/presentations`                              | `CreationStudioPage`                    | 独立 PPT 创作                        |
 | `/app/creation/batches/:batchId`                           | `CreationBatchPage`                     | 项目包批量创作与原子保存             |
-| `/app/tasks`                                               | `TasksPage`                             | 全局长任务、SSE 恢复、局部重试       |
+| `/app/tasks`                                               | `TasksPage`                             | 全局长任务、状态筛选、局部重试       |
 
 ## 管理端路由
 
@@ -50,19 +50,22 @@
 
 ## 核心 API 映射
 
-| 操作         | 合同端点                                               | 前端入口                               |
-| ------------ | ------------------------------------------------------ | -------------------------------------- |
-| 查询项目     | `GET /projects`                                        | `features/projects/api/projectsApi.ts` |
-| 创建项目     | `POST /projects`                                       | `NewProjectPage`                       |
-| 项目工作台   | `GET /projects/{project_id}/workflow`                  | MSW/后端联调面                         |
-| 三类九套     | `GET /lessons/{lesson_id}/intro-options`               | 导入方案步骤                           |
-| 选择导入方案 | `POST /lessons/{lesson_id}/intro-selections`           | 导入方案主操作                         |
-| 生成指令预览 | `GET /node-runs/{node_run_id}/prompt-preview`          | `ContextDrawer`                        |
-| 启动长任务   | `POST /node-runs/{node_run_id}/start`                  | 工作台主操作                           |
-| 创建创作包   | `POST /node-runs/{node_run_id}/creation-packages`      | 项目到创作中心                         |
-| 创建创作批次 | `POST /creation-batches`                               | 独立/项目创作                          |
-| 批量生成     | `POST /creation-batches/{batch_id}/generate`           | 候选生成                               |
-| 保存回项目   | `POST /generation-results/{result_id}/save-to-project` | `SaveToProjectDialog`                  |
-| 项目事件     | `GET /projects/{project_id}/events/stream`             | `useProjectEvents`                     |
+| 操作          | 合同端点                                               | 前端入口                               | 当前状态                    |
+| ------------- | ------------------------------------------------------ | -------------------------------------- | --------------------------- |
+| 查询项目      | `GET /projects`                                        | `features/projects/api/projectsApi.ts` | 真实接口已接入              |
+| 获取/更新项目 | `GET/PATCH /projects/{project_id}`                     | `features/projects/api/projectsApi.ts` | 客户端已就绪，页面待接入    |
+| 创建项目      | `POST /projects`                                       | `NewProjectPage`                       | 真实接口已接入              |
+| 项目工作台    | `GET /projects/{project_id}/workflow`                  | MSW/后端联调面                         | Mock 已闭环，真实接口待接入 |
+| 三类九套      | `GET /lessons/{lesson_id}/intro-options`               | 导入方案步骤                           | Mock 已闭环，真实接口待接入 |
+| 选择导入方案  | `POST /lessons/{lesson_id}/intro-selections`           | 导入方案主操作                         | Mock 已闭环，真实接口待接入 |
+| 生成指令预览  | `GET /node-runs/{node_run_id}/prompt-preview`          | `ContextDrawer`                        | Mock 已闭环，真实接口待接入 |
+| 启动长任务    | `POST /node-runs/{node_run_id}/start`                  | 工作台主操作                           | Mock 已闭环，真实接口待接入 |
+| 创建创作包    | `POST /node-runs/{node_run_id}/creation-packages`      | 项目到创作中心                         | Mock 已闭环，真实接口待接入 |
+| 创建创作批次  | `POST /creation-batches`                               | 独立/项目创作                          | Mock 已闭环，真实接口待接入 |
+| 批量生成      | `POST /creation-batches/{batch_id}/generate`           | 候选生成                               | Mock 已闭环，真实接口待接入 |
+| 保存回项目    | `POST /generation-results/{result_id}/save-to-project` | `SaveToProjectDialog`                  | Mock 已闭环，真实接口待接入 |
+| 项目事件      | `GET /projects/{project_id}/events/stream`             | `useProjectEvents`                     | 已订阅，真实查询源待接入    |
+
+教材上传流程要求“创建上传会话 → 直传对象存储 → 确认”，但当前 OpenAPI 尚未声明上传会话和确认端点。真实模式不得把本地文件选择视为上传完成；补齐合同后再接入该闭环。
 
 组件不拼接 URL；请求通过 `shared/api/client.ts`，DTO 经 feature mapper 转为视图模型。

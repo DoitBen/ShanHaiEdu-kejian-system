@@ -10,6 +10,14 @@ import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
+const actionStatuses = new Set([
+  "queued",
+  "review_required",
+  "failed",
+  "partially_completed",
+  "stale",
+]);
+
 function taskTime(updatedAt: string) {
   return new Intl.DateTimeFormat("zh-CN", {
     hour: "2-digit",
@@ -38,7 +46,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
   const tasks = projectTasks.filter((task) => {
     if (filter === "all") return true;
     if (filter === "running") return task.status === "running" || task.status === "paused";
-    return task.status !== "running" && task.status !== "paused";
+    return actionStatuses.has(task.status);
   });
 
   return (

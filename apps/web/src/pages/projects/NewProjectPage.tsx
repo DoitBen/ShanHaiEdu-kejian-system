@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileText, Upload, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -27,6 +27,8 @@ export function NewProjectPage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
+  const createIntentKey = useRef(crypto.randomUUID());
+  const createIntentFingerprint = useRef("");
   const createProjectMutation = useMutation({ mutationFn: createProject });
   const {
     formState: { errors, isSubmitting },
@@ -46,21 +48,41 @@ export function NewProjectPage() {
       setFileError("请选择教材 PDF");
       return;
     }
-    const project = await createProjectMutation.mutateAsync({
+    if (apiConfig.mode !== "mock") {
+      setFileError("教材上传暂时不可用，你填写的内容不会提交。请稍后再试。");
+      return;
+    }
+    const input = {
       title: values.title,
       knowledge_point: values.knowledgePoint,
       grade: values.grade,
       textbook_edition: values.textbookEdition,
       automation_mode: values.automationMode,
+    };
+    const fingerprint = JSON.stringify({
+      file: [file.name, file.size, file.lastModified],
+      input,
     });
-    if (apiConfig.mode === "mock") {
-      addMockTextbookFile(project.id, {
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        lastModified: file.lastModified,
-      });
+    if (fingerprint !== createIntentFingerprint.current) {
+      createIntentFingerprint.current = fingerprint;
+      createIntentKey.current = crypto.randomUUID();
     }
+    let project;
+    try {
+      project = await createProjectMutation.mutateAsync({
+        idempotencyKey: createIntentKey.current,
+        input,
+      });
+    } catch {
+      return;
+    }
+    createIntentKey.current = crypto.randomUUID();
+    addMockTextbookFile(project.id, {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      lastModified: file.lastModified,
+    });
     await queryClient.invalidateQueries({ queryKey: projectKeys.all });
     await navigate(`/app/projects/${project.id}/materials`);
   });
@@ -259,13 +281,17 @@ export function NewProjectPage() {
 
           <Button
             className="mt-6 w-full"
-            disabled={!file || isSubmitting || createProjectMutation.isPending}
+            disabled={
+              apiConfig.mode !== "mock" || !file || isSubmitting || createProjectMutation.isPending
+            }
             size="lg"
             type="submit"
           >
-            {isSubmitting || createProjectMutation.isPending
-              ? "正在创建项目"
-              : "创建项目并检查教材"}
+            {apiConfig.mode !== "mock"
+              ? "教材上传暂时不可用"
+              : isSubmitting || createProjectMutation.isPending
+                ? "正在创建项目"
+                : "创建项目并检查教材"}
           </Button>
           <p className="mt-3 text-center text-xs text-[var(--sh-ink-faint)]">
             创建后不会立即生成教案，你可以先确认教材范围和课时。

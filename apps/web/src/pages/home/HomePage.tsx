@@ -1,13 +1,23 @@
-import { ArrowRight, Image, PlaySquare, Presentation, Sparkles, Upload } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Image,
+  PlaySquare,
+  Presentation,
+  Sparkles,
+  Upload,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
 import { RecentCreationRail } from "@/features/creation-studio/RecentCreationRail";
 import { CreatorRail } from "@/features/navigation/CreatorRail";
 import { useProjectsQuery } from "@/features/projects/hooks/useProjectsQuery";
+import { apiConfig } from "@/shared/api/config";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { useMockSession } from "@/shared/auth/mockAuth";
 import { demoLessonId } from "@/shared/data/mockData";
+import { cn } from "@/shared/lib/cn";
 import { Button, buttonVariants } from "@/shared/ui/Button";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
@@ -49,10 +59,27 @@ export function HomePage() {
   const currentLessonId = Array.isArray(currentLessonDraft)
     ? ((currentLessonDraft as LessonSummary[])[0]?.id ?? demoLessonId)
     : demoLessonId;
+  const continueTo = currentProject
+    ? apiConfig.mode === "mock"
+      ? `/app/projects/${currentProject.id}/lessons/${currentLessonId}/work/lesson-plan`
+      : `/app/projects/${currentProject.id}`
+    : "/app/projects";
+  const projectStateLabel = currentProject?.archived
+    ? "已归档"
+    : currentProject?.status === "draft"
+      ? "准备课程"
+      : "制作中";
 
   return (
     <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[var(--sh-surface-canvas)] px-4 py-5 md:px-5">
-      <div className="mx-auto grid max-w-[1540px] gap-5 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div
+        className={cn(
+          "mx-auto grid max-w-[1540px] gap-5",
+          apiConfig.mode === "mock"
+            ? "lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[240px_minmax(0,1fr)_300px]"
+            : "xl:grid-cols-[240px_minmax(0,1fr)]",
+        )}
+      >
         <CreatorRail className="sticky top-[calc(var(--sh-topbar-height)+20px)] hidden h-[calc(100vh-var(--sh-topbar-height)-40px)] xl:block" />
 
         <div className="min-w-0">
@@ -140,10 +167,23 @@ export function HomePage() {
                 全部项目
               </Link>
             </div>
-            {currentProject ? (
+            {projectQuery.isLoading ? (
+              <div
+                className="h-36 animate-pulse rounded-[var(--sh-radius-lg)] bg-[var(--sh-surface-soft)] motion-reduce:animate-none"
+                role="status"
+              >
+                <span className="sr-only">正在读取最近项目</span>
+              </div>
+            ) : currentProject ? (
               <article className="grid overflow-hidden rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-card)] sm:grid-cols-[210px_minmax(0,1fr)]">
-                <div className="bg-[var(--sh-brand-50)] p-3">
-                  <CreativeResultVisual type="presentation" variant={1} />
+                <div className="grid min-h-32 place-items-center bg-[var(--sh-brand-50)] p-3">
+                  {apiConfig.mode === "mock" ? (
+                    <CreativeResultVisual type="presentation" variant={1} />
+                  ) : (
+                    <span className="grid size-14 place-items-center rounded-full bg-[var(--sh-surface-elevated)] text-[var(--sh-brand-700)] shadow-[var(--sh-shadow-card)]">
+                      <BookOpen aria-hidden="true" className="size-6" />
+                    </span>
+                  )}
                 </div>
                 <div className="flex min-w-0 flex-col justify-center p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
                   <div className="min-w-0">
@@ -151,7 +191,9 @@ export function HomePage() {
                       <span className="text-xs text-[var(--sh-ink-muted)]">
                         {currentProject.grade} · {currentProject.textbookEdition}
                       </span>
-                      <StatusBadge status="review_required" />
+                      <span className="rounded-full bg-[var(--sh-brand-50)] px-2.5 py-1 text-xs font-semibold text-[var(--sh-brand-700)]">
+                        {projectStateLabel}
+                      </span>
                     </div>
                     <h3 className="mt-2 truncate text-xl font-semibold">{currentProject.title}</h3>
                     <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
@@ -160,7 +202,7 @@ export function HomePage() {
                   </div>
                   <Link
                     className={buttonVariants({ className: "mt-4 shrink-0 sm:mt-0" })}
-                    to={`/app/projects/${currentProject.id}/lessons/${currentLessonId}/work/lesson-plan`}
+                    to={continueTo}
                   >
                     继续制作
                     <ArrowRight aria-hidden="true" />
@@ -174,30 +216,36 @@ export function HomePage() {
             )}
           </section>
 
-          <section aria-labelledby="pending-title" className="mt-5">
-            <h2 className="sr-only" id="pending-title">
-              等待处理
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {runtime.tasks.slice(0, 2).map((task) => (
-                <Link
-                  className="flex min-w-0 items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]/82 px-4 py-3 shadow-[var(--sh-shadow-card)] hover:bg-[var(--sh-surface-elevated)]"
-                  key={task.id}
-                  to="/app/tasks"
-                >
-                  <StatusBadge status={task.status} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{task.title}</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-[var(--sh-brand-600)]"
-                  />
-                </Link>
-              ))}
-            </div>
-          </section>
+          {apiConfig.mode === "mock" ? (
+            <section aria-labelledby="pending-title" className="mt-5">
+              <h2 className="sr-only" id="pending-title">
+                等待处理
+              </h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {runtime.tasks.slice(0, 2).map((task) => (
+                  <Link
+                    className="flex min-w-0 items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)]/82 px-4 py-3 shadow-[var(--sh-shadow-card)] hover:bg-[var(--sh-surface-elevated)]"
+                    key={task.id}
+                    to="/app/tasks"
+                  >
+                    <StatusBadge status={task.status} />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {task.title}
+                    </span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-[var(--sh-brand-600)]"
+                    />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
 
-        <RecentCreationRail className="h-fit lg:sticky lg:top-[calc(var(--sh-topbar-height)+20px)]" />
+        {apiConfig.mode === "mock" ? (
+          <RecentCreationRail className="h-fit lg:sticky lg:top-[calc(var(--sh-topbar-height)+20px)]" />
+        ) : null}
       </div>
     </div>
   );

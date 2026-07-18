@@ -151,10 +151,10 @@ function ContentPackagesTable({
               <td className="px-5 py-4 text-[var(--sh-ink-muted)]">{item.kind}</td>
               <td className="px-5 py-4">{item.version}</td>
               <td className="px-5 py-4">{item.usage}</td>
-              <td className="px-5 py-4">
+              <td className="whitespace-nowrap px-4 py-4">
                 <StatusBadge status={item.status} />
               </td>
-              <td className="px-5 py-4">
+              <td className="whitespace-nowrap px-4 py-4">
                 <button
                   className="font-semibold text-[var(--sh-brand-600)]"
                   onClick={() => onSelect(item)}

@@ -3,6 +3,7 @@ import type { ContractWorkflowStatus } from "@/entities/workflow/model";
 export type AutomationMode = "manual" | "assisted" | "automatic";
 
 export type ProjectSummary = {
+  archived?: boolean;
   id: string;
   title: string;
   knowledgePoint: string;
@@ -11,6 +12,7 @@ export type ProjectSummary = {
   currentLesson: string;
   nextAction: string;
   progressLabel: string;
+  status?: "draft" | "active" | "archived";
   updatedAt: string;
 };
 
