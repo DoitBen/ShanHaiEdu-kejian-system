@@ -13,6 +13,21 @@ if (!("revokeObjectURL" in URL)) {
     value: () => undefined,
   });
 }
+
+if (!("hasPointerCapture" in Element.prototype)) {
+  Object.defineProperties(Element.prototype, {
+    hasPointerCapture: { configurable: true, value: () => false },
+    releasePointerCapture: { configurable: true, value: () => undefined },
+    setPointerCapture: { configurable: true, value: () => undefined },
+  });
+}
+
+if (!("scrollIntoView" in Element.prototype)) {
+  Object.defineProperty(Element.prototype, "scrollIntoView", {
+    configurable: true,
+    value: () => undefined,
+  });
+}
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 

@@ -14,6 +14,7 @@ import {
 } from "@/shared/api/mocks/savedResults";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
+import { Select } from "@/shared/ui/Select";
 
 export type SaveResultDescriptor = {
   id: string;
@@ -134,37 +135,32 @@ export function SaveToProjectDialog({
           <div className="mt-6 space-y-4">
             <label className="block">
               <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">目标项目</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                onChange={(event) => {
+              <Select
+                ariaLabel="目标项目"
+                className="mt-2 w-full"
+                onValueChange={(nextProjectId) => {
                   abandonConflict();
-                  setProjectId(event.target.value);
+                  setProjectId(nextProjectId);
                 }}
+                options={runtime.projects.map((project) => ({
+                  label: project.title,
+                  value: project.id,
+                }))}
                 value={projectId}
-              >
-                {runtime.projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.title}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">保存位置</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                onChange={(event) => {
+              <Select
+                ariaLabel="保存位置"
+                className="mt-2 w-full"
+                onValueChange={(nextSlotKey) => {
                   abandonConflict();
-                  setSlotKey(event.target.value);
+                  setSlotKey(nextSlotKey);
                 }}
+                options={slots.map((slot) => ({ label: slot.label, value: slot.key }))}
                 value={slotKey}
-              >
-                {slots.map((slot) => (
-                  <option key={slot.key} value={slot.key}>
-                    {slot.label}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
             {conflict ? (
               <div className="rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4">

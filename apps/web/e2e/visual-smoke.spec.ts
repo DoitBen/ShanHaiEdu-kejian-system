@@ -94,10 +94,25 @@ async function auditScrollableContent(page: Page) {
   expect(audit.unreachableVertical).toEqual([]);
 }
 
-async function auditAccessibility(page: Page) {
+async function auditSharedControlScale(page: Page) {
+  const oversized = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('[data-slot="button"]'))
+      .filter((element) => element.offsetWidth > 0 && element.offsetHeight > 0)
+      .filter((element) => element.getBoundingClientRect().height > 48)
+      .map((element) => ({
+        height: Math.round(element.getBoundingClientRect().height),
+        label: element.getAttribute("aria-label") ?? element.textContent.trim().slice(0, 40),
+      })),
+  );
+  expect(oversized).toEqual([]);
+}
+
+async function auditAccessibility(page: Page, selector?: string) {
   await page.addScriptTag({ content: axe.source });
-  const violations = await page.evaluate(async () => {
-    const results = await (window as typeof window & { axe: typeof axe }).axe.run(document, {
+  const violations = await page.evaluate(async (contextSelector) => {
+    const context = contextSelector ? document.querySelector(contextSelector) : document;
+    if (!context) throw new Error(`找不到无障碍审查区域：${contextSelector ?? "document"}`);
+    const results = await (window as typeof window & { axe: typeof axe }).axe.run(context, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
     });
     return results.violations.map((violation) => ({
@@ -106,7 +121,7 @@ async function auditAccessibility(page: Page) {
       impact: violation.impact,
       nodes: violation.nodes.map((node) => node.html),
     }));
-  });
+  }, selector);
 
   expect(violations, `axe WCAG 2A/AA violations:\n${JSON.stringify(violations, null, 2)}`).toEqual(
     [],
@@ -126,6 +141,7 @@ async function captureVisiblePage(
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBeLessThanOrEqual(viewportWidth + 1);
   await auditScrollableContent(page);
+  await auditSharedControlScale(page);
   await auditAccessibility(page);
   expect(runtimeErrors.get(page) ?? []).toEqual([]);
   await page.screenshot({
@@ -206,4 +222,92 @@ test("1024 管理端无横向溢出且用户文案纯净", async ({ page }, test
   await page.setViewportSize({ height: 900, width: 1024 });
   await loginAsAdmin(page);
   await captureVisiblePage(page, testInfo, "admin-content-1024", "内容中心", "小学数学默认教案");
+});
+
+test("1024 教师端次级页面保持紧凑且无横向溢出", async ({ page }, testInfo) => {
+  await page.setViewportSize({ height: 900, width: 1024 });
+  await loginAsTeacher(page);
+  const pages = [
+    {
+      heading: "素材与成果",
+      name: "project-results-1024",
+      path: `/app/projects/${projectId}/results`,
+      readyText: "项目素材",
+    },
+    {
+      heading: "项目交付",
+      name: "project-delivery-1024",
+      path: `/app/projects/${projectId}/delivery`,
+      readyText: "交付门槛",
+    },
+    { heading: "任务中心", name: "tasks-1024", path: "/app/tasks", readyText: "当前任务" },
+    {
+      heading: "果汁标签侦探 · 视频图片资产",
+      name: "creation-batch-1024",
+      path: "/app/creation/batches/mock-batch",
+      readyText: "保存到项目",
+    },
+  ];
+
+  for (const entry of pages) {
+    await page.goto(entry.path);
+    await captureVisiblePage(page, testInfo, entry.name, entry.heading, entry.readyText);
+  }
+});
+
+test("1024 管理端各页面保持紧凑且无横向溢出", async ({ page }, testInfo) => {
+  await page.setViewportSize({ height: 900, width: 1024 });
+  await loginAsAdmin(page);
+  const pages = [
+    {
+      heading: "工作流",
+      name: "admin-workflows-1024",
+      path: "/admin/workflows",
+      readyText: "保存草稿",
+    },
+    {
+      heading: "模型服务",
+      name: "admin-models-1024",
+      path: "/admin/models",
+      readyText: "添加模型服务",
+    },
+    {
+      heading: "运行与费用",
+      name: "admin-usage-1024",
+      path: "/admin/usage",
+      readyText: "当前积压",
+    },
+    { heading: "用户权限", name: "admin-users-1024", path: "/admin/users", readyText: "添加成员" },
+    { heading: "审计记录", name: "admin-audit-1024", path: "/admin/audit", readyText: "导出记录" },
+  ];
+
+  for (const entry of pages) {
+    await page.goto(entry.path);
+    await captureVisiblePage(page, testInfo, entry.name, entry.heading, entry.readyText);
+  }
+});
+
+test("1024 全局下拉框尺寸统一且弹层可读", async ({ page }, testInfo) => {
+  await page.setViewportSize({ height: 900, width: 1024 });
+  await loginAsTeacher(page);
+  await page.goto("/app/projects/new");
+
+  const grade = page.getByRole("combobox", { name: "年级" });
+  const textbook = page.getByRole("combobox", { name: "教材版本" });
+  for (const control of [grade, textbook]) {
+    await expect(control).toBeVisible();
+    expect((await control.boundingBox())?.height).toBe(40);
+  }
+
+  await grade.click();
+  await expect(page.getByRole("option", { name: "六年级" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "一年级" })).toBeVisible();
+  await page.screenshot({
+    animations: "disabled",
+    fullPage: true,
+    path: testInfo.outputPath("select-open-1024.png"),
+  });
+  await auditAccessibility(page, '[role="listbox"]');
+  await page.keyboard.press("Escape");
+  await auditAccessibility(page);
 });

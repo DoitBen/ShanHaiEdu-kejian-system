@@ -1,4 +1,3 @@
-import * as Tabs from "@radix-ui/react-tabs";
 import {
   Download,
   FileCheck2,
@@ -28,6 +27,7 @@ import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { IconButton } from "@/shared/ui/IconButton";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
+import { Select } from "@/shared/ui/Select";
 
 const seededAssets: Array<{
   id: string;
@@ -239,7 +239,7 @@ export function ProjectResultsPage() {
     setMessage(`已将“${baseTitle}”替换为版本 ${String(saved.version)}，上一版本已保留在历史中`);
   };
   return (
-    <div className="mx-auto max-w-[1440px] px-5 py-8 md:px-10 lg:px-16">
+    <div className="mx-auto max-w-[1440px] px-5 py-6 md:px-8 lg:px-12">
       <FocusPageHeader
         description="这里只展示已保存到项目的当前作品和历史版本；未采用候选不会出现。"
         title="素材与成果"
@@ -281,42 +281,38 @@ export function ProjectResultsPage() {
             <h2 className="text-xl font-bold text-[var(--sh-ink-strong)]">项目素材</h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">按课时、类型和使用位置查看。</p>
           </div>
-          <label className="text-sm">
-            <span className="sr-only">按课时筛选</span>
-            <select
-              aria-label="按课时筛选"
-              className="min-h-10 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-              onChange={(event) => setLesson(event.target.value)}
-              value={lesson}
-            >
-              <option value="all">全部课时</option>
-              <option value="第 1 课时">第 1 课时</option>
-              <option value="第 2 课时">第 2 课时</option>
-            </select>
-          </label>
+          <Select
+            ariaLabel="按课时筛选"
+            className="w-32"
+            onValueChange={setLesson}
+            options={[
+              { label: "全部课时", value: "all" },
+              { label: "第 1 课时", value: "第 1 课时" },
+              { label: "第 2 课时", value: "第 2 课时" },
+            ]}
+            value={lesson}
+          />
         </div>
-        <Tabs.Root
-          className="mt-4"
-          onValueChange={(value) => setFilter(value as "all" | ArtifactType)}
-          value={filter}
+        <div
+          aria-label="素材类型"
+          className="mt-4 flex gap-1 overflow-x-auto border-b border-[var(--sh-line-subtle)]"
+          role="group"
         >
-          <Tabs.List
-            aria-label="素材类型"
-            className="flex gap-1 overflow-x-auto border-b border-[var(--sh-line-subtle)]"
-          >
-            {filters.map((item) => (
-              <Tabs.Trigger
-                className="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-[var(--sh-ink-muted)] data-[state=active]:border-[var(--sh-brand-500)] data-[state=active]:text-[var(--sh-ink-strong)]"
-                key={item.value}
-                value={item.value}
-              >
-                {item.label}
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-        </Tabs.Root>
-        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="order-2 grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:order-1">
+          {filters.map((item) => (
+            <button
+              aria-pressed={filter === item.value}
+              className="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-[var(--sh-ink-muted)] data-[state=active]:border-[var(--sh-brand-500)] data-[state=active]:text-[var(--sh-ink-strong)]"
+              data-state={filter === item.value ? "active" : "inactive"}
+              key={item.value}
+              onClick={() => setFilter(item.value)}
+              type="button"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="order-2 grid content-start gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-2">
             {otherVisible.map((asset) => {
               const Preview = artifactPreviewRegistry[asset.type];
               return (
@@ -346,7 +342,7 @@ export function ProjectResultsPage() {
             ) : null}
           </div>
           {selected ? (
-            <aside className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 xl:order-2 xl:sticky xl:top-20">
+            <aside className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 lg:order-2 lg:sticky lg:top-20">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold text-[var(--sh-brand-600)]">当前采用版本</p>

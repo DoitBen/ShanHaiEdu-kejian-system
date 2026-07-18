@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,6 +17,12 @@ function first(elements: HTMLElement[]) {
   const element = elements[0];
   if (!element) throw new Error("预期至少找到一个元素");
   return element;
+}
+
+async function chooseSelect(label: string, option: string) {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("combobox", { name: label }));
+  await user.click(await screen.findByRole("option", { name: option }));
 }
 
 describe("管理端 Mock 操作", () => {
@@ -72,10 +79,10 @@ describe("管理端 Mock 操作", () => {
     expect(screen.getByText("当前已发布版本 v1")).toBeInTheDocument();
   });
 
-  it("模型配置保存后更新列表并可恢复", () => {
+  it("模型配置保存后更新列表并可恢复", async () => {
     const { unmount } = render(<AdminModelsPage />);
     fireEvent.click(first(screen.getAllByRole("button", { name: "配置" })));
-    fireEvent.change(screen.getByLabelText("主模型"), { target: { value: "快速模型" } });
+    await chooseSelect("主模型", "快速模型");
     fireEvent.change(screen.getByLabelText("超时时间"), { target: { value: "180" } });
     fireEvent.click(screen.getByRole("button", { name: "保存配置" }));
     unmount();
@@ -85,11 +92,11 @@ describe("管理端 Mock 操作", () => {
     expect(within(row).getByText("快速模型")).toBeInTheDocument();
   });
 
-  it("成员权限保存后更新列表并可恢复", () => {
+  it("成员权限保存后更新列表并可恢复", async () => {
     const { unmount } = render(<AdminUsersPage />);
     fireEvent.click(screen.getByRole("button", { name: "编辑林若晴的权限" }));
-    fireEvent.change(screen.getByLabelText("角色"), { target: { value: "内容管理员" } });
-    fireEvent.change(screen.getByLabelText("权限范围"), { target: { value: "全部项目" } });
+    await chooseSelect("角色", "内容管理员");
+    await chooseSelect("权限范围", "全部项目");
     fireEvent.click(screen.getByRole("button", { name: "保存权限" }));
     unmount();
     render(<AdminUsersPage />);

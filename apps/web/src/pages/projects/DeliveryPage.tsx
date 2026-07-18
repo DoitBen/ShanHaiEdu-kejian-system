@@ -234,7 +234,7 @@ export function DeliveryPage() {
   const pptStatus = aggregateStatus(requirements, "ppt");
   const videoStatus = aggregateStatus(requirements, "video");
   return (
-    <div className="mx-auto max-w-[1100px] px-5 py-8 md:px-10">
+    <div className="mx-auto max-w-[1100px] px-5 py-6 md:px-8">
       <FocusPageHeader
         action={
           <Button

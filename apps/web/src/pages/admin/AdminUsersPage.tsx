@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { Select } from "@/shared/ui/Select";
 
 const USERS_DRAFT_KEY = "admin.users";
 
@@ -91,7 +92,7 @@ export function AdminUsersPage() {
     setMessage(`正在编辑${user.name}的权限`);
   };
   return (
-    <div className="p-5 md:p-8">
+    <div className="p-5 md:p-6">
       <FocusPageHeader
         action={
           <Button onClick={addMember}>
@@ -185,30 +186,29 @@ export function AdminUsersPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold">
               角色
-              <select
-                aria-label="角色"
-                className="mt-2 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 font-normal"
-                onChange={(event) => setPermission({ ...permission, role: event.target.value })}
+              <Select
+                ariaLabel="角色"
+                className="mt-2 w-full font-normal"
+                onValueChange={(role) => setPermission({ ...permission, role })}
+                options={["教师", "内容管理员", "模型管理员"].map((role) => ({
+                  label: role,
+                  value: role,
+                }))}
                 value={permission.role}
-              >
-                <option>教师</option>
-                <option>内容管理员</option>
-                <option>模型管理员</option>
-              </select>
+              />
             </label>
             <label className="text-sm font-semibold">
               权限范围
-              <select
-                aria-label="权限范围"
-                className="mt-2 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 font-normal"
-                onChange={(event) => setPermission({ ...permission, scope: event.target.value })}
+              <Select
+                ariaLabel="权限范围"
+                className="mt-2 w-full font-normal"
+                onValueChange={(scope) => setPermission({ ...permission, scope })}
+                options={["小学数学组", "内容中心", "模型服务", "全部项目"].map((scope) => ({
+                  label: scope,
+                  value: scope,
+                }))}
                 value={permission.scope}
-              >
-                <option>小学数学组</option>
-                <option>内容中心</option>
-                <option>模型服务</option>
-                <option>全部项目</option>
-              </select>
+              />
             </label>
           </div>
           <Button

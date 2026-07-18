@@ -13,6 +13,11 @@ async function openReadyImageStudio(page: Page) {
   await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
 }
 
+async function chooseSelect(page: Page, label: string, option: string) {
+  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option }).click();
+}
+
 async function expectNoA11yViolations(page: Page) {
   await page.addScriptTag({ content: axe.source });
   const violations = await page.evaluate(async () => {
@@ -38,14 +43,14 @@ test("新老师可按首页引导进入并用课堂建议补全要求", async ({
   await expect(page.getByText("先从这一步开始")).toBeVisible();
 
   const description = page.getByLabel("画面内容");
-  await page.getByLabel("创作模型").selectOption("detail");
+  await chooseSelect(page, "创作模型", "细节增强");
   await page.getByRole("button", { name: "+ 留出板书区" }).click();
   await page.getByRole("button", { name: "+ 留出板书区" }).click();
   const value = await description.inputValue();
   expect(value.match(/画面右侧留出干净的提问或板书空间。/g)).toHaveLength(1);
   await page.reload();
   await expect(page.getByLabel("画面内容")).toHaveValue(value);
-  await expect(page.getByLabel("创作模型")).toHaveValue("detail");
+  await expect(page.getByRole("combobox", { name: "创作模型" })).toContainText("细节增强");
 });
 
 test("项目多作品页面只展示教师需要的操作和下一步", async ({ page }) => {
@@ -223,7 +228,7 @@ test("390px 下输入台固定可用并能展开画面细节", async ({ page }) 
 test("图片比例同步应用到预览和下载文件", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/creation/images");
-  await page.getByLabel("比例").selectOption("16:9");
+  await chooseSelect(page, "比例", "16:9");
   await page.getByRole("button", { name: "开始创作图片" }).click();
   await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
 

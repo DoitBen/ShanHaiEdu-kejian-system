@@ -102,10 +102,10 @@ test("PPT 页面排序刷新后仍保留", async ({ page }) => {
 test("任务局部重试刷新后仍保留结果", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/tasks");
-  await page.getByRole("tab", { name: "等待处理" }).click();
+  await page.getByRole("button", { name: "等待处理" }).click();
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await page.reload();
-  await page.getByRole("tab", { name: "等待处理" }).click();
+  await page.getByRole("button", { name: "等待处理" }).click();
   const queuedTask = page.locator("article").filter({ hasText: "平行四边形的面积 · PPT 图片" });
   await expect(queuedTask.getByText("失败图片已重新加入队列")).toBeVisible();
   await expect(queuedTask.getByText("已加入等待队列")).toBeVisible();

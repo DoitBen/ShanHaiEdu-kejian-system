@@ -62,7 +62,7 @@ export function AdminUsagePage() {
     setRefreshedAt(time);
   };
   return (
-    <div className="p-5 md:p-8">
+    <div className="p-5 md:p-6">
       <FocusPageHeader
         description="聚焦任务积压、失败、异常服务和费用异常，提供可直接处理的动作。"
         title="运行与费用"

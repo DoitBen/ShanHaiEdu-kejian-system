@@ -88,7 +88,7 @@ export function PptCoverStep() {
         title="认识百分数 · 封面"
       />
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_240px]">
-        <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-8">
+        <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-6">
           <div className="mx-auto max-w-4xl shadow-[var(--sh-shadow-floating)]">
             <CoverVisual candidate={selected} />
           </div>

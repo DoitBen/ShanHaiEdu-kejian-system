@@ -44,7 +44,7 @@ export function FinalVideoStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="果汁标签侦探 · 00:55"
       />
-      <div className="mt-6 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-4 md:p-8">
+      <div className="mt-6 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-4 md:p-6">
         <VideoScenePreview />
       </div>
       <div className="mt-5 grid gap-4 md:grid-cols-4">

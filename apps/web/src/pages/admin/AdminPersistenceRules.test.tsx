@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { AdminContentPage } from "@/pages/admin/AdminContentPage";
 import { AdminModelsPage } from "@/pages/admin/AdminModelsPage";
@@ -18,6 +19,12 @@ type StoredWorkflow = {
     steps: Array<{ name: string; capability: string }>;
   }>;
 };
+
+async function chooseSelect(label: string, option: string) {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("combobox", { name: label }));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
 
 async function publishContentVersion(version: string) {
   fireEvent.click(screen.getByRole("button", { name: "导入内容包" }));
@@ -70,31 +77,30 @@ describe("管理端持久化规则", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("JSON 文件不能超过 1 MB");
   });
 
-  it("工作流配置按步骤隔离且发布快照不可被后续草稿修改", () => {
+  it("工作流配置按步骤隔离且发布快照不可被后续草稿修改", async () => {
     render(<AdminWorkflowsPage />);
-    const capability = screen.getByLabelText("能力包");
-    fireEvent.change(capability, { target: { value: "PPT 页面设计" } });
+    await chooseSelect("能力包", "PPT 页面设计");
     fireEvent.click(screen.getByRole("button", { name: "运行发布检查" }));
     fireEvent.click(screen.getByRole("button", { name: "发布新版本" }));
 
-    fireEvent.change(capability, { target: { value: "课程锚点生成" } });
+    await chooseSelect("能力包", "课程锚点生成");
     fireEvent.click(screen.getByRole("button", { name: "保存草稿" }));
     fireEvent.click(screen.getByRole("button", { name: /教材解析/ }));
-    expect(screen.getByLabelText("能力包")).toHaveValue("小学数学教案生成");
+    expect(screen.getByRole("combobox", { name: "能力包" })).toHaveTextContent("小学数学教案生成");
 
     const stored = getMockDraft<StoredWorkflow>("admin.workflow.editor")?.value;
     expect(stored?.draft.steps[2]?.capability).toBe("课程锚点生成");
     expect(stored?.publishedVersions[0]?.steps[2]?.capability).toBe("PPT 页面设计");
   });
 
-  it("模型配置无效时不能保存为正常", () => {
+  it("模型配置无效时不能保存为正常", async () => {
     render(<AdminModelsPage />);
     fireEvent.click(screen.getByRole("button", { name: "添加模型服务" }));
     const save = screen.getByRole("button", { name: "保存配置" });
     expect(save).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("请选择主模型");
 
-    fireEvent.change(screen.getByLabelText("主模型"), { target: { value: "快速模型" } });
+    await chooseSelect("主模型", "快速模型");
     fireEvent.change(screen.getByLabelText("超时时间"), { target: { value: "0" } });
     expect(save).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("超时时间须为 1 到 600 秒的整数");

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { Select } from "@/shared/ui/Select";
 
 const WORKFLOW_DRAFT_KEY = "admin.workflow.editor";
 const contextOptions = ["批准课时范围", "教材页码证据", "批准教案", "教师偏好"];
@@ -127,7 +128,7 @@ export function AdminWorkflowsPage() {
     setMessage(`已添加${name}，请保存草稿`);
   };
   return (
-    <div className="p-5 md:p-8">
+    <div className="p-5 md:p-6">
       <FocusPageHeader
         action={
           <Button
@@ -185,27 +186,29 @@ export function AdminWorkflowsPage() {
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             <label>
               <span className="text-sm font-semibold">能力包</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                onChange={(event) => updateSelectedStep({ capability: event.target.value })}
+              <Select
+                ariaLabel="能力包"
+                className="mt-2 w-full"
+                onValueChange={(capability) => updateSelectedStep({ capability })}
+                options={["小学数学教案生成", "课程锚点生成", "PPT 页面设计"].map((capability) => ({
+                  label: capability,
+                  value: capability,
+                }))}
                 value={selectedStep?.capability}
-              >
-                <option>小学数学教案生成</option>
-                <option>课程锚点生成</option>
-                <option>PPT 页面设计</option>
-              </select>
+              />
             </label>
             <label>
               <span className="text-sm font-semibold">人工确认</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                onChange={(event) => updateSelectedStep({ confirmation: event.target.value })}
+              <Select
+                ariaLabel="人工确认"
+                className="mt-2 w-full"
+                onValueChange={(confirmation) => updateSelectedStep({ confirmation })}
+                options={["强制确认", "按策略确认", "无需确认"].map((confirmation) => ({
+                  label: confirmation,
+                  value: confirmation,
+                }))}
                 value={selectedStep?.confirmation}
-              >
-                <option>强制确认</option>
-                <option>按策略确认</option>
-                <option>无需确认</option>
-              </select>
+              />
             </label>
             <label>
               <span className="text-sm font-semibold">预算上限</span>
@@ -217,15 +220,16 @@ export function AdminWorkflowsPage() {
             </label>
             <label>
               <span className="text-sm font-semibold">失败重试</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                onChange={(event) => updateSelectedStep({ retry: event.target.value })}
+              <Select
+                ariaLabel="失败重试"
+                className="mt-2 w-full"
+                onValueChange={(retry) => updateSelectedStep({ retry })}
+                options={["最多 2 次", "不自动重试", "最多 3 次"].map((retry) => ({
+                  label: retry,
+                  value: retry,
+                }))}
                 value={selectedStep?.retry}
-              >
-                <option>最多 2 次</option>
-                <option>不自动重试</option>
-                <option>最多 3 次</option>
-              </select>
+              />
             </label>
           </div>
           <fieldset className="mt-6">

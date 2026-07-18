@@ -73,7 +73,7 @@ export function ProjectOverviewPage() {
 
   if (!project) {
     return (
-      <div className="mx-auto max-w-5xl px-5 py-10 md:px-10">
+      <div className="mx-auto max-w-5xl px-5 py-8 md:px-8">
         <EmptyState
           action={
             <Link className={buttonVariants({ variant: "secondary" })} to="/app/projects">
@@ -90,7 +90,7 @@ export function ProjectOverviewPage() {
 
   if (searchParams.get("scenario") === "project_empty") {
     return (
-      <div className="mx-auto max-w-5xl px-5 py-10 md:px-10">
+      <div className="mx-auto max-w-5xl px-5 py-8 md:px-8">
         <FocusPageHeader
           description="一个项目对应一个小知识点教材。上传后会先检查范围，再安排课时。"
           title="新的课件项目"
@@ -113,7 +113,7 @@ export function ProjectOverviewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-8 px-5 py-8 md:px-10 lg:px-16">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-5 py-6 md:px-8 lg:px-12">
       <FocusPageHeader
         action={
           <Button
@@ -132,7 +132,7 @@ export function ProjectOverviewPage() {
       />
 
       <section className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-        <article className="rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-card)] md:p-8">
+        <article className="rounded-[var(--sh-radius-md)] bg-white p-5 shadow-[var(--sh-shadow-card)] md:p-6">
           <p className="text-sm font-semibold text-[var(--sh-brand-600)]">现在继续</p>
           <h2 className="mt-2 text-2xl font-bold text-[var(--sh-ink-strong)]">
             {firstLesson

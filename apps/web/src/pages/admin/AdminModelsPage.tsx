@@ -3,6 +3,7 @@ import { useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { Select } from "@/shared/ui/Select";
 
 const MODELS_DRAFT_KEY = "admin.model-services";
 const primaryModelOptions = [
@@ -110,7 +111,7 @@ export function AdminModelsPage() {
   );
   const configError = selectedService ? validateConfig(config) : "";
   return (
-    <div className="p-5 md:p-8">
+    <div className="p-5 md:p-6">
       <FocusPageHeader
         action={
           <Button onClick={addService}>
@@ -196,19 +197,14 @@ export function AdminModelsPage() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold">
               主模型
-              <select
-                aria-label="主模型"
-                className="mt-2 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3 font-normal"
-                onChange={(event) => setConfig({ ...config, primary: event.target.value })}
+              <Select
+                ariaLabel="主模型"
+                className="mt-2 w-full font-normal"
+                onValueChange={(primary) => setConfig({ ...config, primary })}
+                options={primaryModelOptions.map((model) => ({ label: model, value: model }))}
+                placeholder="请选择主模型"
                 value={config.primary}
-              >
-                <option value="">请选择主模型</option>
-                {primaryModelOptions.map((model) => (
-                  <option key={model} value={model}>
-                    {model}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
             <label className="text-sm font-semibold">
               超时时间

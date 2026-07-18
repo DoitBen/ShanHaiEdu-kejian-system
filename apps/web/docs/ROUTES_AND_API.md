@@ -48,6 +48,13 @@
 | `artifactPreviewRegistry` | `features/project-results/artifactPreviewRegistry.tsx`      | 图片、视频、PPT、文档、音频预览 |
 | `studioRegistry`          | `features/creation-studio/registry.ts`                      | 图片、视频、PPT 创作能力        |
 
+## 基础控件边界
+
+- 页面主操作统一使用 `shared/ui/Button.tsx`，尺寸只允许 `sm`、`md`、`lg` 三档；业务页面不得用额外纵向内边距放大按钮。
+- 图标操作统一使用 `shared/ui/IconButton.tsx`。
+- 所有下拉选择统一使用基于 Radix Select 的 `shared/ui/Select.tsx`；业务页面不得直接渲染原生 `select` 或自行绘制下拉箭头、弹层和选中态。
+- 标准表单控件为 40px，高密度工具栏为 36px，重要但不夸张的操作上限为 44px。
+
 ## 核心 API 映射
 
 | 操作          | 合同端点                                               | 前端入口                               | 当前状态                    |

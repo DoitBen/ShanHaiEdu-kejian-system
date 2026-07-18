@@ -16,7 +16,7 @@ export function ProjectsPage() {
       .includes(search.trim().toLowerCase()),
   );
   return (
-    <div className="mx-auto max-w-[1440px] px-5 py-8 md:px-10 lg:px-16">
+    <div className="mx-auto max-w-[1440px] px-5 py-6 md:px-8 lg:px-12">
       <FocusPageHeader
         action={
           <Link className={buttonVariants()} to="/app/projects/new">

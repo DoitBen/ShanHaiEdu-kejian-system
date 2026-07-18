@@ -1,4 +1,3 @@
-import * as Tabs from "@radix-ui/react-tabs";
 import { CheckCircle2, CloudOff, PauseCircle, RefreshCw, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -50,7 +49,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
   });
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-10">
+    <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8">
       <FocusPageHeader
         description={
           projectOnly
@@ -99,31 +98,28 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
           任务列表会自动保持更新；网络恢复后会继续显示最新状态。
         </div>
       )}
-      <Tabs.Root className="mt-6" onValueChange={setFilter} value={filter}>
-        <Tabs.List
-          aria-label="任务筛选"
-          className="inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
-        >
-          <Tabs.Trigger
+      <div
+        aria-label="任务筛选"
+        className="mt-6 inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
+        role="group"
+      >
+        {[
+          { label: "全部", value: "all" },
+          { label: "进行中", value: "running" },
+          { label: "等待处理", value: "action" },
+        ].map((item) => (
+          <button
+            aria-pressed={filter === item.value}
             className="rounded-md px-4 py-2 text-sm data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-            value="all"
+            data-state={filter === item.value ? "active" : "inactive"}
+            key={item.value}
+            onClick={() => setFilter(item.value)}
+            type="button"
           >
-            全部
-          </Tabs.Trigger>
-          <Tabs.Trigger
-            className="rounded-md px-4 py-2 text-sm data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-            value="running"
-          >
-            进行中
-          </Tabs.Trigger>
-          <Tabs.Trigger
-            className="rounded-md px-4 py-2 text-sm data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
-            value="action"
-          >
-            等待处理
-          </Tabs.Trigger>
-        </Tabs.List>
-      </Tabs.Root>
+            {item.label}
+          </button>
+        ))}
+      </div>
       <div className="mt-5 space-y-3">
         {tasks.map((task) => {
           const taskProjectId = task.project_id ?? demoProjectId;

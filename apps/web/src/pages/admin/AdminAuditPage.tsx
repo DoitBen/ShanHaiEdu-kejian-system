@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { getMockDraft, saveMockDraft } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { Select } from "@/shared/ui/Select";
 
 const AUDIT_FILTERS_KEY = "admin.audit-filters";
 const MOCK_AUDIT_NOW = Date.parse("2026-07-17T12:00:00+08:00");
@@ -131,7 +132,7 @@ export function AdminAuditPage() {
     });
   }, [filters]);
   return (
-    <div className="p-5 md:p-8">
+    <div className="p-5 md:p-6">
       <FocusPageHeader
         action={
           <Button
@@ -169,18 +170,19 @@ export function AdminAuditPage() {
           <CalendarDays aria-hidden="true" className="size-4" />
           最近 {filters.rangeDays} 天
         </button>
-        <select
-          aria-label="操作类型"
-          className="min-h-11 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-4 text-sm"
-          onChange={(event) => changeFilters({ ...filters, actionType: event.target.value })}
+        <Select
+          ariaLabel="操作类型"
+          className="w-36"
+          onValueChange={(actionType) => changeFilters({ ...filters, actionType })}
+          options={[
+            { label: "全部操作", value: "all" },
+            { label: "内容发布", value: "publish" },
+            { label: "批准与驳回", value: "approval" },
+            { label: "作品保存", value: "save" },
+            { label: "下载", value: "download" },
+          ]}
           value={filters.actionType}
-        >
-          <option value="all">全部操作</option>
-          <option value="publish">内容发布</option>
-          <option value="approval">批准与驳回</option>
-          <option value="save">作品保存</option>
-          <option value="download">下载</option>
-        </select>
+        />
       </div>
       <div className="mt-5 overflow-x-auto rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white">
         <table className="w-full min-w-[760px] text-left text-sm">

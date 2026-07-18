@@ -233,7 +233,7 @@ export function AdminContentPage() {
     }
   };
   return (
-    <div className="p-5 md:p-8">
+    <div className="p-5 md:p-6">
       <FocusPageHeader
         action={
           <Button onClick={openImport}>

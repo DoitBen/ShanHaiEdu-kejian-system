@@ -14,6 +14,7 @@ import type { LessonSummary } from "@/entities/project/model";
 import { saveMockDraft, updateMockProject, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { cn } from "@/shared/lib/cn";
 import { IconButton } from "@/shared/ui/IconButton";
+import { Select } from "@/shared/ui/Select";
 import { ContextDrawer } from "@/features/workbench/components/ContextDrawer";
 import { ProjectStepNavigation } from "@/features/workbench/components/ProjectStepNavigation";
 import { TaskStatusBar } from "@/features/workbench/components/TaskStatusBar";
@@ -53,20 +54,22 @@ export function ProjectWorkbenchLayout() {
             {lesson?.title ?? "当前课时"}
           </span>
         </div>
-        <select
-          aria-label="制作方式"
-          className="ml-auto hidden min-h-10 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 text-xs font-medium hover:bg-[var(--sh-surface-soft)] sm:block"
-          onChange={(event) =>
+        <Select
+          ariaLabel="制作方式"
+          className="ml-auto hidden w-24 sm:inline-flex"
+          onValueChange={(automationMode) =>
             updateMockProject(projectId, {
-              automation_mode: event.target.value as "manual" | "assisted" | "automatic",
+              automation_mode: automationMode as "manual" | "assisted" | "automatic",
             })
           }
+          options={[
+            { label: "手动", value: "manual" },
+            { label: "半自动", value: "assisted" },
+            { label: "全自动", value: "automatic" },
+          ]}
+          size="sm"
           value={project?.automation_mode ?? "assisted"}
-        >
-          <option value="manual">手动</option>
-          <option value="assisted">半自动</option>
-          <option value="automatic">全自动</option>
-        </select>
+        />
         <span className="hidden text-xs text-[var(--sh-success)] lg:inline">已保存</span>
         <span className="hidden text-xs text-[var(--sh-ink-muted)] lg:inline">
           预计还需 4.20 元

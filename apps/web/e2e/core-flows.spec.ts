@@ -135,7 +135,7 @@ test("任务中心可以恢复实时更新并处理局部重试", async ({ page 
   await page.goto("/app/tasks");
   await page.getByRole("button", { name: "重新连接" }).click();
   await expect(page.getByText("任务列表已重新载入")).toBeVisible();
-  await page.getByRole("tab", { name: "等待处理" }).click();
+  await page.getByRole("button", { name: "等待处理" }).click();
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();
 });

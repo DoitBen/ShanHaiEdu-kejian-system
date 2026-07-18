@@ -151,7 +151,7 @@ export function PptPagesStep() {
               <MoreHorizontal aria-hidden="true" />
             </IconButton>
           </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-8">
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-6">
             <div className="w-full max-w-5xl">
               {page === 0 ? (
                 <div className="aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-art-navy)] p-[8%] text-white shadow-[var(--sh-shadow-floating)]">

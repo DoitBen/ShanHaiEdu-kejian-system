@@ -100,7 +100,7 @@ export function CreationBatchPage() {
   };
   return (
     <div className="flex min-h-[calc(100vh-var(--sh-topbar-height))] flex-col bg-[var(--sh-surface-canvas)]">
-      <header className="flex min-h-16 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-4">
+      <header className="flex min-h-14 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-white px-4">
         <Link
           aria-label="返回创作中心"
           className="inline-grid size-10 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"

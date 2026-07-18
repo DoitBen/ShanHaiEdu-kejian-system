@@ -55,7 +55,7 @@ export function ProjectMaterialsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-8 px-5 pb-32 pt-8 md:px-10">
+    <div className="mx-auto max-w-[1200px] space-y-6 px-5 pb-24 pt-6 md:px-8">
       <FocusPageHeader
         description="先确认教材范围和课时安排，教案会在你批准后按课时独立生成。"
         title="教材与课时"

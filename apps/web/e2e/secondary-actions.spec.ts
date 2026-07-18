@@ -1,5 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsTeacher } from "./support/auth";
+
+async function chooseSelect(page: Page, label: string, option: string) {
+  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option }).click();
+}
 
 const projectId = "01960000-0000-7000-8000-000000000001";
 const lessonId = "01960000-0000-7000-8000-000000000101";
@@ -9,7 +14,7 @@ test("创作设置、参考图和创作要求刷新后保留", async ({ page }) 
   await loginAsTeacher(page);
   await page.goto("/app/creation/images");
   await page.getByLabel("画面内容").fill("三瓶果汁摆在木桌上，保留清晰前后层次和课堂观察空间。");
-  await page.getByLabel("画面风格").selectOption("illustration");
+  await chooseSelect(page, "画面风格", "清透插画");
   await page.getByLabel("添加参考图").setInputFiles({
     name: "果汁参考图.png",
     mimeType: "image/png",
@@ -25,7 +30,7 @@ test("创作设置、参考图和创作要求刷新后保留", async ({ page }) 
   await expect(page.getByLabel("画面内容")).toHaveValue(
     "使用真实课堂光线，三瓶果汁标签不出现准确文字。",
   );
-  await expect(page.getByLabel("画面风格")).toHaveValue("illustration");
+  await expect(page.getByRole("combobox", { name: "画面风格" })).toContainText("清透插画");
   await expect(page.getByText("果汁参考图.png")).toBeVisible();
   await page.getByRole("button", { name: "画面细节" }).click();
   await expect(page.getByLabel("画面安排")).toHaveValue("主体居中，前景保留一块课堂提问空间。");

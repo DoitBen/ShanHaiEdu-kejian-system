@@ -1,5 +1,6 @@
 import { FileText, ImagePlus, Settings2 } from "lucide-react";
 import type { CreationSettings, StudioType } from "@/features/creation-studio/model";
+import { Select } from "@/shared/ui/Select";
 
 const modelOptions: Record<StudioType, Array<{ label: string; value: string }>> = {
   image: [
@@ -20,7 +21,7 @@ const modelOptions: Record<StudioType, Array<{ label: string; value: string }>> 
 };
 
 const controlClass =
-  "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] px-3 text-xs text-[var(--sh-ink-muted)] transition-colors hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)] focus-within:border-[var(--sh-brand-500)]";
+  "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] px-3 text-xs text-[var(--sh-ink-muted)] transition-colors hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)] focus-within:border-[var(--sh-brand-500)]";
 
 function ParameterSelect({
   ariaLabel,
@@ -38,22 +39,16 @@ function ParameterSelect({
   value: string;
 }) {
   return (
-    <label className={controlClass}>
-      <span>{label}</span>
-      <select
-        aria-label={ariaLabel}
-        className="max-w-36 bg-transparent font-semibold text-[var(--sh-ink-strong)] outline-none disabled:cursor-wait"
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        value={value}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      ariaLabel={ariaLabel}
+      className="max-w-48 shrink-0 border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)]"
+      disabled={disabled}
+      leadingLabel={label}
+      onValueChange={onChange}
+      options={options}
+      size="sm"
+      value={value}
+    />
   );
 }
 

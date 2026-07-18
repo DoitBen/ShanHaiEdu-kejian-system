@@ -80,7 +80,7 @@ export function CreatorRail({ className }: { className?: string }) {
           <NavLink
             className={({ isActive }) =>
               cn(
-                "grid min-h-16 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-1 text-xs font-medium text-[var(--sh-ink-default)] transition-[background-color,color,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-0.5 hover:bg-[var(--sh-brand-50)]",
+                "grid min-h-14 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-1 text-xs font-medium text-[var(--sh-ink-default)] transition-[background-color,color,transform] duration-[var(--sh-duration-fast)] hover:-translate-y-px hover:bg-[var(--sh-brand-50)]",
                 isActive && "bg-[var(--sh-brand-100)] text-[var(--sh-brand-900)]",
               )
             }

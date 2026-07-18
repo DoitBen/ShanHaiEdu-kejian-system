@@ -110,7 +110,7 @@ export function CreationComposer({
             <span className="sr-only">{inputLabel}</span>
             <textarea
               aria-label={inputLabel}
-              className="min-h-16 max-h-32 w-full resize-y rounded-[var(--sh-radius-md)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-4 py-3 text-[15px] leading-6 text-[var(--sh-ink-default)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--sh-ink-faint)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)] disabled:cursor-wait disabled:opacity-65"
+              className="min-h-12 max-h-28 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 py-2.5 text-sm leading-5 text-[var(--sh-ink-default)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--sh-ink-faint)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)] disabled:cursor-wait disabled:opacity-65"
               disabled={running}
               onChange={(event) => onDescriptionChange(event.target.value)}
               placeholder="说说你希望画面呈现什么，也可以补充想调整的地方……"
@@ -119,7 +119,7 @@ export function CreationComposer({
           </label>
           <Button
             aria-label={labels.full}
-            className="min-h-16 w-[112px] shrink-0 self-stretch rounded-[var(--sh-radius-md)] sm:w-[210px]"
+            className="h-12 min-h-12 w-[104px] shrink-0 self-center sm:w-[180px]"
             disabled={running || description.trim().length === 0}
             onClick={onGenerate}
             size="lg"

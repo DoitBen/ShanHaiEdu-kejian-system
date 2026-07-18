@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileText, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { createProject } from "@/features/projects/api/projectsApi";
@@ -11,6 +11,7 @@ import { apiConfig } from "@/shared/api/config";
 import { addMockTextbookFile } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
+import { Select } from "@/shared/ui/Select";
 
 const projectSchema = z.object({
   title: z.string().min(2, "请输入项目名称"),
@@ -31,6 +32,7 @@ export function NewProjectPage() {
   const createIntentFingerprint = useRef("");
   const createProjectMutation = useMutation({ mutationFn: createProject });
   const {
+    control,
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
@@ -108,7 +110,7 @@ export function NewProjectPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
+    <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
       <FocusPageHeader
         description="上传一个小知识点的教材 PDF，系统会先检查文件和范围，再安排课时。"
         eyebrow="新项目"
@@ -122,12 +124,12 @@ export function NewProjectPage() {
       ) : null}
 
       <form
-        className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]"
+        className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]"
         onSubmit={(event) => {
           void submit(event);
         }}
       >
-        <section className="space-y-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-6 md:p-8">
+        <section className="space-y-5 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6">
           <div>
             <h2 className="text-lg font-semibold text-[var(--sh-ink-strong)]">项目信息</h2>
             <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
@@ -139,7 +141,7 @@ export function NewProjectPage() {
             <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">项目名称</span>
             <input
               aria-invalid={Boolean(errors.title)}
-              className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 outline-none focus:border-[var(--sh-brand-500)]"
+              className="mt-2 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 outline-none focus:border-[var(--sh-brand-500)]"
               placeholder="例如：认识百分数"
               {...register("title")}
             />
@@ -154,7 +156,7 @@ export function NewProjectPage() {
             <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">知识点</span>
             <input
               aria-invalid={Boolean(errors.knowledgePoint)}
-              className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 outline-none focus:border-[var(--sh-brand-500)]"
+              className="mt-2 min-h-10 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] px-3 outline-none focus:border-[var(--sh-brand-500)]"
               placeholder="这份教材主要讲什么？"
               {...register("knowledgePoint")}
             />
@@ -168,25 +170,44 @@ export function NewProjectPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">年级</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                {...register("grade")}
-              >
-                {["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"].map((grade) => (
-                  <option key={grade}>{grade}</option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="grade"
+                render={({ field }) => (
+                  <Select
+                    ariaLabel="年级"
+                    className="mt-2 w-full"
+                    name={field.name}
+                    onBlur={field.onBlur}
+                    onValueChange={field.onChange}
+                    options={["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"].map(
+                      (grade) => ({ label: grade, value: grade }),
+                    )}
+                    value={field.value}
+                  />
+                )}
+              />
             </label>
             <label className="block">
               <span className="text-sm font-semibold text-[var(--sh-ink-strong)]">教材版本</span>
-              <select
-                className="mt-2 min-h-11 w-full rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-white px-3"
-                {...register("textbookEdition")}
-              >
-                {["人教版", "北师大版", "苏教版", "冀教版"].map((edition) => (
-                  <option key={edition}>{edition}</option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="textbookEdition"
+                render={({ field }) => (
+                  <Select
+                    ariaLabel="教材版本"
+                    className="mt-2 w-full"
+                    name={field.name}
+                    onBlur={field.onBlur}
+                    onValueChange={field.onChange}
+                    options={["人教版", "北师大版", "苏教版", "冀教版"].map((edition) => ({
+                      label: edition,
+                      value: edition,
+                    }))}
+                    value={field.value}
+                  />
+                )}
+              />
             </label>
           </div>
 
@@ -199,7 +220,7 @@ export function NewProjectPage() {
                 ["automatic", "全自动", "在门槛内自动推进"],
               ].map(([value, label, detail]) => (
                 <label
-                  className="cursor-pointer rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-3 has-[:checked]:border-[var(--sh-brand-500)] has-[:checked]:bg-[var(--sh-brand-50)]"
+                  className="cursor-pointer rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-2.5 has-[:checked]:border-[var(--sh-brand-500)] has-[:checked]:bg-[var(--sh-brand-50)]"
                   key={value}
                 >
                   <input
@@ -218,7 +239,7 @@ export function NewProjectPage() {
           </fieldset>
         </section>
 
-        <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-6 md:p-8">
+        <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6">
           <h2 className="text-lg font-semibold text-[var(--sh-ink-strong)]">教材文件</h2>
           <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
             支持 PDF，建议只包含当前知识点的相关页。
@@ -253,7 +274,7 @@ export function NewProjectPage() {
               </p>
             </div>
           ) : (
-            <label className="mt-6 flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] bg-[var(--sh-surface-soft)] px-6 text-center hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)]">
+            <label className="mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] bg-[var(--sh-surface-soft)] px-6 text-center hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)]">
               <span className="grid size-12 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
                 <Upload aria-hidden="true" className="size-5" />
               </span>

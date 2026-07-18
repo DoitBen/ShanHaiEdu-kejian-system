@@ -24,7 +24,7 @@ export function FocusPageHeader({
           </p>
         ) : null}
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h1 className="break-words text-[28px] font-semibold leading-tight text-[var(--sh-ink-strong)]">
+          <h1 className="break-words text-[26px] font-semibold leading-tight text-[var(--sh-ink-strong)]">
             {title}
           </h1>
           {status}

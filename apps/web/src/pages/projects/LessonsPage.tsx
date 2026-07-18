@@ -23,7 +23,7 @@ export function LessonsPage() {
           : { ...lesson },
       );
   return (
-    <div className="mx-auto max-w-[1200px] px-5 py-8 md:px-10">
+    <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8">
       <FocusPageHeader
         description="每个课时独立拥有教案，以及可选的 PPT 和课堂导入视频。"
         title="课时工作台"
