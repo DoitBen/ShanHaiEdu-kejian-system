@@ -216,6 +216,7 @@ test("390px 下输入台固定可用并能展开画面细节", async ({ page }) 
   const composerBox = await page.getByTestId("creation-composer-panel").boundingBox();
   expect((composerBox?.y ?? 844) + (composerBox?.height ?? 0)).toBeLessThanOrEqual(844);
   await expect(page.getByRole("textbox", { name: "创作要求" })).toBeInViewport();
+  await page.getByRole("button", { name: "调整模型、比例和画面细节" }).click();
   await page.getByRole("button", { name: "画面细节" }).click();
   await expect(page.getByRole("complementary", { name: "画面细节调整" })).toBeVisible();
   await expect(page.getByLabel("画面安排")).toBeInViewport();

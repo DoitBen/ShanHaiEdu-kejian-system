@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { loginAsTeacher } from "./support/auth";
+import { unlockWorkbenchStep } from "./support/runtime";
 
 const projectId = "01960000-0000-7000-8000-000000000001";
 const lessonId = "01960000-0000-7000-8000-000000000101";
@@ -50,16 +51,13 @@ test("预算暂停可以确认并恢复", async ({ page }) => {
   await expect(page.getByText("已恢复这一批任务")).toBeVisible();
 });
 
-test("批准文件可以下载示例交付物", async ({ page }) => {
+test("未完成全部批准时不把说明文件当成交付物下载", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
   await page.getByRole("button", { name: "确认教案并继续" }).click();
   await expect(page.getByRole("link", { name: "安排 PPT 页面" })).toBeVisible();
   await page.goto(`/app/projects/${projectId}/delivery`);
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "下载" }).first().click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toContain("认识百分数");
+  await expect(page.getByRole("button", { name: "等待交付包" }).first()).toBeDisabled();
 });
 
 test("项目里的备选作品可以切换", async ({ page }) => {
@@ -96,6 +94,7 @@ test("教案完整稿件修改保存后刷新仍保留", async ({ page }) => {
 
 test("PPT 页面排序刷新后仍保留", async ({ page }) => {
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-outline");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-outline`);
   await page.getByRole("button", { name: /拖动第 2 页/ }).press("ArrowDown");
   await page.reload();
@@ -120,6 +119,7 @@ test("PPT 正文编辑和确认刷新后仍保留", async ({ page }) => {
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`);
   await expect(page.getByRole("link", { name: "去确认 PPT 正文" })).toBeVisible();
   await expect(page.getByRole("button", { name: "下载课件预览" })).toHaveCount(0);
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-pages");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-pages`);
   await page.getByRole("button", { name: "1. 封面" }).click();
   const title = page.getByRole("heading", { name: "封面标题" });
@@ -128,7 +128,7 @@ test("PPT 正文编辑和确认刷新后仍保留", async ({ page }) => {
   await page.getByRole("button", { name: "确认整套 PPT" }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "封面标题" })).toHaveText("百分数就在身边");
-  await expect(page.getByRole("button", { name: "整套 PPT 已确认" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "重新编辑 PPT" })).toBeVisible();
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "下载课件预览" }).click();
@@ -142,6 +142,7 @@ test("PPT 正文编辑和确认刷新后仍保留", async ({ page }) => {
 
 test("粗分镜排序、文字和确认刷新后仍保留", async ({ page }) => {
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "rough-storyboard");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`);
   await page.getByRole("button", { name: /拖动三瓶果汁进入画面/ }).press("ArrowRight");
   await page

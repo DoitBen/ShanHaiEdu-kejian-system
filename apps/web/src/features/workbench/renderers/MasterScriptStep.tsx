@@ -1,4 +1,4 @@
-import { Check, Plus } from "lucide-react";
+import { Check, PencilLine, Plus } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -103,20 +103,35 @@ export function MasterScriptStep() {
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button
-            disabled={approved}
-            onClick={() => {
-              persistScript();
-              updateMockNodeState(projectId, lessonId, "master-script", {
-                status: "approved",
-                title: "编写母版剧本",
-              });
-            }}
-            size="lg"
-          >
-            <Check aria-hidden="true" />
-            {approved ? "母版剧本已确认" : "确认母版剧本"}
-          </Button>
+          approved ? (
+            <Button
+              onClick={() =>
+                updateMockNodeState(projectId, lessonId, "master-script", {
+                  status: "review_required",
+                  title: "编写母版剧本",
+                })
+              }
+              size="lg"
+              variant="secondary"
+            >
+              <PencilLine aria-hidden="true" />
+              重新编辑剧本
+            </Button>
+          ) : (
+            <Button
+              onClick={() => {
+                persistScript();
+                updateMockNodeState(projectId, lessonId, "master-script", {
+                  status: "approved",
+                  title: "编写母版剧本",
+                });
+              }}
+              size="lg"
+            >
+              <Check aria-hidden="true" />
+              确认母版剧本
+            </Button>
+          )
         }
         description="先完整阅读故事，再切换到编辑视图修改正文。确认后才会安排故事镜头。"
         eyebrow="当前要做：确认完整视频故事"
@@ -147,10 +162,12 @@ export function MasterScriptStep() {
         ariaLabel="母版剧本正文"
         dirty={dirty}
         extraActions={
-          <Button onClick={addScene} size="sm" variant="quiet">
-            <Plus aria-hidden="true" />
-            增加场次
-          </Button>
+          approved ? undefined : (
+            <Button onClick={addScene} size="sm" variant="quiet">
+              <Plus aria-hidden="true" />
+              增加场次
+            </Button>
+          )
         }
         markdown={markdown}
         mode={mode}
@@ -164,6 +181,7 @@ export function MasterScriptStep() {
         }}
         onModeChange={setMode}
         onSave={persistScript}
+        readOnly={approved}
         title="完整故事稿"
       />
     </div>

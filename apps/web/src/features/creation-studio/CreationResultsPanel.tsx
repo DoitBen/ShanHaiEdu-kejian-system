@@ -38,7 +38,7 @@ export function CreationResultsPanel({
   const renderedGeneration = running ? Math.max(0, generation - 1) : generation;
   const visualWidth =
     type === "image"
-      ? "max-w-[280px] sm:w-[clamp(280px,calc(100vh-520px),360px)] sm:max-w-none"
+      ? "max-w-[200px] sm:w-[clamp(280px,calc(100vh-520px),360px)] sm:max-w-none"
       : "max-w-[680px]";
   const candidates = Array.from({ length: candidateCount }, (_, index) => index);
   const downloadLabel =

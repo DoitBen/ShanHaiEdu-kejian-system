@@ -1,5 +1,6 @@
 import { NavLink, useParams } from "react-router-dom";
 import type { WorkflowStatus } from "@/entities/workflow/model";
+import { getWorkbenchStepStatus } from "@/features/workbench/lib/stepAccess";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { projectSteps } from "@/shared/data/mockData";
 import { cn } from "@/shared/lib/cn";
@@ -29,41 +30,6 @@ export function ProjectStepNavigation({
 }: ProjectStepNavigationProps) {
   const { lessonId = "", projectId = "" } = useParams();
   const runtime = useMockRuntime();
-  const statusFor = (stepKey: string): WorkflowStatus => {
-    if (stepKey === "materials") {
-      return runtime.textbookFiles[projectId]?.some((file) => file.status === "ready")
-        ? "ready"
-        : "not_ready";
-    }
-    const nodeKey =
-      stepKey === "lesson-plan-review"
-        ? "lesson-plan"
-        : stepKey === "intro-selection"
-          ? "intro-options"
-          : stepKey === "ppt-export"
-            ? "ppt-pages"
-            : stepKey;
-    const expectedLessonId = nodeKey === "lesson-division" ? null : lessonId;
-    const explicitStatus = Object.values(runtime.nodeStates).find(
-      (node) =>
-        node.project_id === projectId &&
-        node.lesson_id === expectedLessonId &&
-        node.node_key === nodeKey,
-    )?.status;
-    if (explicitStatus) return explicitStatus;
-    const dependencyStatus = (dependencyKey: string) =>
-      Object.values(runtime.nodeStates).find(
-        (node) =>
-          node.project_id === projectId &&
-          node.lesson_id === lessonId &&
-          node.node_key === dependencyKey,
-      )?.status;
-    if (stepKey === "ppt-outline" && dependencyStatus("lesson-plan") === "approved") return "ready";
-    if (stepKey === "master-script" && dependencyStatus("intro-options") === "approved") {
-      return "ready";
-    }
-    return "not_ready";
-  };
   return (
     <nav aria-label="课时制作流程" className="px-2 pb-6">
       {projectSteps.map((group) => (
@@ -74,7 +40,7 @@ export function ProjectStepNavigation({
             </p>
           ) : null}
           {group.items.map((item) => {
-            const status = statusFor(item.key);
+            const status = getWorkbenchStepStatus(runtime, projectId, lessonId, item.key);
             return (
               <NavLink
                 className={({ isActive }) =>

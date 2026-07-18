@@ -19,7 +19,7 @@ import { StatusBadge } from "@/shared/ui/StatusBadge";
 const branchDefinitions = [
   {
     title: "教案",
-    detail: "十二部分动态结构",
+    detail: "完整教案正文",
     icon: FileCheck2,
     to: "lesson-plan",
     nodeKey: "lesson-plan",
@@ -145,7 +145,7 @@ export function ProjectOverviewPage() {
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[var(--sh-ink-muted)]">
             {firstLesson
-              ? "系统已完成结构、知识范围和提前讲授检查。请重点查看课堂探究环节，再决定是否通过。"
+              ? "已检查知识范围和课堂节奏。请重点查看课堂探究环节，再决定是否通过。"
               : "上传教材后，先确认教材范围和课时安排。"}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -242,7 +242,7 @@ export function ProjectOverviewPage() {
 
       <section aria-labelledby="branches-title">
         <h2 className="text-xl font-bold text-[var(--sh-ink-strong)]" id="branches-title">
-          当前成果
+          制作分支
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {branchDefinitions.map(({ detail, fallbackStatus, icon: Icon, nodeKey, title, to }) => {
@@ -250,13 +250,28 @@ export function ProjectOverviewPage() {
               ? (runtime.nodeStates[`${projectId}:${firstLesson.id}:${nodeKey}`]?.status ??
                 fallbackStatus)
               : "not_ready";
+            const ready = status !== "not_ready";
+            const targetStep = ready
+              ? to
+              : nodeKey === "ppt-outline"
+                ? "lesson-plan"
+                : nodeKey === "master-script"
+                  ? "intro-options"
+                  : to;
+            const actionLabel = ready
+              ? "打开"
+              : nodeKey === "ppt-outline"
+                ? "先确认教案"
+                : nodeKey === "master-script"
+                  ? "先选择导入方案"
+                  : "查看准备条件";
             return (
               <Link
-                className="group rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 hover:border-[var(--sh-brand-300)]"
+                className={`group rounded-[var(--sh-radius-md)] border p-5 ${ready ? "border-[var(--sh-line-subtle)] bg-white hover:border-[var(--sh-brand-300)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-warm)]"}`}
                 key={title}
                 to={
                   firstLesson
-                    ? `/app/projects/${projectId}/lessons/${firstLesson.id}/work/${to}`
+                    ? `/app/projects/${projectId}/lessons/${firstLesson.id}/work/${targetStep}`
                     : `/app/projects/${projectId}/materials`
                 }
               >
@@ -267,7 +282,7 @@ export function ProjectOverviewPage() {
                 <h3 className="mt-5 font-semibold text-[var(--sh-ink-strong)]">{title}</h3>
                 <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{detail}</p>
                 <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--sh-brand-600)]">
-                  打开
+                  {actionLabel}
                   <ArrowRight
                     aria-hidden="true"
                     className="size-4 transition-transform group-hover:translate-x-0.5"

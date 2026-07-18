@@ -80,7 +80,7 @@ export function HomePage() {
             : "xl:grid-cols-[240px_minmax(0,1fr)]",
         )}
       >
-        <CreatorRail className="sticky top-[calc(var(--sh-topbar-height)+20px)] hidden h-[calc(100vh-var(--sh-topbar-height)-40px)] xl:block" />
+        <CreatorRail className="sticky top-[calc(var(--sh-topbar-height)+20px)] hidden h-fit xl:block" />
 
         <div className="min-w-0">
           <header className="flex flex-col gap-4 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-5 py-5 shadow-[var(--sh-shadow-card)] sm:flex-row sm:items-end sm:justify-between">

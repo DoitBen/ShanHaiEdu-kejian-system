@@ -1,5 +1,5 @@
-import { LoaderCircle, Sparkles, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronDown, ChevronUp, LoaderCircle, Sparkles, X } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { CreationParameterBar } from "@/features/creation-studio/CreationParameterBar";
 import type {
   CreationSettings,
@@ -54,6 +54,7 @@ export function CreationComposer({
   stage: CreationStage;
   type: StudioType;
 }) {
+  const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
   const running = stage === "running";
   const inputLabel = stage === "draft" ? descriptionLabel : "创作要求";
   const labels = generationLabels(type, stage, config.primaryLabel);
@@ -61,7 +62,7 @@ export function CreationComposer({
     ? "本轮要求已经提交"
     : hasUnappliedChanges
       ? "有修改，重新创作后生效"
-      : "内容已自动保存";
+      : "本地草稿已保存";
 
   return (
     <section
@@ -137,7 +138,22 @@ export function CreationComposer({
           </Button>
         </div>
 
-        <div className="mt-2 flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+        <button
+          aria-expanded={mobileDetailsOpen}
+          className="mt-2 flex min-h-9 w-full items-center justify-between rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-3 text-xs font-semibold text-[var(--sh-brand-700)] sm:hidden"
+          onClick={() => setMobileDetailsOpen((value) => !value)}
+          type="button"
+        >
+          {mobileDetailsOpen ? "收起创作参数" : "调整模型、比例和画面细节"}
+          {mobileDetailsOpen ? (
+            <ChevronUp aria-hidden="true" className="size-4" />
+          ) : (
+            <ChevronDown aria-hidden="true" className="size-4" />
+          )}
+        </button>
+        <div
+          className={`${mobileDetailsOpen ? "flex" : "hidden"} mt-2 min-w-0 flex-col gap-1.5 sm:flex sm:flex-row sm:items-center sm:gap-2`}
+        >
           <div aria-label="课堂创作建议" className="flex shrink-0 gap-2 overflow-x-auto">
             {teacherPromptSuggestions[type].slice(0, 1).map((suggestion) => (
               <button

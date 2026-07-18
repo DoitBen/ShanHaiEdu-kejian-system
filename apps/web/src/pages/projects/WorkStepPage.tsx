@@ -15,6 +15,8 @@ import { RoughStoryboardStep } from "@/features/workbench/renderers/RoughStorybo
 import { VideoAssetsStep } from "@/features/workbench/renderers/VideoAssetsStep";
 import { VideoStyleStep } from "@/features/workbench/renderers/VideoStyleStep";
 import { ScenarioStateNotice } from "@/features/workbench/components/ScenarioStateNotice";
+import { getWorkbenchStepBlocker } from "@/features/workbench/lib/stepAccess";
+import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { buttonVariants } from "@/shared/ui/Button";
 
@@ -43,6 +45,7 @@ const nodeRendererRegistry: Record<string, ComponentType> = {
 export function WorkStepPage() {
   const { lessonId = "", projectId = "", stepKey = "lesson-plan" } = useParams();
   const [searchParams] = useSearchParams();
+  const runtime = useMockRuntime();
   const scenario = searchParams.get("scenario");
   const Renderer = nodeRendererRegistry[stepKey];
   if (scenario === "forbidden") {
@@ -70,6 +73,24 @@ export function WorkStepPage() {
           暂时无法打开“{stepKey}”。刷新后仍未恢复，请联系学校管理员。
         </p>
       </div>
+    );
+  }
+  const blocker = getWorkbenchStepBlocker(runtime, projectId, lessonId, stepKey);
+  if (blocker) {
+    return (
+      <EmptyState
+        action={
+          <Link
+            className={buttonVariants()}
+            to={`/app/projects/${projectId}/lessons/${lessonId}/work/${blocker.toStep}`}
+          >
+            {blocker.actionLabel}
+          </Link>
+        }
+        description="完成前一步并确认后，这项内容会自动解锁。"
+        icon={LockKeyhole}
+        title={blocker.title}
+      />
     );
   }
   return (

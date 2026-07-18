@@ -23,7 +23,7 @@ describe("TasksPage status feedback", () => {
 
     await act(() => vi.advanceTimersByTimeAsync(450));
 
-    expect(screen.getByText("任务列表已重新载入")).toBeInTheDocument();
+    expect(screen.getByText("任务状态已连接，刚刚更新")).toBeInTheDocument();
   });
 
   it("连接失败后显示错误并允许重试", async () => {

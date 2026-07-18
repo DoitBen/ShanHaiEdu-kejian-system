@@ -1,4 +1,4 @@
-import { Check, Download, RefreshCw, WandSparkles } from "lucide-react";
+import { Check, Download, PencilLine, RefreshCw, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
@@ -63,24 +63,40 @@ export function PptCoverStep() {
     <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8">
       <FocusPageHeader
         action={
-          <Button
-            disabled={approved}
-            onClick={() => {
-              saveMockDraft(
-                draftKey,
-                { selectedId },
-                { lessonId, nodeKey: "ppt-cover", projectId },
-              );
-              updateMockNodeState(projectId, lessonId, "ppt-cover", {
-                status: "approved",
-                title: "设计封面",
-              });
-            }}
-            size="lg"
-          >
-            <Check aria-hidden="true" />
-            {approved ? "封面已采用" : "采用这张封面并继续"}
-          </Button>
+          approved ? (
+            <Button
+              onClick={() => {
+                updateMockNodeState(projectId, lessonId, "ppt-cover", {
+                  status: "review_required",
+                  title: "设计封面",
+                });
+                setMessage("已进入重新选择；确认前仍保留当前封面");
+              }}
+              size="lg"
+              variant="secondary"
+            >
+              <PencilLine aria-hidden="true" />
+              重新选择封面
+            </Button>
+          ) : (
+            <Button
+              onClick={() => {
+                saveMockDraft(
+                  draftKey,
+                  { selectedId },
+                  { lessonId, nodeKey: "ppt-cover", projectId },
+                );
+                updateMockNodeState(projectId, lessonId, "ppt-cover", {
+                  status: "approved",
+                  title: "设计封面",
+                });
+              }}
+              size="lg"
+            >
+              <Check aria-hidden="true" />
+              采用这张封面并继续
+            </Button>
+          )
         }
         description="选择后，正文会继承这张封面的视觉语言，背景仍保持纯白。"
         eyebrow="当前要做：选择一张 PPT 封面"
@@ -101,6 +117,7 @@ export function PptCoverStep() {
                 aria-label={`选择${candidate.label}`}
                 aria-pressed={selectedId === candidate.id}
                 className={`w-40 shrink-0 rounded-[var(--sh-radius-sm)] border bg-white p-2 text-left lg:w-full ${selectedId === candidate.id ? "border-[var(--sh-brand-500)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)]"}`}
+                disabled={approved}
                 key={candidate.id}
                 onClick={() => {
                   selectCover(candidate.id);
@@ -118,11 +135,12 @@ export function PptCoverStep() {
         </aside>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button onClick={() => openContextDrawer("prompt")} variant="secondary">
+        <Button disabled={approved} onClick={() => openContextDrawer("prompt")} variant="secondary">
           <WandSparkles aria-hidden="true" />
           提出修改
         </Button>
         <Button
+          disabled={approved}
           onClick={() => {
             const nextId = (selectedId % candidates.length) + 1;
             selectCover(nextId);

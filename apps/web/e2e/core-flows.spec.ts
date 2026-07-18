@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { loginAsAdmin, loginAsTeacher } from "./support/auth";
+import { unlockWorkbenchStep } from "./support/runtime";
 
 const projectId = "01960000-0000-7000-8000-000000000001";
 const lessonId = "01960000-0000-7000-8000-000000000101";
@@ -127,6 +128,7 @@ test("课时和 PPT 页面排序支持键盘移动", async ({ page }) => {
   await expect(page.locator('input[aria-label="课时名称"]').first()).toHaveValue(
     "第 2 课时 · 百分数与分数、小数",
   );
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-outline");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-outline`);
   await page.getByRole("button", { name: /拖动第 2 页/ }).press("ArrowDown");
   await expect(page.locator('input[aria-label="第 2 页标题"]')).toHaveValue("百格图里的 37%");
@@ -165,7 +167,7 @@ test("任务中心可以恢复实时更新并处理局部重试", async ({ page 
   await loginAsTeacher(page);
   await page.goto("/app/tasks");
   await page.getByRole("button", { name: "重新连接" }).click();
-  await expect(page.getByText("任务列表已重新载入")).toBeVisible();
+  await expect(page.getByText("任务状态已连接，刚刚更新")).toBeVisible();
   await page.getByRole("button", { name: "等待处理" }).click();
   await page.getByRole("button", { name: "只重试失败项" }).click();
   await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();

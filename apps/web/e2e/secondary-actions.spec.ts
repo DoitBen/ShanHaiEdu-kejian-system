@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { loginAsTeacher } from "./support/auth";
+import { unlockWorkbenchStep } from "./support/runtime";
 
 async function chooseSelect(page: Page, label: string, option: string) {
   await page.getByRole("combobox", { name: label }).click();
@@ -42,6 +43,7 @@ test("创作设置、参考图和创作要求刷新后保留", async ({ page }) 
 
 test("母版剧本增加场次并刷新后保留", async ({ page }) => {
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "master-script");
   await page.goto(`${workUrl}/master-script`);
   await page.getByRole("button", { name: "增加场次" }).click();
   await page.getByRole("button", { name: "编辑" }).click();
@@ -51,10 +53,15 @@ test("母版剧本增加场次并刷新后保留", async ({ page }) => {
   await page.getByRole("button", { name: "保存修改" }).click();
   await page.reload();
   await expect(page.getByTestId("markdown-preview")).toContainText("场次 4｜回到课堂");
+  await page.getByRole("button", { name: "确认母版剧本" }).click();
+  await expect(page.getByRole("button", { name: "编辑", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "重新编辑剧本" }).click();
+  await expect(page.getByRole("button", { name: "增加场次" })).toBeVisible();
 });
 
 test("封面重新生成和下载预览均有结果", async ({ page }) => {
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-cover");
   await page.goto(`${workUrl}/ppt-cover`);
   await page.getByRole("button", { name: "重新生成" }).click();
   await expect(page.getByText("已生成并切换到新的封面候选")).toBeVisible();
@@ -62,16 +69,22 @@ test("封面重新生成和下载预览均有结果", async ({ page }) => {
   await page.getByRole("button", { name: "下载预览" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.svg$/);
+  await page.getByRole("button", { name: "采用这张封面并继续" }).click();
+  await expect(page.getByRole("button", { name: "选择百格光窗" })).toBeDisabled();
+  await page.getByRole("button", { name: "重新选择封面" }).click();
+  await expect(page.getByRole("button", { name: "选择百格光窗" })).toBeEnabled();
 });
 
 test("资产检查和最终视频重新合成进入任务中心", async ({ page }) => {
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "video-assets");
   await page.goto(`${workUrl}/video-assets`);
   await page.getByRole("button", { name: "重新检查资产清单" }).click();
   await expect(page.getByText("资产清单已重新检查")).toBeVisible();
   await page.getByRole("button", { name: "检查待生成内容" }).click();
   await expect(page.getByRole("dialog", { name: "检查结果" })).toBeVisible();
   await page.getByRole("button", { name: "关闭面板" }).click();
+  await unlockWorkbenchStep(page, projectId, lessonId, "final-video");
   await page.goto(`${workUrl}/final-video`);
   await page.getByRole("button", { name: "重新合成" }).click();
   await expect(page.getByText("重新合成任务已加入任务中心")).toBeVisible();
@@ -81,6 +94,7 @@ test("资产检查和最终视频重新合成进入任务中心", async ({ page 
 
 test("镜头候选和局部重做状态刷新后保留", async ({ page }) => {
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "fine-storyboard");
   await page.goto(`${workUrl}/fine-storyboard`);
   const candidate = page.getByRole("button", { name: "候选 2" });
   await candidate.click();

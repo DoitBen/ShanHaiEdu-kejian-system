@@ -359,7 +359,7 @@ export function NewProjectPage() {
         </section>
       </form>
       {!uploadStepVisible ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/95 p-3 shadow-[0_-8px_24px_rgb(166_139_110_/_12%)] backdrop-blur-lg lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgb(166_139_110_/_12%)] backdrop-blur-lg lg:hidden">
           <Button
             className="mx-auto flex w-full max-w-sm"
             onClick={() => uploadStepRef.current?.scrollIntoView({ block: "start" })}

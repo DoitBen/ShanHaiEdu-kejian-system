@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import axe from "axe-core";
 import { loginAsAdmin, loginAsTeacher } from "./support/auth";
+import { unlockWorkbenchStep } from "./support/runtime";
 
 const projectId = "01960000-0000-7000-8000-000000000001";
 const lessonId = "01960000-0000-7000-8000-000000000101";
@@ -194,6 +195,7 @@ test("390 课时工作台无横向溢出且用户文案纯净", async ({ page },
 test("390 封面与视频候选保持紧凑且可横向选择", async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 390 });
   await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-cover");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`);
   const coverCandidate = page.getByRole("button", { name: "选择百格光窗" });
   await expect(coverCandidate).toBeVisible();
@@ -201,6 +203,7 @@ test("390 封面与视频候选保持紧凑且可横向选择", async ({ page })
     (await coverCandidate.boundingBox())?.width ?? Number.POSITIVE_INFINITY,
   ).toBeLessThanOrEqual(160);
 
+  await unlockWorkbenchStep(page, projectId, lessonId, "video-style");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/video-style`);
   const styleCandidate = page.getByRole("button", { name: "选择纸艺微缩课堂" });
   await expect(styleCandidate).toBeVisible();
@@ -230,6 +233,7 @@ test("390 核心页面优先展示下一步与可操作内容", async ({ page })
 
   await page.goto("/app/creation/images");
   await waitForStablePage(page, "图片创作台", "画一张教学图片");
+  await page.getByRole("button", { name: "调整模型、比例和画面细节" }).click();
   const parameterBar = page.getByTestId("creation-parameter-bar");
   expect(
     await parameterBar
@@ -298,7 +302,7 @@ test("1024 教师端次级页面保持紧凑且无横向溢出", async ({ page }
       path: `/app/projects/${projectId}/delivery`,
       readyText: "交付门槛",
     },
-    { heading: "任务中心", name: "tasks-1024", path: "/app/tasks", readyText: "当前任务" },
+    { heading: "任务中心", name: "tasks-1024", path: "/app/tasks", readyText: "任务状态" },
     {
       heading: "果汁标签侦探 · 视频图片资产",
       name: "creation-batch-1024",

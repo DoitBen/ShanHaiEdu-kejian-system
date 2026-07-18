@@ -1,4 +1,13 @@
-import { Check, Image, LayoutTemplate, MoreHorizontal, Plus, Replace, Type } from "lucide-react";
+import {
+  Check,
+  Image,
+  LayoutTemplate,
+  MoreHorizontal,
+  PencilLine,
+  Plus,
+  Replace,
+  Type,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
@@ -96,19 +105,34 @@ export function PptPagesStep() {
     <div className="min-h-full px-3 py-5 md:px-5">
       <FocusPageHeader
         action={
-          <Button
-            disabled={approved}
-            onClick={() => {
-              persist({ approved: true });
-              updateMockNodeState(projectId, lessonId, "ppt-pages", {
-                status: "approved",
-                title: "制作 PPT 正文",
-              });
-            }}
-          >
-            <Check aria-hidden="true" />
-            {approved ? "整套 PPT 已确认" : "确认整套 PPT"}
-          </Button>
+          approved ? (
+            <Button
+              onClick={() => {
+                persist({ approved: false });
+                updateMockNodeState(projectId, lessonId, "ppt-pages", {
+                  status: "review_required",
+                  title: "制作 PPT 正文",
+                });
+              }}
+              variant="secondary"
+            >
+              <PencilLine aria-hidden="true" />
+              重新编辑 PPT
+            </Button>
+          ) : (
+            <Button
+              onClick={() => {
+                persist({ approved: true });
+                updateMockNodeState(projectId, lessonId, "ppt-pages", {
+                  status: "approved",
+                  title: "制作 PPT 正文",
+                });
+              }}
+            >
+              <Check aria-hidden="true" />
+              确认整套 PPT
+            </Button>
+          )
         }
         description="直接修改文字、数学图形和图片。正文页始终保持纯白背景。"
         eyebrow="当前要做：检查并修改 PPT 正文"
@@ -150,24 +174,46 @@ export function PptPagesStep() {
           ))}
         </aside>
         <section className="flex min-w-0 flex-col">
-          <div className="mb-3 flex flex-wrap items-center gap-1 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1.5">
-            <IconButton label="画布设置" onClick={() => openContextDrawer("checks")}>
+          <div className="mb-3 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <IconButton
+              disabled={approved}
+              label="画布设置"
+              onClick={() => openContextDrawer("checks")}
+            >
               <LayoutTemplate aria-hidden="true" />
             </IconButton>
-            <IconButton label="替换主视觉" onClick={() => openContextDrawer("references")}>
+            <IconButton
+              disabled={approved}
+              label="替换主视觉"
+              onClick={() => openContextDrawer("references")}
+            >
               <Image aria-hidden="true" />
             </IconButton>
-            <IconButton label="文字设置" onClick={() => openContextDrawer("prompt")}>
+            <IconButton
+              disabled={approved}
+              label="文字设置"
+              onClick={() => openContextDrawer("prompt")}
+            >
               <Type aria-hidden="true" />
             </IconButton>
-            <Button onClick={regeneratePage} size="sm" variant="quiet">
+            <Button
+              className="shrink-0"
+              disabled={approved}
+              onClick={regeneratePage}
+              size="sm"
+              variant="quiet"
+            >
               <Replace aria-hidden="true" />
               重新生成本页
             </Button>
-            <span className="ml-auto text-xs text-[var(--sh-success)]">
+            <span className="ml-auto shrink-0 text-xs text-[var(--sh-success)]">
               第 {page + 1} 页{saveState}
             </span>
-            <IconButton label="更多页面操作" onClick={() => openContextDrawer("history")}>
+            <IconButton
+              className="shrink-0"
+              label="更多页面操作"
+              onClick={() => openContextDrawer("history")}
+            >
               <MoreHorizontal aria-hidden="true" />
             </IconButton>
           </div>
@@ -178,7 +224,7 @@ export function PptPagesStep() {
                   <p className="text-sm opacity-70">六年级数学</p>
                   <h2
                     aria-label="封面标题"
-                    contentEditable
+                    contentEditable={!approved}
                     suppressContentEditableWarning
                     className="mt-3 text-4xl font-bold outline-none focus:bg-white/10"
                     onBlur={(event) => saveContent("page-0-title", event.currentTarget.textContent)}
@@ -188,7 +234,7 @@ export function PptPagesStep() {
                   </h2>
                   <p
                     aria-label="封面副标题"
-                    contentEditable
+                    contentEditable={!approved}
                     suppressContentEditableWarning
                     className="mt-4 text-base opacity-80 outline-none focus:bg-white/10"
                     onBlur={(event) =>
@@ -208,7 +254,7 @@ export function PptPagesStep() {
                   </p>
                   <h2
                     aria-label={`第 ${String(page + 1)} 页正文`}
-                    contentEditable
+                    contentEditable={!approved}
                     suppressContentEditableWarning
                     className="mt-4 max-w-[60%] text-3xl font-bold text-[var(--sh-ink-strong)] outline-none focus:bg-[var(--sh-brand-50)]"
                     onBlur={(event) =>

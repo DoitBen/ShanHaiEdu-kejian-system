@@ -1,6 +1,6 @@
 import { CheckCircle2, FileText, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
 import {
   saveMockDraft,
@@ -218,19 +218,30 @@ export function ProjectMaterialsPage() {
             ? "课时安排已批准，可以进入各课时工作台。"
             : `共 ${String(lessonItems.length)} 课时，批准后系统按课时准备教案和课堂导入方案。`}
         </p>
-        <Button
-          disabled={approved || lessonItems.length === 0 || !textbookFile}
-          onClick={() => {
-            saveMockDraft(lessonDraftKey, lessonItems, { projectId, nodeKey: "lesson-division" });
-            updateMockNodeState(projectId, null, "lesson-division", {
-              title: "安排课时",
-              status: "approved",
-            });
-            updateMockProject(projectId, { status: "active" });
-          }}
-        >
-          {approved ? "课时安排已批准" : "批准课时安排"}
-        </Button>
+        {approved && lessonItems[0] ? (
+          <Button asChild>
+            <Link to={`/app/projects/${projectId}/lessons/${lessonItems[0].id}/work/lesson-plan`}>
+              开始第 1 课时教案
+            </Link>
+          </Button>
+        ) : (
+          <Button
+            disabled={lessonItems.length === 0 || !textbookFile}
+            onClick={() => {
+              saveMockDraft(lessonDraftKey, lessonItems, {
+                projectId,
+                nodeKey: "lesson-division",
+              });
+              updateMockNodeState(projectId, null, "lesson-division", {
+                title: "安排课时",
+                status: "approved",
+              });
+              updateMockProject(projectId, { status: "active" });
+            }}
+          >
+            批准课时安排
+          </Button>
+        )}
       </div>
     </div>
   );

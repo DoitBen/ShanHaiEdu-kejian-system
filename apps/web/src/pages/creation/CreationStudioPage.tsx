@@ -166,7 +166,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
   };
   const saveStatus = {
     adopted: "已选中，保存后进入项目",
-    draft: "创作要求已保存",
+    draft: "本地草稿已保存",
     ready: "作品已完成",
     running: "正在创作",
     saved: "已保存到项目",

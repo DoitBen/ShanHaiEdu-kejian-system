@@ -311,7 +311,7 @@ export function DeliveryPage() {
             </div>
             <StatusBadge status={status} />
             <Button
-              disabled={status !== "approved"}
+              disabled={!packageReady || status !== "approved"}
               onClick={() =>
                 downloadExampleFile(
                   `${name}.说明.txt`,
@@ -322,7 +322,7 @@ export function DeliveryPage() {
               variant="secondary"
             >
               <Download aria-hidden="true" />
-              下载当前说明
+              {packageReady ? "下载文件说明" : "等待交付包"}
             </Button>
           </div>
         ))}

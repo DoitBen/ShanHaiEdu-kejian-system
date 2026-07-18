@@ -101,12 +101,12 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
           <CloudOff aria-hidden="true" className="size-5 text-[var(--sh-warning)]" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
-              {connectionRequest === "error" ? "仍然无法更新任务" : "任务列表暂时没有更新"}
+              {connectionRequest === "error" ? "仍然无法更新任务状态" : "任务状态尚未连接"}
             </p>
             <p className="mt-1 text-xs text-[var(--sh-ink-muted)]">
               {connectionRequest === "error"
                 ? "请检查网络后重试，正在制作的课堂作品不会受到影响。"
-                : "点击后重新读取当前任务，不会影响正在制作的课堂作品。"}
+                : "下方任务可以正常查看；重新连接后会继续接收最新进度。"}
             </p>
           </div>
           <Button
@@ -133,7 +133,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
       ) : isMockMode ? (
         <div className="mt-6 flex items-center gap-2 rounded-[var(--sh-radius-sm)] bg-[var(--sh-success-soft)] p-3 text-sm font-semibold text-[var(--sh-success)]">
           <CheckCircle2 aria-hidden="true" className="size-4" />
-          任务列表已重新载入
+          任务状态已连接，刚刚更新
         </div>
       ) : (
         <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-3 text-sm text-[var(--sh-ink-muted)]">

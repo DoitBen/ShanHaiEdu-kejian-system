@@ -3,7 +3,12 @@ import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PptPagesStep } from "@/features/workbench/renderers/PptPagesStep";
-import { getMockDraft, resetMockRuntime } from "@/shared/api/mocks/runtime";
+import {
+  getMockDraft,
+  resetMockRuntime,
+  saveMockDraft,
+  updateMockNodeState,
+} from "@/shared/api/mocks/runtime";
 
 type PptPagesDraft = { regeneratedPages?: number[] };
 const draftKey = "project:project-a:lesson:lesson-a:ppt-pages";
@@ -50,5 +55,23 @@ describe("PptPagesStep delayed regeneration", () => {
     await act(() => vi.advanceTimersByTimeAsync(500));
 
     expect(getMockDraft<PptPagesDraft>(draftKey)).toBeUndefined();
+  });
+
+  it("确认后的 PPT 默认锁定，明确重新编辑后才开放内容", () => {
+    saveMockDraft(
+      draftKey,
+      { approved: true, content: {}, page: 0, regeneratedPages: [] },
+      { lessonId: "lesson-a", nodeKey: "ppt-pages", projectId: "project-a" },
+    );
+    updateMockNodeState("project-a", "lesson-a", "ppt-pages", {
+      status: "approved",
+      title: "制作 PPT 正文",
+    });
+
+    const { container } = renderStep();
+
+    expect(container.querySelector('[contenteditable="true"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "重新编辑 PPT" }));
+    expect(container.querySelector('[contenteditable="true"]')).not.toBeNull();
   });
 });

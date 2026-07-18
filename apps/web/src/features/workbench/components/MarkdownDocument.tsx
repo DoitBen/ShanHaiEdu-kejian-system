@@ -40,7 +40,11 @@ export function MarkdownDocument({
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[var(--sh-ink-strong)]">{title}</p>
             <p className="text-xs text-[var(--sh-ink-muted)]">
-              {dirty ? "有修改尚未保存" : "内容已保存，可继续阅读或编辑"}
+              {readOnly
+                ? "内容已确认；重新编辑前保持锁定"
+                : dirty
+                  ? "有修改尚未保存"
+                  : "内容已保存，可继续阅读或编辑"}
             </p>
           </div>
         </div>
@@ -63,6 +67,7 @@ export function MarkdownDocument({
             <button
               aria-pressed={mode === "edit"}
               className={`inline-flex min-h-9 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium ${mode === "edit" ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)]"}`}
+              disabled={readOnly}
               onClick={() => onModeChange("edit")}
               type="button"
             >

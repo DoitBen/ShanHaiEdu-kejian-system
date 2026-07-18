@@ -17,7 +17,7 @@ export function CreationSetupPanel({
   const itemLabel = type === "image" ? "张" : type === "video" ? "段" : "套";
   const visualWidth =
     type === "image"
-      ? "max-w-[280px] sm:w-[clamp(280px,calc(100vh-520px),360px)] sm:max-w-none"
+      ? "max-w-[200px] sm:w-[clamp(280px,calc(100vh-520px),360px)] sm:max-w-none"
       : "max-w-[620px]";
 
   return (
