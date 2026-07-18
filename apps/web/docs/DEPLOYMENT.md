@@ -34,6 +34,7 @@ VITE_RELEASE_VERSION=<发布标识>
 - 所有前端路由回退到 `index.html`；
 - `/api/v2` 和 SSE 端点反向代理到后端；
 - Cookie 保持 `Secure`、`HttpOnly` 和适当的 `SameSite`；
+- 服务端认证 bootstrap 必须提供 CSRF token，并由前端以内存读取器注入 `X-CSRF-Token`；未完成该合同前不得开放 Cookie 写操作；
 - 静态哈希资源设置长期缓存，`index.html` 不使用长期不可变缓存；
 - 保留上一版静态产物和发布标识，以便快速回滚。
 

@@ -1,5 +1,6 @@
 import { ArrowLeft, Boxes, FileClock, Gauge, KeyRound, Network, Users, Waves } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/shared/lib/cn";
 
 const adminNav = [
@@ -12,6 +13,15 @@ const adminNav = [
 ];
 
 export function AdminLayout() {
+  const location = useLocation();
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    mobileNavRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen bg-[var(--sh-surface-canvas)]">
       <header className="sticky top-0 z-30 flex h-[var(--sh-topbar-height)] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/92 px-4 backdrop-blur-[10px] md:px-6">
@@ -52,22 +62,31 @@ export function AdminLayout() {
           </nav>
         </aside>
         <main className="min-w-0">
-          <div className="flex gap-1 overflow-x-auto border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] px-3 md:hidden">
-            {adminNav.map(({ label, to }) => (
-              <NavLink
-                className={({ isActive }) =>
-                  cn(
-                    "shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-[var(--sh-ink-muted)]",
-                    isActive &&
-                      "border-[var(--sh-brand-500)] font-semibold text-[var(--sh-brand-700)]",
-                  )
-                }
-                key={to}
-                to={to}
-              >
-                {label}
-              </NavLink>
-            ))}
+          <div className="relative border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)] md:hidden">
+            <div
+              className="flex gap-1 overflow-x-auto px-3 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              ref={mobileNavRef}
+            >
+              {adminNav.map(({ label, to }) => (
+                <NavLink
+                  className={({ isActive }) =>
+                    cn(
+                      "shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-medium text-[var(--sh-ink-muted)]",
+                      isActive &&
+                        "border-[var(--sh-brand-500)] font-semibold text-[var(--sh-brand-700)]",
+                    )
+                  }
+                  key={to}
+                  to={to}
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--sh-surface-elevated)] via-[var(--sh-surface-elevated)]/90 to-transparent"
+            />
           </div>
           <Outlet />
         </main>

@@ -33,6 +33,18 @@ type RequestOptions = Omit<RequestInit, "body"> & {
   etag?: string;
 };
 
+type CsrfTokenProvider = () => string | null | undefined;
+
+let csrfTokenProvider: CsrfTokenProvider | null = null;
+
+/**
+ * Installs the token reader supplied by the real authentication bootstrap.
+ * The API client never fetches, persists, or guesses a CSRF token itself.
+ */
+export function configureCsrfTokenProvider(provider: CsrfTokenProvider | null) {
+  csrfTokenProvider = provider;
+}
+
 export type ApiResponse<T> = {
   body: T;
   etag?: string;
@@ -61,6 +73,31 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
   );
 }
 
+function isApiSuccessBody(value: unknown): value is { data: unknown; request_id: string } {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    Object.hasOwn(value, "data") &&
+    typeof (value as { request_id?: unknown }).request_id === "string"
+  );
+}
+
+function invalidResponseError(response: Response) {
+  return new ApiError({
+    error: {
+      code: "INVALID_API_RESPONSE",
+      message: "服务返回了无法读取的内容，请稍后重试",
+      retryable: true,
+    },
+    request_id: response.headers.get("X-Request-ID") ?? "unknown",
+  });
+}
+
+function isWriteMethod(method: string | undefined) {
+  const normalized = (method ?? "GET").toUpperCase();
+  return normalized !== "GET" && normalized !== "HEAD" && normalized !== "OPTIONS";
+}
+
 async function readJson<T>(response: Response): Promise<T | undefined> {
   const text = await response.text();
   if (!text.trim()) return undefined;
@@ -82,28 +119,38 @@ export async function apiRequestWithResponse<T>(
   if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
   else if (idempotent) headers.set("Idempotency-Key", crypto.randomUUID());
   if (etag) headers.set("If-Match", etag);
+  if (isWriteMethod(requestInit.method) && !headers.has("X-CSRF-Token")) {
+    const csrfToken = csrfTokenProvider?.()?.trim();
+    if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
+  }
 
-  const response = await fetch(`${apiConfig.baseUrl}${path}`, {
-    ...requestInit,
-    body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
-    credentials: "include",
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${apiConfig.baseUrl}${path}`, {
+      ...requestInit,
+      body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
+      credentials: "include",
+      headers,
+    });
+  } catch (reason) {
+    if (reason instanceof DOMException && reason.name === "AbortError") throw reason;
+    throw new ApiError({
+      error: {
+        code: "NETWORK_ERROR",
+        message: "网络连接失败，请检查网络后重试",
+        retryable: true,
+      },
+      request_id: "unknown",
+    });
+  }
 
   if (!response.ok) {
     const body = await readJson<unknown>(response);
     throw new ApiError(isApiErrorBody(body) ? body : fallbackError(response));
   }
   const body = response.status === 204 ? (undefined as T) : await readJson<T>(response);
-  if (response.status !== 204 && body === undefined) {
-    throw new ApiError({
-      error: {
-        code: "INVALID_API_RESPONSE",
-        message: "服务返回了无法读取的内容，请稍后重试",
-        retryable: true,
-      },
-      request_id: response.headers.get("X-Request-ID") ?? "unknown",
-    });
+  if (response.status !== 204 && (body === undefined || !isApiSuccessBody(body))) {
+    throw invalidResponseError(response);
   }
   return { body: body as T, etag: response.headers.get("ETag") ?? undefined };
 }

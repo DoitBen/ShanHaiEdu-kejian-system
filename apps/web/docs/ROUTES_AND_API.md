@@ -75,4 +75,11 @@
 
 教材上传流程要求“创建上传会话 → 直传对象存储 → 确认”，但当前 OpenAPI 尚未声明上传会话和确认端点。真实模式不得把本地文件选择视为上传完成；补齐合同后再接入该闭环。
 
+## Mock 与真实模式边界
+
+- `mock` 只用于本地演示、组件状态和自动化测试；生产构建不注册 MSW，Mock session 也不能作为真实权限来源。
+- `real` 当前只启用上表中标记“真实接口已接入”的合同能力。登录、上传、工作流、生成与保存回项目在合同补齐前必须显示不可用状态，不回退到 Mock 假成功。
+- Cookie 写请求由真实认证 bootstrap 通过 `configureCsrfTokenProvider` 注入服务端签发的 `X-CSRF-Token`。客户端不保存令牌、不推测获取端点；服务端必须在认证合同中提供安全的签发/刷新方式。
+- 项目 SSE 使用 Fetch 流传输，以便按 OpenAPI 发送 `Last-Event-ID` 请求头；连接错误只触发节流后的 REST 快照刷新。
+
 组件不拼接 URL；请求通过 `shared/api/client.ts`，DTO 经 feature mapper 转为视图模型。

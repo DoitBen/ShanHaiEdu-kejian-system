@@ -1,6 +1,13 @@
-import { CheckCircle2, CloudOff, PauseCircle, RefreshCw, RotateCcw } from "lucide-react";
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import {
+  CheckCircle2,
+  CloudOff,
+  LoaderCircle,
+  PauseCircle,
+  RefreshCw,
+  RotateCcw,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
 import { saveMockDraft, updateMockTask, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { apiConfig } from "@/shared/api/config";
@@ -26,8 +33,11 @@ function taskTime(updatedAt: string) {
 
 export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
   const { projectId: routeProjectId } = useParams();
+  const [searchParams] = useSearchParams();
   const runtime = useMockRuntime();
   const [filter, setFilter] = useState("all");
+  const [connectionRequest, setConnectionRequest] = useState<"idle" | "pending" | "error">("idle");
+  const reconnectTimer = useRef<number | null>(null);
   const connectionKey = projectOnly
     ? `project:${routeProjectId ?? ""}:events-connected`
     : "tasks:events-connected";
@@ -47,6 +57,29 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
     if (filter === "running") return task.status === "running" || task.status === "paused";
     return actionStatuses.has(task.status);
   });
+  useEffect(
+    () => () => {
+      if (reconnectTimer.current !== null) window.clearTimeout(reconnectTimer.current);
+    },
+    [],
+  );
+  const reconnect = () => {
+    if (reconnectTimer.current !== null) window.clearTimeout(reconnectTimer.current);
+    setConnectionRequest("pending");
+    reconnectTimer.current = window.setTimeout(() => {
+      reconnectTimer.current = null;
+      if (searchParams.get("scenario") === "connection_error") {
+        setConnectionRequest("error");
+        return;
+      }
+      saveMockDraft(
+        connectionKey,
+        { checkedAt: new Date().toISOString(), status: "connected" },
+        { projectId: projectOnly ? routeProjectId : undefined },
+      );
+      setConnectionRequest("idle");
+    }, 450);
+  };
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8">
@@ -61,31 +94,40 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
         title={projectOnly ? "项目任务" : "任务中心"}
       />
       {isMockMode && !connected ? (
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4">
+        <div
+          className="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4"
+          role={connectionRequest === "error" ? "alert" : undefined}
+        >
           <CloudOff aria-hidden="true" className="size-5 text-[var(--sh-warning)]" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">
-              任务列表暂时没有更新
+              {connectionRequest === "error" ? "仍然无法更新任务" : "任务列表暂时没有更新"}
             </p>
             <p className="mt-1 text-xs text-[var(--sh-ink-muted)]">
-              点击后重新读取当前任务，不会影响正在制作的课堂作品。
+              {connectionRequest === "error"
+                ? "请检查网络后重试，正在制作的课堂作品不会受到影响。"
+                : "点击后重新读取当前任务，不会影响正在制作的课堂作品。"}
             </p>
           </div>
           <Button
-            onClick={() =>
-              saveMockDraft(
-                connectionKey,
-                { checkedAt: new Date().toISOString(), status: "connected" },
-                {
-                  projectId: projectOnly ? routeProjectId : undefined,
-                },
-              )
-            }
+            disabled={connectionRequest === "pending"}
+            onClick={reconnect}
             size="sm"
             variant="secondary"
           >
-            <RefreshCw aria-hidden="true" />
-            重新连接
+            {connectionRequest === "pending" ? (
+              <LoaderCircle
+                aria-hidden="true"
+                className="animate-spin motion-reduce:animate-none"
+              />
+            ) : (
+              <RefreshCw aria-hidden="true" />
+            )}
+            {connectionRequest === "pending"
+              ? "正在重新连接"
+              : connectionRequest === "error"
+                ? "重试连接"
+                : "重新连接"}
           </Button>
         </div>
       ) : isMockMode ? (
@@ -143,7 +185,14 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
                 <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{task.detail}</p>
                 {task.status === "running" || task.status === "paused" ? (
                   <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3">
-                    <span className="h-1.5 overflow-hidden rounded-full bg-[var(--sh-line-subtle)]">
+                    <span
+                      aria-label={`${task.title}进度`}
+                      aria-valuemax={100}
+                      aria-valuemin={0}
+                      aria-valuenow={task.progress}
+                      className="h-1.5 overflow-hidden rounded-full bg-[var(--sh-line-subtle)]"
+                      role="progressbar"
+                    >
                       <span
                         className="block h-full rounded-full bg-[var(--sh-brand-500)]"
                         style={{ width: `${String(task.progress)}%` }}

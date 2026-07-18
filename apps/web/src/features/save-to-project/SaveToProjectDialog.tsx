@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { AlertTriangle, Check, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   createMockSaveConflict,
   resolveMockSaveConflict,
@@ -28,6 +28,7 @@ type SaveToProjectDialogProps = {
   onOpenChange: (open: boolean) => void;
   onSaved: (result: MockSavedResult) => void;
   result: SaveResultDescriptor;
+  returnFocusRef?: RefObject<HTMLElement | null>;
   sourceProjectId?: string;
 };
 
@@ -42,6 +43,7 @@ export function SaveToProjectDialog({
   onSaved,
   open,
   result,
+  returnFocusRef,
   sourceProjectId,
 }: SaveToProjectDialogProps) {
   const runtime = useMockRuntime();
@@ -50,6 +52,7 @@ export function SaveToProjectDialog({
   const [slotKey, setSlotKey] = useState("ppt.page-3.hero");
   const [conflictId, setConflictId] = useState<string | null>(null);
   const [replaceMode, setReplaceMode] = useState<"replace" | "append">("replace");
+  const returnFocusElement = useRef<HTMLElement | null>(null);
   const conflict = conflictId
     ? runtime.saveConflicts.find((item) => item.id === conflictId && item.status === "open")
     : undefined;
@@ -116,7 +119,18 @@ export function SaveToProjectDialog({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30 backdrop-blur-[1px]" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-floating)]">
+        <Dialog.Content
+          className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--sh-radius-md)] bg-white p-6 shadow-[var(--sh-shadow-floating)]"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            (returnFocusRef?.current ?? returnFocusElement.current)?.focus();
+          }}
+          onEscapeKeyDown={() => onOpenChange(false)}
+          onOpenAutoFocus={() => {
+            returnFocusElement.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+        >
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-xl font-bold text-[var(--sh-ink-strong)]">

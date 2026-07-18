@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
-import type { ContractWorkflowStatus } from "@/entities/workflow/model";
+import type { ContractWorkflowStatus, WorkflowStatus } from "@/entities/workflow/model";
 import { saveMockDraft, type MockRuntimeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { listMockSavedResults } from "@/shared/api/mocks/savedResults";
 import { demoProjectId, lessons } from "@/shared/data/mockData";
@@ -27,7 +27,7 @@ export type DeliveryRequirement = {
   label: string;
   lessonTitle: string;
   revision: number;
-  status: ContractWorkflowStatus;
+  status: WorkflowStatus;
 };
 
 const disabledBranchStatuses = new Set<ContractWorkflowStatus>(["disabled", "skipped"]);

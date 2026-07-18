@@ -78,7 +78,7 @@ export function createMockRuntimeStore(options: MockRuntimeStoreOptions = {}): M
   let state = readMockRuntimeState(storage, storageKey, seed);
 
   const setState = (updater: StateUpdater) => {
-    const nextState = cloneMockRuntimeValue(updater(cloneMockRuntimeValue(state)));
+    const nextState = updater(state);
     persistMockRuntimeState(storage, storageKey, nextState);
     state = nextState;
     listeners.forEach((listener) => listener());
@@ -383,10 +383,9 @@ export function resolveMockSaveConflict(
 }
 
 export function useMockRuntime<T = MockRuntimeState>(selector?: (state: MockRuntimeState) => T) {
-  const state = useSyncExternalStore(
+  return useSyncExternalStore(
     mockRuntime.subscribe,
-    mockRuntime.getState,
-    mockRuntime.getState,
+    () => (selector ? selector(mockRuntime.getState()) : (mockRuntime.getState() as T)),
+    () => (selector ? selector(mockRuntime.getState()) : (mockRuntime.getState() as T)),
   );
-  return selector ? selector(state) : (state as T);
 }

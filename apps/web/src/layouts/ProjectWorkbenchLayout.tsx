@@ -8,7 +8,7 @@ import {
   PanelLeftOpen,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Outlet, useParams } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
 import { saveMockDraft, updateMockProject, useMockRuntime } from "@/shared/api/mocks/runtime";
@@ -25,6 +25,7 @@ export function ProjectWorkbenchLayout() {
   const { lessonId = "", projectId = "" } = useParams();
   const { sidebarCollapsed, toggleSidebar } = useWorkbenchUi();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileFlowTriggerRef = useRef<HTMLButtonElement>(null);
   const runtime = useMockRuntime();
   const project = runtime.projects.find((item) => item.id === projectId);
   const savedLessons = runtime.drafts[`project:${projectId}:lessons`]?.value;
@@ -81,7 +82,12 @@ export function ProjectWorkbenchLayout() {
         >
           <CirclePause aria-hidden="true" />
         </IconButton>
-        <IconButton className="md:hidden" label="打开课时流程" onClick={() => setMobileOpen(true)}>
+        <IconButton
+          className="md:hidden"
+          label="打开课时流程"
+          onClick={() => setMobileOpen(true)}
+          ref={mobileFlowTriggerRef}
+        >
           <Menu aria-hidden="true" />
         </IconButton>
       </header>
@@ -114,7 +120,14 @@ export function ProjectWorkbenchLayout() {
       <Dialog.Root onOpenChange={setMobileOpen} open={mobileOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--sh-surface-inverse)]/30" />
-          <Dialog.Content className="fixed inset-y-0 left-0 z-50 w-[min(86vw,320px)] overflow-y-auto bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-modal)] md:hidden">
+          <Dialog.Content
+            className="fixed inset-y-0 left-0 z-50 w-[min(86vw,320px)] overflow-y-auto bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-modal)] md:hidden"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              mobileFlowTriggerRef.current?.focus();
+            }}
+            onEscapeKeyDown={() => setMobileOpen(false)}
+          >
             <div className="mb-3 flex min-h-12 items-center justify-between px-2">
               <Dialog.Title className="font-semibold text-[var(--sh-ink-strong)]">
                 课时制作流程

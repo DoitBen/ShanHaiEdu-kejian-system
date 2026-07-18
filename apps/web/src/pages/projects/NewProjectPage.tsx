@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileText, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -28,6 +28,8 @@ export function NewProjectPage() {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
+  const [uploadStepVisible, setUploadStepVisible] = useState(false);
+  const uploadStepRef = useRef<HTMLElement>(null);
   const createIntentKey = useRef(crypto.randomUUID());
   const createIntentFingerprint = useRef("");
   const createProjectMutation = useMutation({ mutationFn: createProject });
@@ -44,6 +46,16 @@ export function NewProjectPage() {
       textbookEdition: "人教版",
     },
   });
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window) || !uploadStepRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setUploadStepVisible(entry?.isIntersecting ?? false),
+      { threshold: 0.25 },
+    );
+    observer.observe(uploadStepRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const submit = handleSubmit(async (values) => {
     if (!file) {
@@ -110,12 +122,24 @@ export function NewProjectPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-6 md:px-8">
+    <div className="mx-auto max-w-5xl px-5 pb-24 pt-6 md:px-8 lg:pb-6">
       <FocusPageHeader
         description="上传一个小知识点的教材 PDF，系统会先检查文件和范围，再安排课时。"
         eyebrow="新项目"
         title="从教材开始一套课堂作品"
       />
+
+      <ol
+        aria-label="创建项目步骤"
+        className="mt-5 grid grid-cols-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-white p-1 lg:hidden"
+      >
+        <li className="rounded-lg bg-[var(--sh-surface-soft)] px-3 py-2 text-xs font-semibold text-[var(--sh-brand-700)]">
+          1&nbsp; 填写项目信息
+        </li>
+        <li className="px-3 py-2 text-xs font-medium text-[var(--sh-ink-muted)]">
+          2&nbsp; 上传教材
+        </li>
+      </ol>
 
       {createProjectMutation.isError ? (
         <div className="mt-6 rounded-[var(--sh-radius-sm)] bg-[var(--sh-danger-soft)] p-4 text-sm text-[var(--sh-danger)]">
@@ -239,7 +263,11 @@ export function NewProjectPage() {
           </fieldset>
         </section>
 
-        <section className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6">
+        <section
+          className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 md:p-6"
+          id="textbook-upload-step"
+          ref={uploadStepRef}
+        >
           <h2 className="text-lg font-semibold text-[var(--sh-ink-strong)]">教材文件</h2>
           <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">
             支持 PDF，建议只包含当前知识点的相关页。
@@ -319,6 +347,16 @@ export function NewProjectPage() {
           </p>
         </section>
       </form>
+      {!uploadStepVisible ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/95 p-3 shadow-[0_-8px_24px_rgb(166_139_110_/_12%)] backdrop-blur-lg lg:hidden">
+          <Button
+            className="mx-auto flex w-full max-w-sm"
+            onClick={() => uploadStepRef.current?.scrollIntoView({ block: "start" })}
+          >
+            下一步：上传教材
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

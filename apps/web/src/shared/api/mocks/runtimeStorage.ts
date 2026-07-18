@@ -1,3 +1,4 @@
+import { parseWorkflowStatus } from "@/entities/workflow/model";
 import type { MockRuntimeState } from "@/shared/api/mocks/runtimeTypes";
 
 export class MockRuntimeStorageError extends Error {
@@ -80,13 +81,29 @@ function isRuntimeState(value: unknown): value is MockRuntimeState {
   );
 }
 
+function normalizeRuntimeState(state: MockRuntimeState): MockRuntimeState {
+  return {
+    ...state,
+    nodeStates: Object.fromEntries(
+      Object.entries(state.nodeStates).map(([key, node]) => [
+        key,
+        { ...node, status: parseWorkflowStatus(node.status) },
+      ]),
+    ),
+    tasks: state.tasks.map((task) => ({
+      ...task,
+      status: parseWorkflowStatus(task.status),
+    })),
+  };
+}
+
 export function readMockRuntimeState(storage: Storage | null, key: string, seed: MockRuntimeState) {
   if (!storage) return cloneMockRuntimeValue(seed);
   try {
     const raw = storage.getItem(key);
     if (!raw) return cloneMockRuntimeValue(seed);
     const parsed: unknown = JSON.parse(raw);
-    return isRuntimeState(parsed) ? parsed : cloneMockRuntimeValue(seed);
+    return isRuntimeState(parsed) ? normalizeRuntimeState(parsed) : cloneMockRuntimeValue(seed);
   } catch {
     return cloneMockRuntimeValue(seed);
   }

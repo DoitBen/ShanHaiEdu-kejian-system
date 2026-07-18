@@ -244,22 +244,28 @@ export function ProjectResultsPage() {
         description="这里只展示已保存到项目的当前作品和历史版本；未采用候选不会出现。"
         title="素材与成果"
       />
-      <section className="mt-7 grid gap-4 md:grid-cols-3">
+      <section
+        className="mt-5 grid grid-cols-3 gap-2 md:mt-7 md:gap-4"
+        data-testid="results-summary"
+      >
         {resultCards.map(({ detail, icon: Icon, status, title }) => (
           <article
-            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5"
+            className="min-w-0 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-3 md:p-5"
             key={title}
           >
-            <div className="flex items-start justify-between gap-3">
-              <span className="grid size-11 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
-                <Icon aria-hidden="true" className="size-5" />
+            <div className="flex flex-col items-start gap-2 md:flex-row md:justify-between md:gap-3">
+              <span className="grid size-8 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)] md:size-11">
+                <Icon aria-hidden="true" className="size-4 md:size-5" />
               </span>
               <StatusBadge status={status} />
             </div>
-            <h2 className="mt-5 text-lg font-semibold text-[var(--sh-ink-strong)]">{title}</h2>
-            <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">{detail}</p>
+            <h2 className="mt-2 min-h-10 text-sm font-semibold leading-5 text-[var(--sh-ink-strong)] md:mt-5 md:min-h-0 md:text-lg md:leading-7">
+              {title}
+            </h2>
+            <p className="mt-1 hidden text-sm text-[var(--sh-ink-muted)] md:block">{detail}</p>
             <Button
-              className="mt-5"
+              aria-label="查看当前成果"
+              className="mt-2 w-full px-2 md:mt-5 md:w-auto md:px-3"
               onClick={() => {
                 const targetType =
                   title === "PPT" ? "ppt_page" : title === "课堂导入视频" ? "video" : "document";
@@ -270,12 +276,13 @@ export function ProjectResultsPage() {
               size="sm"
               variant="secondary"
             >
-              查看当前成果
+              <span className="md:hidden">查看</span>
+              <span className="hidden md:inline">查看当前成果</span>
             </Button>
           </article>
         ))}
       </section>
-      <section className="mt-9">
+      <section className="mt-6 md:mt-9">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-[var(--sh-ink-strong)]">项目素材</h2>
@@ -295,7 +302,7 @@ export function ProjectResultsPage() {
         </div>
         <div
           aria-label="素材类型"
-          className="mt-4 flex gap-1 overflow-x-auto border-b border-[var(--sh-line-subtle)]"
+          className="mt-3 flex gap-1 overflow-x-auto border-b border-[var(--sh-line-subtle)] md:mt-4"
           role="group"
         >
           {filters.map((item) => (
@@ -311,7 +318,7 @@ export function ProjectResultsPage() {
             </button>
           ))}
         </div>
-        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
           <div className="order-2 grid content-start gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-2">
             {otherVisible.map((asset) => {
               const Preview = artifactPreviewRegistry[asset.type];
@@ -342,7 +349,10 @@ export function ProjectResultsPage() {
             ) : null}
           </div>
           {selected ? (
-            <aside className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-5 lg:order-2 lg:sticky lg:top-20">
+            <aside
+              className="order-1 h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-white p-4 lg:order-2 lg:sticky lg:top-20 lg:p-5"
+              data-testid="current-result-summary"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold text-[var(--sh-brand-600)]">当前采用版本</p>
@@ -358,10 +368,10 @@ export function ProjectResultsPage() {
                   <MoreHorizontal aria-hidden="true" />
                 </IconButton>
               </div>
-              <div className="mt-4">
+              <div className="mt-4 hidden lg:block">
                 <SelectedPreview />
               </div>
-              <dl className="mt-5 space-y-3 text-sm">
+              <dl className="mt-5 hidden space-y-3 text-sm lg:block">
                 <div>
                   <dt className="text-xs text-[var(--sh-ink-muted)]">使用位置</dt>
                   <dd className="mt-1 text-[var(--sh-ink-strong)]">{selected.use}</dd>
@@ -373,12 +383,20 @@ export function ProjectResultsPage() {
                   </dd>
                 </div>
               </dl>
-              <div className="mt-5 grid gap-2">
-                <Button onClick={replaceSelected}>
+              <div className="mt-3 flex gap-2 lg:mt-5 lg:grid">
+                <Button
+                  aria-label="替换当前版本"
+                  className="min-w-0 flex-1 px-2 lg:w-full"
+                  onClick={replaceSelected}
+                  size="sm"
+                >
                   <Replace aria-hidden="true" />
-                  替换当前版本
+                  <span className="lg:hidden">替换</span>
+                  <span className="hidden lg:inline">替换当前版本</span>
                 </Button>
                 <Button
+                  aria-label="下载作品说明"
+                  className="min-w-0 flex-1 px-2 lg:w-full"
                   onClick={() => {
                     downloadExampleFile(
                       `${selected.title}_成果说明.txt`,
@@ -386,14 +404,23 @@ export function ProjectResultsPage() {
                     );
                     setMessage(`已下载“${selected.title}”的成果说明`);
                   }}
+                  size="sm"
                   variant="secondary"
                 >
                   <Download aria-hidden="true" />
-                  下载作品说明
+                  <span className="lg:hidden">下载</span>
+                  <span className="hidden lg:inline">下载作品说明</span>
                 </Button>
-                <Button onClick={() => setHistoryOpen((open) => !open)} variant="quiet">
+                <Button
+                  aria-label="查看历史版本"
+                  className="min-w-0 flex-1 px-2 lg:w-full"
+                  onClick={() => setHistoryOpen((open) => !open)}
+                  size="sm"
+                  variant="quiet"
+                >
                   <History aria-hidden="true" />
-                  查看历史版本
+                  <span className="lg:hidden">历史</span>
+                  <span className="hidden lg:inline">查看历史版本</span>
                 </Button>
               </div>
               {historyOpen ? (

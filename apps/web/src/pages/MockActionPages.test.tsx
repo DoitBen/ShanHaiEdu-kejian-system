@@ -107,6 +107,41 @@ describe("管理端 Mock 操作", () => {
     expect(screen.queryByText("lin.teacher@example.edu")).not.toBeInTheDocument();
   });
 
+  it("取消添加成员不会写入，确认后才保存完整成员信息", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <TooltipProvider>
+        <AdminUsersPage />
+      </TooltipProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "添加成员" }));
+    expect(screen.getByRole("dialog", { name: "添加成员" })).toBeInTheDocument();
+    await user.type(screen.getByLabelText("姓名"), "赵老师");
+    await user.type(screen.getByLabelText("账号"), "zhao@example.edu");
+    await user.click(screen.getByRole("button", { name: "取消" }));
+    expect(screen.queryByText("赵老师")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "添加成员" }));
+    await user.type(screen.getByLabelText("姓名"), "赵老师");
+    await user.type(screen.getByLabelText("账号"), "zhao@example.edu");
+    await chooseSelect("角色", "内容管理员");
+    await chooseSelect("权限范围", "内容中心");
+    await user.click(screen.getByRole("button", { name: "确认添加" }));
+    expect(screen.getByText("赵老师已加入")).toBeInTheDocument();
+
+    unmount();
+    render(
+      <TooltipProvider>
+        <AdminUsersPage />
+      </TooltipProvider>,
+    );
+    const row = screen.getByText("赵老师").closest("tr");
+    if (!row) throw new Error("缺少新成员行");
+    expect(within(row).getByText("zhao@example.edu")).toBeInTheDocument();
+    expect(within(row).getByText("内容管理员")).toBeInTheDocument();
+    expect(within(row).getByText("内容中心")).toBeInTheDocument();
+  });
+
   it("费用页重试创建统一任务并在重新挂载后恢复", () => {
     const { unmount } = render(<AdminUsagePage />);
     fireEvent.click(first(screen.getAllByRole("button", { name: "查看并重试" })));

@@ -1,5 +1,5 @@
 import { Check, Image, LayoutTemplate, MoreHorizontal, Plus, Replace, Type } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
@@ -50,7 +50,15 @@ export function PptPagesStep() {
   const regeneratedPages = Array.isArray(stored?.regeneratedPages) ? stored.regeneratedPages : [];
   const [mobilePagesOpen, setMobilePagesOpen] = useState(false);
   const [saveState, setSaveState] = useState("已保存");
+  const regenerationTimers = useRef(new Set<number>());
   const { openContextDrawer } = useWorkbenchUi();
+  useEffect(
+    () => () => {
+      regenerationTimers.current.forEach((timer) => window.clearTimeout(timer));
+      regenerationTimers.current.clear();
+    },
+    [],
+  );
   const persist = (patch: Partial<SavedPptPages>) => {
     const latest = getMockDraft<Partial<SavedPptPages>>(draftKey)?.value;
     return saveMockDraft(
@@ -74,10 +82,14 @@ export function PptPagesStep() {
   const regeneratePage = () => {
     const currentPage = page;
     setSaveState("正在重新生成");
-    window.setTimeout(() => {
-      persist({ regeneratedPages: [...new Set([...regeneratedPages, currentPage])] });
+    const timer = window.setTimeout(() => {
+      regenerationTimers.current.delete(timer);
+      const latestRegeneratedPages =
+        getMockDraft<Partial<SavedPptPages>>(draftKey)?.value.regeneratedPages ?? [];
+      persist({ regeneratedPages: [...new Set([...latestRegeneratedPages, currentPage])] });
       setSaveState("已重新生成并保存");
     }, 500);
+    regenerationTimers.current.add(timer);
   };
   return (
     <div className="min-h-full px-3 py-5 md:px-5">

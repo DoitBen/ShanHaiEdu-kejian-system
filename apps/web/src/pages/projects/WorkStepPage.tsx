@@ -41,7 +41,7 @@ const nodeRendererRegistry: Record<string, ComponentType> = {
 };
 
 export function WorkStepPage() {
-  const { projectId = "", stepKey = "lesson-plan" } = useParams();
+  const { lessonId = "", projectId = "", stepKey = "lesson-plan" } = useParams();
   const [searchParams] = useSearchParams();
   const scenario = searchParams.get("scenario");
   const Renderer = nodeRendererRegistry[stepKey];
@@ -75,7 +75,7 @@ export function WorkStepPage() {
   return (
     <>
       <ScenarioStateNotice scenario={scenario} />
-      <Renderer />
+      <Renderer key={`${projectId}:${lessonId}:${stepKey}`} />
     </>
   );
 }

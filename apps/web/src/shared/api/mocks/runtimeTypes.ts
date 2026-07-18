@@ -1,4 +1,4 @@
-import type { ContractWorkflowStatus } from "@/entities/workflow/model";
+import type { WorkflowStatus } from "@/entities/workflow/model";
 
 export type MockRole = "teacher" | "admin";
 export type MockAutomationMode = "manual" | "assisted" | "automatic";
@@ -33,7 +33,7 @@ export type MockNodeState = {
   lesson_id: string | null;
   node_key: string;
   title: string;
-  status: ContractWorkflowStatus;
+  status: WorkflowStatus;
   revision: number;
   updated_at: string;
   stale_reason: { summary: string } | null;
@@ -46,7 +46,7 @@ export type MockTask = {
   title: string;
   detail: string;
   stage: string;
-  status: ContractWorkflowStatus;
+  status: WorkflowStatus;
   progress: number;
   retry_count: number;
   updated_at: string;

@@ -1,5 +1,6 @@
 import { ChevronRight, FolderOpen } from "lucide-react";
-import { NavLink, Outlet, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { cn } from "@/shared/lib/cn";
 
@@ -14,9 +15,17 @@ const tabs = [
 
 export function ProjectOverviewLayout() {
   const { projectId = "" } = useParams();
+  const location = useLocation();
+  const navRef = useRef<HTMLElement>(null);
   const runtime = useMockRuntime();
   const project = runtime.projects.find((item) => item.id === projectId);
   const base = `/app/projects/${projectId}`;
+
+  useEffect(() => {
+    navRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [location.pathname]);
 
   return (
     <div className="min-h-[calc(100vh-var(--sh-topbar-height))] bg-[var(--sh-surface-warm)]">
@@ -30,26 +39,36 @@ export function ProjectOverviewLayout() {
             <ChevronRight aria-hidden="true" className="size-4" />
             <span className="text-[var(--sh-ink-strong)]">{project?.title ?? "项目"}</span>
           </div>
-          <nav aria-label="项目导航" className="flex gap-1 overflow-x-auto">
-            {tabs.map((tab) => {
-              const to = tab.path ? `${base}/${tab.path}` : base;
-              return (
-                <NavLink
-                  className={({ isActive }) =>
-                    cn(
-                      "shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-[var(--sh-ink-muted)]",
-                      isActive && "border-[var(--sh-brand-500)] text-[var(--sh-ink-strong)]",
-                    )
-                  }
-                  end={!tab.path}
-                  key={tab.path}
-                  to={to}
-                >
-                  {tab.label}
-                </NavLink>
-              );
-            })}
-          </nav>
+          <div className="relative">
+            <nav
+              aria-label="项目导航"
+              className="flex gap-1 overflow-x-auto pr-8 [scrollbar-width:none] md:pr-0 [&::-webkit-scrollbar]:hidden"
+              ref={navRef}
+            >
+              {tabs.map((tab) => {
+                const to = tab.path ? `${base}/${tab.path}` : base;
+                return (
+                  <NavLink
+                    className={({ isActive }) =>
+                      cn(
+                        "shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-[var(--sh-ink-muted)]",
+                        isActive && "border-[var(--sh-brand-500)] text-[var(--sh-ink-strong)]",
+                      )
+                    }
+                    end={!tab.path}
+                    key={tab.path}
+                    to={to}
+                  >
+                    {tab.label}
+                  </NavLink>
+                );
+              })}
+            </nav>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-9 bg-gradient-to-l from-[var(--sh-surface-canvas)] via-[var(--sh-surface-canvas)]/90 to-transparent md:hidden"
+            />
+          </div>
         </div>
       </div>
       <Outlet />

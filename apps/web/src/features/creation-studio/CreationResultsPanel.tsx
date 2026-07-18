@@ -1,4 +1,5 @@
 import { Check, Download, LoaderCircle } from "lucide-react";
+import type { Ref } from "react";
 import { CreationResultCanvas } from "@/features/creation-studio/CreationResultCanvas";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
 import type { CreationStage, StudioType } from "@/features/creation-studio/model";
@@ -16,6 +17,7 @@ type CreationResultsPanelProps = {
   onAdvance: () => void;
   onCandidateChange: (candidate: number) => void;
   onDownload: () => void;
+  saveTriggerRef?: Ref<HTMLButtonElement>;
 };
 
 export function CreationResultsPanel({
@@ -27,6 +29,7 @@ export function CreationResultsPanel({
   onCandidateChange,
   onDownload,
   ratio,
+  saveTriggerRef,
   savedTarget,
   stage,
   type,
@@ -159,6 +162,7 @@ export function CreationResultsPanel({
             <Button
               disabled={hasUnappliedChanges}
               onClick={onAdvance}
+              ref={saveTriggerRef}
               title={hasUnappliedChanges ? "请先按新要求再创作一组" : undefined}
             >
               {stage === "ready" ? "就用这张" : "保存到项目"}

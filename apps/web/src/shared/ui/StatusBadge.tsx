@@ -57,7 +57,7 @@ const statusMeta: Record<WorkflowStatus, { label: string; className: string }> =
 };
 
 export function StatusBadge({ status }: { status: WorkflowStatus }) {
-  const meta = statusMeta[status];
+  const meta = Object.hasOwn(statusMeta, status) ? statusMeta[status] : statusMeta.unknown;
   return (
     <span
       className={cn(

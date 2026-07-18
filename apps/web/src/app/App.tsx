@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { RouteErrorBoundary } from "@/app/AppErrorBoundary";
 import { RequireAdmin, RequireSession } from "@/shared/auth/RouteGuards";
 
 const AdminLayout = lazy(() =>
@@ -121,58 +122,60 @@ function AppLoading() {
 export function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<AppLoading />}>
-        <Routes>
-          <Route element={<LoginPage />} path="/login" />
-          <Route element={<RequireSession />}>
-            <Route element={<GlobalAppShell />} path="/app">
-              <Route element={<HomePage />} index />
-              <Route element={<ProjectsPage />} path="projects" />
-              <Route element={<NewProjectPage />} path="projects/new" />
-              <Route
-                element={<ProjectWorkbenchLayout />}
-                path="projects/:projectId/lessons/:lessonId/work"
-              >
-                <Route element={<WorkStepPage />} path=":stepKey" />
-              </Route>
-              <Route element={<ProjectOverviewLayout />} path="projects/:projectId">
-                <Route element={<ProjectOverviewPage />} index />
-                <Route element={<ProjectMaterialsPage />} path="materials" />
-                <Route element={<LessonsPage />} path="lessons" />
+      <RouteErrorBoundary>
+        <Suspense fallback={<AppLoading />}>
+          <Routes>
+            <Route element={<LoginPage />} path="/login" />
+            <Route element={<RequireSession />}>
+              <Route element={<GlobalAppShell />} path="/app">
+                <Route element={<HomePage />} index />
+                <Route element={<ProjectsPage />} path="projects" />
+                <Route element={<NewProjectPage />} path="projects/new" />
                 <Route
-                  element={<Navigate replace to="work/lesson-plan" />}
-                  path="lessons/:lessonId"
+                  element={<ProjectWorkbenchLayout />}
+                  path="projects/:projectId/lessons/:lessonId/work"
+                >
+                  <Route element={<WorkStepPage />} path=":stepKey" />
+                </Route>
+                <Route element={<ProjectOverviewLayout />} path="projects/:projectId">
+                  <Route element={<ProjectOverviewPage />} index />
+                  <Route element={<ProjectMaterialsPage />} path="materials" />
+                  <Route element={<LessonsPage />} path="lessons" />
+                  <Route
+                    element={<Navigate replace to="work/lesson-plan" />}
+                    path="lessons/:lessonId"
+                  />
+                  <Route element={<ProjectResultsPage />} path="results" />
+                  <Route element={<ProjectTasksPage />} path="tasks" />
+                  <Route element={<DeliveryPage />} path="delivery" />
+                </Route>
+                <Route element={<CreationHomePage />} path="creation" />
+                <Route element={<CreationStudioPage type="image" />} path="creation/images" />
+                <Route element={<CreationStudioPage type="video" />} path="creation/videos" />
+                <Route
+                  element={<CreationStudioPage type="presentation" />}
+                  path="creation/presentations"
                 />
-                <Route element={<ProjectResultsPage />} path="results" />
-                <Route element={<ProjectTasksPage />} path="tasks" />
-                <Route element={<DeliveryPage />} path="delivery" />
+                <Route element={<CreationBatchPage />} path="creation/batches/:batchId" />
+                <Route element={<TasksPage />} path="tasks" />
               </Route>
-              <Route element={<CreationHomePage />} path="creation" />
-              <Route element={<CreationStudioPage type="image" />} path="creation/images" />
-              <Route element={<CreationStudioPage type="video" />} path="creation/videos" />
-              <Route
-                element={<CreationStudioPage type="presentation" />}
-                path="creation/presentations"
-              />
-              <Route element={<CreationBatchPage />} path="creation/batches/:batchId" />
-              <Route element={<TasksPage />} path="tasks" />
             </Route>
-          </Route>
-          <Route element={<RequireAdmin />}>
-            <Route element={<AdminLayout />} path="/admin">
-              <Route element={<Navigate replace to="content" />} index />
-              <Route element={<AdminContentPage />} path="content" />
-              <Route element={<AdminWorkflowsPage />} path="workflows" />
-              <Route element={<AdminModelsPage />} path="models" />
-              <Route element={<AdminUsagePage />} path="usage" />
-              <Route element={<AdminUsersPage />} path="users" />
-              <Route element={<AdminAuditPage />} path="audit" />
+            <Route element={<RequireAdmin />}>
+              <Route element={<AdminLayout />} path="/admin">
+                <Route element={<Navigate replace to="content" />} index />
+                <Route element={<AdminContentPage />} path="content" />
+                <Route element={<AdminWorkflowsPage />} path="workflows" />
+                <Route element={<AdminModelsPage />} path="models" />
+                <Route element={<AdminUsagePage />} path="usage" />
+                <Route element={<AdminUsersPage />} path="users" />
+                <Route element={<AdminAuditPage />} path="audit" />
+              </Route>
             </Route>
-          </Route>
-          <Route element={<Navigate replace to="/app" />} path="/" />
-          <Route element={<NotFoundPage />} path="*" />
-        </Routes>
-      </Suspense>
+            <Route element={<Navigate replace to="/app" />} path="/" />
+            <Route element={<NotFoundPage />} path="*" />
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     </BrowserRouter>
   );
 }

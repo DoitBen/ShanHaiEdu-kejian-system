@@ -56,6 +56,7 @@ export function CreationBatchPage() {
   }));
   const batchStateRef = useRef(batchState);
   const [saveOpen, setSaveOpen] = useState(false);
+  const saveTriggerRef = useRef<HTMLButtonElement>(null);
   const [modificationOpen, setModificationOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
   const updateBatch = (patch: Partial<SavedBatchState>) => {
@@ -115,7 +116,7 @@ export function CreationBatchPage() {
         <span className="ml-auto hidden text-xs text-[var(--sh-ink-muted)] sm:block">
           来源：{sourceProject?.title ?? "独立创作"} · {sourceLessonId ? "当前课时" : "待保存"}
         </span>
-        <Button disabled={!adopted || saved} onClick={() => setSaveOpen(true)}>
+        <Button disabled={!adopted || saved} onClick={() => setSaveOpen(true)} ref={saveTriggerRef}>
           {saved ? "已保存到项目" : "保存到项目"}
         </Button>
       </header>
@@ -336,6 +337,7 @@ export function CreationBatchPage() {
           type: "image",
           lessonLabel: sourceLessonId ? "当前课时" : "多张作品",
         }}
+        returnFocusRef={saveTriggerRef}
         sourceProjectId={sourceProjectId}
       />
     </div>

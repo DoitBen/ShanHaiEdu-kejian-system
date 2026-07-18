@@ -28,6 +28,17 @@ if (!("scrollIntoView" in Element.prototype)) {
     value: () => undefined,
   });
 }
+
+if (!("ResizeObserver" in globalThis)) {
+  Object.defineProperty(globalThis, "ResizeObserver", {
+    configurable: true,
+    value: class ResizeObserver {
+      disconnect() {}
+      observe() {}
+      unobserve() {}
+    },
+  });
+}
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 

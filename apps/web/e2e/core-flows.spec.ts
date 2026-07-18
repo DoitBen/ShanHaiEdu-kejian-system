@@ -88,6 +88,35 @@ test("手机端可以从流程抽屉切换步骤", async ({ page }) => {
   await expect(page).toHaveURL(/\/work\/ppt-outline$/);
 });
 
+test("受控弹窗关闭后焦点回到触发按钮", async ({ page }) => {
+  await loginAsTeacher(page);
+  await page.goto("/app/creation/images");
+  await page.getByRole("button", { name: "开始创作图片" }).click();
+  await page.getByRole("button", { name: "就用这张" }).click();
+  const saveTrigger = page.getByRole("button", { name: "保存到项目" });
+  await saveTrigger.click();
+  await expect(page.getByRole("dialog", { name: "保存到项目" })).toBeVisible();
+  await page.getByRole("button", { name: "关闭" }).click();
+  await expect(saveTrigger).toBeFocused();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
+  const flowTrigger = page.getByRole("button", { name: "打开课时流程" });
+  await flowTrigger.click();
+  await expect(page.getByRole("dialog", { name: "课时制作流程" })).toBeVisible();
+  await page.getByRole("button", { name: "关闭课时流程" }).click();
+  await expect(flowTrigger).toBeFocused();
+});
+
+test("1024×768 打开模型配置后保存操作可达", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin/models");
+  await page.getByRole("button", { name: "配置" }).first().click();
+  await expect(page.getByRole("heading", { name: "正在配置：文本生成" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "保存配置" })).toBeInViewport();
+});
+
 test("课时和 PPT 页面排序支持键盘移动", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/materials`);

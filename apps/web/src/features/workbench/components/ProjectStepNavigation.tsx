@@ -1,5 +1,5 @@
 import { NavLink, useParams } from "react-router-dom";
-import type { ContractWorkflowStatus } from "@/entities/workflow/model";
+import type { WorkflowStatus } from "@/entities/workflow/model";
 import { useMockRuntime } from "@/shared/api/mocks/runtime";
 import { projectSteps } from "@/shared/data/mockData";
 import { cn } from "@/shared/lib/cn";
@@ -17,7 +17,7 @@ export function ProjectStepNavigation({
 }: ProjectStepNavigationProps) {
   const { lessonId = "", projectId = "" } = useParams();
   const runtime = useMockRuntime();
-  const statusFor = (stepKey: string): ContractWorkflowStatus => {
+  const statusFor = (stepKey: string): WorkflowStatus => {
     if (stepKey === "materials") {
       return runtime.textbookFiles[projectId]?.some((file) => file.status === "ready")
         ? "ready"

@@ -94,6 +94,26 @@ describe("mock runtime persistence", () => {
     expect(store.getState().session).toBeNull();
   });
 
+  it("normalizes workflow statuses added by a newer server or older cache", () => {
+    const persisted = createDefaultMockRuntimeState() as unknown as {
+      nodeStates: Record<string, { status: string }>;
+      tasks: Array<{ status: string }>;
+    };
+    const node = Object.values(persisted.nodeStates)[0];
+    const task = persisted.tasks[0];
+    expect(node).toBeDefined();
+    expect(task).toBeDefined();
+    if (!node || !task) throw new Error("默认 Mock 状态缺少节点或任务");
+    node.status = "future_node_status";
+    task.status = "future_task_status";
+    localStorage.setItem("shanhaiedu.mock-runtime.v1", JSON.stringify(persisted));
+
+    const restored = createMockRuntimeStore({ storage: localStorage }).getState();
+
+    expect(Object.values(restored.nodeStates)[0]?.status).toBe("unknown");
+    expect(restored.tasks[0]?.status).toBe("unknown");
+  });
+
   it("rejects a nested malformed session instead of exposing it to route guards", () => {
     const malformed = createDefaultMockRuntimeState() as unknown as Record<string, unknown>;
     malformed.session = { expires_at: "not-a-date", user: { role: "owner" } };
@@ -145,6 +165,22 @@ describe("mock runtime persistence", () => {
     ).toThrow(MockRuntimeStorageError);
     expect(store.getState()).toEqual(before);
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("updates from the current snapshot without cloning the complete state first", () => {
+    const store = createMockRuntimeStore({ storage: localStorage });
+    const before = store.getState();
+    const projects = before.projects;
+
+    store.setState((current) => ({
+      ...current,
+      tasks: current.tasks.map((task) =>
+        task.id === current.tasks[0]?.id ? { ...task, progress: task.progress + 1 } : task,
+      ),
+    }));
+
+    expect(store.getState()).not.toBe(before);
+    expect(store.getState().projects).toBe(projects);
   });
 });
 

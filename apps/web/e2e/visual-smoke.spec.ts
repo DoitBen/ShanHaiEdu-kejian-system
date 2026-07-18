@@ -211,6 +211,62 @@ test("390 封面与视频候选保持紧凑且可横向选择", async ({ page })
   await auditAccessibility(page);
 });
 
+test("390 核心页面优先展示下一步与可操作内容", async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await loginAsTeacher(page);
+
+  await page.goto(`/app/projects/${projectId}/results`);
+  await waitForStablePage(page, "素材与成果", "项目素材");
+  const resultsSummary = page.getByTestId("results-summary");
+  const currentVersion = page.getByTestId("current-result-summary");
+  const firstAsset = page.getByRole("button", { name: /百格图里的 37%/ });
+  expect((await resultsSummary.boundingBox())?.height ?? Number.POSITIVE_INFINITY).toBeLessThan(
+    210,
+  );
+  expect((await currentVersion.boundingBox())?.height ?? Number.POSITIVE_INFINITY).toBeLessThan(
+    190,
+  );
+  expect((await firstAsset.boundingBox())?.y ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(900);
+
+  await page.goto("/app/creation/images");
+  await waitForStablePage(page, "图片创作台", "画一张教学图片");
+  const parameterBar = page.getByTestId("creation-parameter-bar");
+  expect(
+    await parameterBar
+      .locator('[role="combobox"]')
+      .evaluateAll((controls) =>
+        controls.slice(0, 4).map((control) => control.getAttribute("aria-label")),
+      ),
+  ).toEqual(["创作模型", "比例", "画面风格", "一次生成数量"]);
+  await expect(page.getByTestId("creation-parameter-overflow-hint")).toBeVisible();
+
+  await page.goto("/app/projects/new");
+  await waitForStablePage(page, "从教材开始一套课堂作品", "项目信息");
+  const nextStep = page.getByRole("button", { name: "下一步：上传教材" });
+  await expect(nextStep).toBeVisible();
+  await nextStep.click();
+  await expect(page.getByRole("heading", { name: "教材文件" })).toBeInViewport();
+});
+
+test("390 活动导航与管理配置入口始终可见", async ({ page }) => {
+  await page.setViewportSize({ height: 844, width: 390 });
+  await loginAsTeacher(page);
+  await page.goto(`/app/projects/${projectId}/delivery`);
+  const projectActive = page.getByRole("link", { name: "项目交付", exact: true });
+  await expect(projectActive).toBeInViewport();
+
+  await loginAsAdmin(page);
+  await page.goto("/admin/audit");
+  const adminActive = page.getByRole("link", { name: "审计记录", exact: true });
+  await expect(adminActive).toBeInViewport();
+
+  await page.goto("/admin/models");
+  const configure = page.getByRole("button", { name: "配置文本生成" });
+  await expect(configure).toBeInViewport();
+  await configure.click();
+  await expect(page.getByRole("heading", { name: "正在配置：文本生成" })).toBeVisible();
+});
+
 test("1024 通用创作中心无横向溢出且用户文案纯净", async ({ page }, testInfo) => {
   await page.setViewportSize({ height: 900, width: 1024 });
   await loginAsTeacher(page);

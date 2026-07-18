@@ -80,6 +80,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const saveTriggerRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const descriptionLabel =
     type === "video" ? "画面怎样变化" : type === "presentation" ? "课件主题与课堂用途" : "画面内容";
@@ -211,6 +212,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
               })
             }
             ratio={settings.ratio}
+            saveTriggerRef={saveTriggerRef}
             savedTarget={savedTarget}
             stage={stage}
             type={type}
@@ -272,6 +274,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
         }}
         open={saveOpen}
         result={result}
+        returnFocusRef={saveTriggerRef}
       />
     </div>
   );
