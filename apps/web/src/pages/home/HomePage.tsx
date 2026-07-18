@@ -86,7 +86,7 @@ export function HomePage() {
           <header className="flex flex-col gap-4 rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-5 py-5 shadow-[var(--sh-shadow-card)] sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-medium text-[var(--sh-brand-600)]">
-                {session?.user.name ?? "老师"}，欢迎回到你的创作桌
+                {session?.user.role === "admin" ? "管理员" : "老师"}，欢迎回到你的创作桌
               </p>
               <h1 className="mt-1 text-[28px] font-semibold leading-tight">今天想创作什么？</h1>
               <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">

@@ -165,7 +165,7 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
     type: type === "presentation" ? "ppt_page" : type,
   };
   const saveStatus = {
-    adopted: "作品已采用",
+    adopted: "已选中，保存后进入项目",
     draft: "创作要求已保存",
     ready: "作品已完成",
     running: "正在创作",

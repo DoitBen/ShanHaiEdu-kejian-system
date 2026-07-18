@@ -56,25 +56,22 @@ export function ProjectWorkbenchLayout() {
           </span>
         </div>
         <Select
-          ariaLabel="制作方式"
-          className="ml-auto hidden w-24 sm:inline-flex"
+          ariaLabel="推进方式"
+          className="ml-auto hidden w-28 sm:inline-flex"
           onValueChange={(automationMode) =>
             updateMockProject(projectId, {
               automation_mode: automationMode as "manual" | "assisted" | "automatic",
             })
           }
           options={[
-            { label: "手动", value: "manual" },
-            { label: "半自动", value: "assisted" },
-            { label: "全自动", value: "automatic" },
+            { label: "每步确认", value: "manual" },
+            { label: "系统先准备", value: "assisted" },
+            { label: "自动推进", value: "automatic" },
           ]}
           size="sm"
           value={project?.automation_mode ?? "assisted"}
         />
         <span className="hidden text-xs text-[var(--sh-success)] lg:inline">已保存</span>
-        <span className="hidden text-xs text-[var(--sh-ink-muted)] lg:inline">
-          预计还需 4.20 元
-        </span>
         <IconButton
           className="text-[var(--sh-warning)]"
           label={paused ? "继续制作" : "暂停制作"}
@@ -115,7 +112,7 @@ export function ProjectWorkbenchLayout() {
           <Outlet />
         </section>
       </div>
-      <TaskStatusBar />
+      <TaskStatusBar projectId={projectId} />
       <ContextDrawer />
       <Dialog.Root onOpenChange={setMobileOpen} open={mobileOpen}>
         <Dialog.Portal>

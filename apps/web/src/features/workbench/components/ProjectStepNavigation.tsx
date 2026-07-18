@@ -10,6 +10,18 @@ type ProjectStepNavigationProps = {
   onNavigate?: () => void;
 };
 
+function statusLabel(status: WorkflowStatus) {
+  if (status === "approved") return "已完成";
+  if (status === "review_required") return "待确认";
+  if (status === "stale") return "需更新";
+  if (status === "ready") return "已准备";
+  if (status === "queued" || status === "running") return "制作中";
+  if (status === "failed") return "需处理";
+  if (status === "paused") return "已暂停";
+  if (status === "draft") return "草稿";
+  return status === "unknown" ? "待同步" : "未解锁";
+}
+
 export function ProjectStepNavigation({
   base,
   collapsed = false,
@@ -32,14 +44,25 @@ export function ProjectStepNavigation({
             ? "ppt-pages"
             : stepKey;
     const expectedLessonId = nodeKey === "lesson-division" ? null : lessonId;
-    return (
+    const explicitStatus = Object.values(runtime.nodeStates).find(
+      (node) =>
+        node.project_id === projectId &&
+        node.lesson_id === expectedLessonId &&
+        node.node_key === nodeKey,
+    )?.status;
+    if (explicitStatus) return explicitStatus;
+    const dependencyStatus = (dependencyKey: string) =>
       Object.values(runtime.nodeStates).find(
         (node) =>
           node.project_id === projectId &&
-          node.lesson_id === expectedLessonId &&
-          node.node_key === nodeKey,
-      )?.status ?? "not_ready"
-    );
+          node.lesson_id === lessonId &&
+          node.node_key === dependencyKey,
+      )?.status;
+    if (stepKey === "ppt-outline" && dependencyStatus("lesson-plan") === "approved") return "ready";
+    if (stepKey === "master-script" && dependencyStatus("intro-options") === "approved") {
+      return "ready";
+    }
+    return "not_ready";
   };
   return (
     <nav aria-label="课时制作流程" className="px-2 pb-6">
@@ -67,19 +90,31 @@ export function ProjectStepNavigation({
                 title={collapsed ? item.label : undefined}
                 to={`${base}/${item.key}`}
               >
-                <span
-                  className={cn(
-                    "size-2 shrink-0 rounded-full",
-                    status === "approved"
-                      ? "bg-[var(--sh-success)]"
-                      : status === "review_required" || status === "stale"
-                        ? "bg-[var(--sh-warning)]"
-                        : status === "ready" || status === "queued" || status === "running"
-                          ? "bg-[var(--sh-brand-500)]"
-                          : "bg-[var(--sh-line-strong)]",
-                  )}
-                />
-                {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
+                {({ isActive }) => (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-2 shrink-0 rounded-full",
+                        status === "approved"
+                          ? "bg-[var(--sh-success)]"
+                          : status === "review_required" || status === "stale"
+                            ? "bg-[var(--sh-warning)]"
+                            : status === "ready" || status === "queued" || status === "running"
+                              ? "bg-[var(--sh-brand-500)]"
+                              : "bg-[var(--sh-line-strong)]",
+                      )}
+                    />
+                    {!collapsed ? (
+                      <>
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        <span className="shrink-0 text-[11px] font-medium text-[var(--sh-ink-faint)]">
+                          {isActive ? "当前" : statusLabel(status)}
+                        </span>
+                      </>
+                    ) : null}
+                  </>
+                )}
               </NavLink>
             );
           })}

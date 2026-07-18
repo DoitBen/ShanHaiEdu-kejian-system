@@ -2,6 +2,7 @@ import { Check, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
+import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
 import { reorderItem } from "@/shared/lib/reorderItem";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
@@ -72,6 +73,13 @@ export function PptOutlineStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={`${String(pages.length)} 页课堂课件`}
       />
+      {approved ? (
+        <NextStepNotice
+          detail="页面顺序已经确认，下一步为课件选择封面。"
+          label="选择课件封面"
+          to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`}
+        />
+      ) : null}
       <div className="mt-6 space-y-3">
         {pages.map((page, index) => (
           <article

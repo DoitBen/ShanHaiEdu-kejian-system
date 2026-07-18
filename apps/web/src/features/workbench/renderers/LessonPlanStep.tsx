@@ -7,6 +7,7 @@ import {
   MarkdownDocument,
   type DocumentMode,
 } from "@/features/workbench/components/MarkdownDocument";
+import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
 import { parseLessonPlan, serializeLessonPlan } from "@/features/workbench/lib/documentMarkdown";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import type { LessonSummary } from "@/entities/project/model";
@@ -105,6 +106,13 @@ export function LessonPlanStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={documentTitle}
       />
+      {approved ? (
+        <NextStepNotice
+          detail="教案已经确认，可以开始安排课堂课件页面。"
+          label="安排 PPT 页面"
+          to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-outline`}
+        />
+      ) : null}
       <MarkdownDocument
         ariaLabel="教案正文"
         dirty={dirty}

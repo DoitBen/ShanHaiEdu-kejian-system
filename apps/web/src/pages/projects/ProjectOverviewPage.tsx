@@ -35,11 +35,11 @@ const branchDefinitions = [
   },
   {
     title: "课堂导入视频",
-    detail: "已选择导入方案，可以开始",
+    detail: "先选择课堂导入方案",
     icon: Video,
     to: "master-script",
     nodeKey: "master-script",
-    fallbackStatus: "ready" as const,
+    fallbackStatus: "not_ready" as const,
   },
 ];
 
@@ -68,6 +68,8 @@ export function ProjectOverviewPage() {
       : [];
   const firstLesson = projectLessons[0];
   const budgetResumed = runtime.drafts[`project:${projectId}:budget`]?.value === true;
+  const budgetPaused = searchParams.get("scenario") === "budget_paused";
+  const showBudgetNotice = budgetPaused || budgetResumed;
   const automationPaused = runtime.drafts[`project:${projectId}:automation`]?.value === true;
   const projectTasks = runtime.tasks.filter((task) => task.project_id === projectId);
 
@@ -116,22 +118,24 @@ export function ProjectOverviewPage() {
     <div className="mx-auto max-w-[1440px] space-y-6 px-5 py-6 md:px-8 lg:px-12">
       <FocusPageHeader
         action={
-          <Button
-            onClick={() =>
-              saveMockDraft(`project:${projectId}:automation`, !automationPaused, { projectId })
-            }
-            variant="secondary"
-          >
-            <PauseCircle aria-hidden="true" />
-            {automationPaused ? "继续自动制作" : "暂停自动制作"}
-          </Button>
+          project.automation_mode === "automatic" ? (
+            <Button
+              onClick={() =>
+                saveMockDraft(`project:${projectId}:automation`, !automationPaused, { projectId })
+              }
+              variant="secondary"
+            >
+              <PauseCircle aria-hidden="true" />
+              {automationPaused ? "继续自动制作" : "暂停自动制作"}
+            </Button>
+          ) : undefined
         }
         description={`${project.grade ?? "年级待确认"} · ${project.textbook_edition ?? "教材版本待确认"} · ${project.knowledge_point}`}
-        status={<StatusBadge status={budgetResumed ? "running" : "review_required"} />}
+        status={<StatusBadge status={project.status === "active" ? "running" : "draft"} />}
         title={project.title}
       />
 
-      <section className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+      <section className={`grid gap-5 ${showBudgetNotice ? "lg:grid-cols-[1.15fr_0.85fr]" : ""}`}>
         <article className="rounded-[var(--sh-radius-md)] bg-white p-5 shadow-[var(--sh-shadow-card)] md:p-6">
           <p className="text-sm font-semibold text-[var(--sh-brand-600)]">现在继续</p>
           <h2 className="mt-2 text-2xl font-bold text-[var(--sh-ink-strong)]">
@@ -163,35 +167,39 @@ export function ProjectOverviewPage() {
           </div>
         </article>
 
-        <aside
-          className={`rounded-[var(--sh-radius-md)] border p-6 ${budgetResumed ? "border-[var(--sh-success)]/30 bg-[var(--sh-success-soft)]" : "border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)]"}`}
-        >
-          <div className="flex items-start gap-3">
-            <AlertTriangle
-              aria-hidden="true"
-              className="mt-0.5 size-5 shrink-0 text-[var(--sh-warning)]"
-            />
-            <div>
-              <h2 className="font-semibold text-[var(--sh-ink-strong)]">
-                {budgetResumed ? "已恢复这一批任务" : "全自动制作已在费用门槛暂停"}
-              </h2>
-              <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
-                {budgetResumed
-                  ? "9 张 PPT 图片已重新加入制作队列，其他任务保持原状态。"
-                  : "继续制作 9 张 PPT 图片预计需要 4.20 元。确认后仅恢复这一批任务。"}
-              </p>
-              {!budgetResumed ? (
-                <Button
-                  className="mt-4"
-                  onClick={() => saveMockDraft(`project:${projectId}:budget`, true, { projectId })}
-                  size="sm"
-                >
-                  确认并继续
-                </Button>
-              ) : null}
+        {showBudgetNotice ? (
+          <aside
+            className={`rounded-[var(--sh-radius-md)] border p-6 ${budgetResumed ? "border-[var(--sh-success)]/30 bg-[var(--sh-success-soft)]" : "border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)]"}`}
+          >
+            <div className="flex items-start gap-3">
+              <AlertTriangle
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0 text-[var(--sh-warning)]"
+              />
+              <div>
+                <h2 className="font-semibold text-[var(--sh-ink-strong)]">
+                  {budgetResumed ? "已恢复这一批任务" : "全自动制作已在费用门槛暂停"}
+                </h2>
+                <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
+                  {budgetResumed
+                    ? "9 张 PPT 图片已重新加入制作队列，其他任务保持原状态。"
+                    : "继续制作 9 张 PPT 图片预计需要 4.20 元。确认后仅恢复这一批任务。"}
+                </p>
+                {!budgetResumed ? (
+                  <Button
+                    className="mt-4"
+                    onClick={() =>
+                      saveMockDraft(`project:${projectId}:budget`, true, { projectId })
+                    }
+                    size="sm"
+                  >
+                    确认并继续
+                  </Button>
+                ) : null}
+              </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        ) : null}
       </section>
 
       <section aria-labelledby="lessons-title">

@@ -5,6 +5,7 @@ import {
   MarkdownDocument,
   type DocumentMode,
 } from "@/features/workbench/components/MarkdownDocument";
+import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
 import {
   parseMasterScript,
   serializeMasterScript,
@@ -122,6 +123,13 @@ export function MasterScriptStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={title}
       />
+      {approved ? (
+        <NextStepNotice
+          detail="完整故事已经确认，可以把故事拆成课堂镜头。"
+          label="安排故事镜头"
+          to={`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`}
+        />
+      ) : null}
       <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4 text-sm">
         <strong className="text-[var(--sh-ink-strong)]">课堂交接：</strong>
         <span className="text-[var(--sh-ink-muted)]">

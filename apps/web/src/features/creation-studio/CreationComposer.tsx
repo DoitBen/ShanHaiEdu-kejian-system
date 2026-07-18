@@ -66,7 +66,7 @@ export function CreationComposer({
   return (
     <section
       aria-label="创作输入区"
-      className="relative z-30 shrink-0 bg-gradient-to-t from-[var(--sh-surface-canvas)] via-[var(--sh-surface-canvas)] to-transparent px-3 pb-3 pt-2"
+      className="relative z-30 shrink-0 bg-gradient-to-t from-[var(--sh-surface-canvas)] via-[var(--sh-surface-canvas)] to-transparent px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-2"
       data-testid="creation-composer"
     >
       {advancedOpen ? (
@@ -167,6 +167,9 @@ export function CreationComposer({
               settings={settings}
               type={type}
             />
+            <p className="mt-1 px-1 text-[11px] text-[var(--sh-ink-faint)] sm:hidden">
+              左右滑动查看更多参数
+            </p>
           </div>
         </div>
       </div>

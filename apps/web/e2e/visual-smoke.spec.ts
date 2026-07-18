@@ -242,6 +242,8 @@ test("390 核心页面优先展示下一步与可操作内容", async ({ page })
 
   await page.goto("/app/projects/new");
   await waitForStablePage(page, "从教材开始一套课堂作品", "项目信息");
+  await expect(page.getByRole("combobox", { name: "年级" })).toHaveCount(1);
+  await expect(page.getByRole("combobox", { name: "教材版本" })).toHaveCount(1);
   const nextStep = page.getByRole("button", { name: "下一步：上传教材" });
   await expect(nextStep).toBeVisible();
   await nextStep.click();

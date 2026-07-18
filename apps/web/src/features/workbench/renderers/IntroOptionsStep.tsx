@@ -5,6 +5,7 @@ import { useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
 import type { IntroCategory, IntroOption } from "@/features/intro-options/model";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
+import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
@@ -106,6 +107,13 @@ export function IntroOptionsStep() {
         status={<StatusBadge status={adopted ? "approved" : "review_required"} />}
         title="课堂导入设计"
       />
+      {adopted ? (
+        <NextStepNotice
+          detail="课堂导入方案已经选好，可以把它写成完整故事。"
+          label="编写母版剧本"
+          to={`/app/projects/${projectId}/lessons/${lessonId}/work/master-script`}
+        />
+      ) : null}
       <div className="mt-5 flex items-start gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-4 py-3 text-sm text-[var(--sh-ink-default)]">
         <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--sh-brand-600)]" />
         这些方案先独立创作，再只补充一个最小课程回接。视频会停在课堂首问之前，不提前讲授结论。

@@ -2,6 +2,7 @@ import { Check, Image, LayoutTemplate, MoreHorizontal, Plus, Replace, Type } fro
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PercentSlidePreview } from "@/features/home/components/PercentSlidePreview";
+import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import {
   getMockDraft,
@@ -114,6 +115,13 @@ export function PptPagesStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="认识百分数 · 7 页"
       />
+      {approved ? (
+        <NextStepNotice
+          detail="整套课件已经确认，可以检查并导出课堂文件。"
+          label="检查并导出 PPT"
+          to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`}
+        />
+      ) : null}
       <div className="mt-5 grid min-h-[620px] gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">
         <aside className="hidden space-y-2 overflow-y-auto lg:block">
           {pageLabels.map((label, index) => (

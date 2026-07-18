@@ -44,6 +44,8 @@ test("过期内容选择更新后退出过期状态", async ({ page }) => {
 test("预算暂停可以确认并恢复", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}`);
+  await expect(page.getByText("全自动制作已在费用门槛暂停")).not.toBeVisible();
+  await page.goto(`/app/projects/${projectId}?scenario=budget_paused`);
   await page.getByRole("button", { name: "确认并继续" }).click();
   await expect(page.getByText("已恢复这一批任务")).toBeVisible();
 });
@@ -52,6 +54,7 @@ test("批准文件可以下载示例交付物", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
   await page.getByRole("button", { name: "确认教案并继续" }).click();
+  await expect(page.getByRole("link", { name: "安排 PPT 页面" })).toBeVisible();
   await page.goto(`/app/projects/${projectId}/delivery`);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "下载" }).first().click();

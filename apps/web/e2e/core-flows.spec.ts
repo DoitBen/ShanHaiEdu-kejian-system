@@ -25,6 +25,7 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
   await expect(page.getByRole("button", { name: "选择故事方案：失而复得的航海图" })).toBeVisible();
   await page.getByRole("button", { name: "采用这套方案并继续" }).click();
   await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
+  await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
 });
@@ -37,7 +38,7 @@ test("独立创作按创作、选用、保存顺序推进", async ({ page }) => 
   await expect(page.getByRole("button", { name: "就用这张" })).toBeVisible();
   await expect(page.getByText("作品已完成", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "就用这张" }).click();
-  await expect(page.getByText("作品已采用", { exact: true })).toBeVisible();
+  await expect(page.getByText("已选中，保存后进入项目", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "保存到项目" }).click();
   await expect(page.getByRole("dialog", { name: "保存到项目" })).toBeVisible();
 });
@@ -82,6 +83,7 @@ test("手机端可以从流程抽屉切换步骤", async ({ page }) => {
   await loginAsTeacher(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
+  await expect(page.getByRole("link", { name: /项需要你处理 · 查看任务/ })).toBeVisible();
   await page.getByRole("button", { name: "打开课时流程" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("dialog").getByRole("link", { name: "安排页面" }).click();

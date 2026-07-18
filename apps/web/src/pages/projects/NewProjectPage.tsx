@@ -201,7 +201,6 @@ export function NewProjectPage() {
                   <Select
                     ariaLabel="年级"
                     className="mt-2 w-full"
-                    name={field.name}
                     onBlur={field.onBlur}
                     onValueChange={field.onChange}
                     options={["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"].map(
@@ -221,7 +220,6 @@ export function NewProjectPage() {
                   <Select
                     ariaLabel="教材版本"
                     className="mt-2 w-full"
-                    name={field.name}
                     onBlur={field.onBlur}
                     onValueChange={field.onChange}
                     options={["人教版", "北师大版", "苏教版", "冀教版"].map((edition) => ({
@@ -236,12 +234,14 @@ export function NewProjectPage() {
           </div>
 
           <fieldset>
-            <legend className="text-sm font-semibold text-[var(--sh-ink-strong)]">制作方式</legend>
+            <legend className="text-sm font-semibold text-[var(--sh-ink-strong)]">
+              我想怎么推进
+            </legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-3">
               {[
-                ["manual", "手动", "每一步由你开始"],
-                ["assisted", "半自动", "系统准备，你来确认"],
-                ["automatic", "全自动", "在门槛内自动推进"],
+                ["manual", "每步确认", "每一步都由你开始"],
+                ["assisted", "系统先准备", "推荐：系统准备，你来确认"],
+                ["automatic", "自动推进", "可随时暂停并回来检查"],
               ].map(([value, label, detail]) => (
                 <label
                   className="cursor-pointer rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] p-2.5 has-[:checked]:border-[var(--sh-brand-500)] has-[:checked]:bg-[var(--sh-brand-50)]"
@@ -302,11 +302,20 @@ export function NewProjectPage() {
               </p>
             </div>
           ) : (
-            <label className="mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] bg-[var(--sh-surface-soft)] px-6 text-center hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)]">
+            <label
+              className="mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-[var(--sh-radius-sm)] border border-dashed border-[var(--sh-line-strong)] bg-[var(--sh-surface-soft)] px-6 text-center hover:border-[var(--sh-brand-300)] hover:bg-[var(--sh-brand-50)]"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                selectFile(event.dataTransfer.files[0] ?? null);
+              }}
+            >
               <span className="grid size-12 place-items-center rounded-full bg-white text-[var(--sh-brand-600)] shadow-sm">
                 <Upload aria-hidden="true" className="size-5" />
               </span>
-              <strong className="mt-4 text-sm text-[var(--sh-ink-strong)]">选择教材 PDF</strong>
+              <strong className="mt-4 text-sm text-[var(--sh-ink-strong)]">
+                拖入或选择教材 PDF
+              </strong>
               <span className="mt-1 text-xs text-[var(--sh-ink-muted)]">单个文件不超过 100 MB</span>
               <input
                 aria-describedby={fileError ? "textbook-file-error" : undefined}
@@ -343,7 +352,9 @@ export function NewProjectPage() {
                 : "创建项目并检查教材"}
           </Button>
           <p className="mt-3 text-center text-xs text-[var(--sh-ink-faint)]">
-            创建后不会立即生成教案，你可以先确认教材范围和课时。
+            {!file
+              ? "请先选择教材 PDF；创建后仍可确认教材范围和课时。"
+              : "创建后不会立即生成教案，你可以先确认教材范围和课时。"}
           </p>
         </section>
       </form>

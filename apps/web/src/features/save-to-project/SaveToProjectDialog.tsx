@@ -15,6 +15,7 @@ import {
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 import { Select } from "@/shared/ui/Select";
+import { requiredItem } from "@/shared/lib/requiredItem";
 
 export type SaveResultDescriptor = {
   id: string;
@@ -32,11 +33,21 @@ type SaveToProjectDialogProps = {
   sourceProjectId?: string;
 };
 
-const slots = [
-  { key: "ppt.page-3.hero", label: "第 1 课时 · PPT 第 3 页主视觉" },
-  { key: "video.shot-2", label: "第 1 课时 · 视频镜头 2" },
-  { key: "project.shared-images", label: "项目通用教学图片" },
-] as const;
+const slots: Array<{
+  accepts: MockSavedResultType[];
+  key: string;
+  label: string;
+}> = [
+  { accepts: ["image"], key: "ppt.page-3.hero", label: "PPT 第 3 页主视觉（课堂讲解时显示）" },
+  { accepts: ["image"], key: "video.shot-2", label: "课堂视频镜头 2（作为画面素材）" },
+  { accepts: ["image"], key: "project.shared-images", label: "项目通用教学图片" },
+  { accepts: ["video"], key: "video.intro", label: "课堂导入视频" },
+  { accepts: ["video"], key: "project.shared-videos", label: "项目通用视频" },
+  { accepts: ["ppt_page"], key: "ppt.full-deck", label: "当前课时课堂课件" },
+  { accepts: ["ppt_page"], key: "project.shared-presentations", label: "项目通用课件" },
+  { accepts: ["audio"], key: "project.shared-audio", label: "项目通用音频" },
+  { accepts: ["document"], key: "project.documents", label: "项目文档" },
+];
 
 export function SaveToProjectDialog({
   onOpenChange,
@@ -48,8 +59,10 @@ export function SaveToProjectDialog({
 }: SaveToProjectDialogProps) {
   const runtime = useMockRuntime();
   const firstProjectId = runtime.projects[0]?.id ?? "";
+  const availableSlots = slots.filter((slot) => slot.accepts.includes(result.type));
+  const defaultSlot = requiredItem(availableSlots, 0, `${result.type} 对应的保存位置`);
   const [projectId, setProjectId] = useState(() => sourceProjectId ?? firstProjectId);
-  const [slotKey, setSlotKey] = useState("ppt.page-3.hero");
+  const [slotKey, setSlotKey] = useState(defaultSlot.key);
   const [conflictId, setConflictId] = useState<string | null>(null);
   const [replaceMode, setReplaceMode] = useState<"replace" | "append">("replace");
   const returnFocusElement = useRef<HTMLElement | null>(null);
@@ -60,10 +73,10 @@ export function SaveToProjectDialog({
   useEffect(() => {
     if (!open) return;
     setProjectId(sourceProjectId ?? firstProjectId);
-    setSlotKey("ppt.page-3.hero");
+    setSlotKey(defaultSlot.key);
     setConflictId(null);
     setReplaceMode("replace");
-  }, [firstProjectId, open, sourceProjectId]);
+  }, [defaultSlot.key, firstProjectId, open, sourceProjectId]);
 
   const abandonConflict = () => {
     if (conflictId) resolveMockSaveConflict(conflictId, "kept");
@@ -91,10 +104,13 @@ export function SaveToProjectDialog({
       resolveMockSaveConflict(conflict.id, replaceMode === "replace" ? "replaced" : "kept");
     }
     const appendToShared = Boolean(conflict && replaceMode === "append");
-    const targetSlotKey = appendToShared ? `project.shared-images:${result.id}` : slotKey;
+    const sharedSlot = availableSlots.find((slot) => slot.key.startsWith("project."));
+    const targetSlotKey = appendToShared
+      ? `${sharedSlot?.key ?? defaultSlot.key}:${result.id}`
+      : slotKey;
     const targetSlot = appendToShared
-      ? slots[2]
-      : (slots.find((slot) => slot.key === targetSlotKey) ?? slots[2]);
+      ? (sharedSlot ?? defaultSlot)
+      : (availableSlots.find((slot) => slot.key === targetSlotKey) ?? defaultSlot);
     const savedResult = saveMockResult({
       lessonLabel: result.lessonLabel ?? "独立创作",
       projectId,
@@ -172,7 +188,7 @@ export function SaveToProjectDialog({
                   abandonConflict();
                   setSlotKey(nextSlotKey);
                 }}
-                options={slots.map((slot) => ({ label: slot.label, value: slot.key }))}
+                options={availableSlots.map((slot) => ({ label: slot.label, value: slot.key }))}
                 value={slotKey}
               />
             </label>

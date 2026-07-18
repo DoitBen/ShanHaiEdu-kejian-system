@@ -94,7 +94,11 @@ export function LoginPage() {
             >
               当前暂时无法登录，请稍后重试或联系学校管理员。
             </p>
-          ) : null}
+          ) : (
+            <p className="mt-5 rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] p-3 text-xs leading-5 text-[var(--sh-brand-700)]">
+              当前为体验环境，体验账号已自动填写，不会连接学校正式账号。
+            </p>
+          )}
           <label className="mt-7 block">
             <span className="text-sm font-semibold">账号</span>
             <input

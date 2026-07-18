@@ -76,17 +76,11 @@ export const projectSteps: Array<{
   },
   {
     group: "写教案",
-    items: [
-      { key: "lesson-plan", label: "生成教案", status: "review_required" },
-      { key: "lesson-plan-review", label: "修改并确认", status: "ready" },
-    ],
+    items: [{ key: "lesson-plan", label: "编写并确认教案", status: "review_required" }],
   },
   {
     group: "选课堂导入",
-    items: [
-      { key: "intro-options", label: "查看三类九套", status: "approved" },
-      { key: "intro-selection", label: "选择一套方案", status: "review_required" },
-    ],
+    items: [{ key: "intro-options", label: "选择课堂导入", status: "review_required" }],
   },
   {
     group: "做 PPT",
