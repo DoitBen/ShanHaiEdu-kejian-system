@@ -59,7 +59,7 @@ export function VideoStyleStep() {
     });
   };
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button
@@ -81,13 +81,13 @@ export function VideoStyleStep() {
             {approved ? "画面风格已确定" : "采用这个画面风格"}
           </Button>
         }
-        description="这张视觉母图只锁定角色、材质、光线和运动语言，不替代具体人物、场景和道具图片。"
         eyebrow="当前要做：确定视频画面风格"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="果汁标签侦探 · 视觉母图"
       />
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_280px]">
-        <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-5 md:p-10">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+        <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-3 md:p-4">
           <StyleVisual style={selected} />
         </section>
         <aside className="min-w-0">
@@ -114,7 +114,7 @@ export function VideoStyleStep() {
           </div>
         </aside>
       </div>
-      <div className="mt-5 grid gap-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 sm:grid-cols-3">
+      <div className="mt-4 grid gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 sm:grid-cols-3">
         <div>
           <p className="text-xs text-[var(--sh-ink-muted)]">媒介与材质</p>
           <p className="mt-1 text-sm font-semibold text-[var(--sh-ink-strong)]">{selected.name}</p>

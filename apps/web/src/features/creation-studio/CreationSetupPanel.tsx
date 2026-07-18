@@ -15,15 +15,13 @@ export function CreationSetupPanel({
   const [selectedInspiration, setSelectedInspiration] = useState(0);
   const Icon = config.icon;
   const itemLabel = type === "image" ? "张" : type === "video" ? "段" : "套";
-  const visualWidth =
-    type === "image"
-      ? "max-w-[200px] sm:w-[clamp(280px,calc(100vh-520px),360px)] sm:max-w-none"
-      : "max-w-[620px]";
+  const visualWidth = type === "image" ? "w-[clamp(180px,28vw,240px)]" : "w-full max-w-[560px]";
+  const workspaceWidth = type === "image" ? "max-w-[720px]" : "max-w-[1040px]";
 
   return (
     <section
       aria-label="作品展示区"
-      className="mx-auto flex min-h-full max-w-[1040px] flex-col justify-center"
+      className={`mx-auto flex w-full ${workspaceWidth} flex-col justify-start`}
       data-testid="creation-output-region"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
@@ -49,7 +47,7 @@ export function CreationSetupPanel({
       </div>
 
       <div
-        className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] p-3 shadow-[var(--sh-shadow-card)] sm:p-4"
+        className="rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-soft)] p-2.5 shadow-[var(--sh-shadow-card)] sm:p-3"
         data-testid="creation-preview-panel"
       >
         <div className="flex items-center justify-between gap-3 px-1 pb-3">
@@ -71,10 +69,7 @@ export function CreationSetupPanel({
           </span>
         </div>
 
-        <div
-          className={`relative mx-auto w-full ${visualWidth}`}
-          data-testid="creation-main-visual"
-        >
+        <div className={`relative mx-auto ${visualWidth}`} data-testid="creation-main-visual">
           <div className="overflow-hidden rounded-[var(--sh-radius-md)] border-[5px] border-[var(--sh-surface-elevated)] bg-[var(--sh-surface-elevated)] shadow-[var(--sh-shadow-card)]">
             <CreativeResultVisual
               ratio={settings.ratio}

@@ -15,7 +15,7 @@ export function TaskStatusBar({ projectId }: { projectId: string }) {
       task.status === "partially_completed",
   ).length;
   return (
-    <div className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4 py-2 text-xs text-[var(--sh-ink-muted)]">
+    <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4 py-1.5 text-xs text-[var(--sh-ink-muted)]">
       <span className="flex items-center gap-1.5 text-[var(--sh-success)]">
         <Cloud aria-hidden="true" className="size-3.5" />
         草稿已保存

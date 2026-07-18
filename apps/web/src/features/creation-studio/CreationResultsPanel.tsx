@@ -36,10 +36,8 @@ export function CreationResultsPanel({
 }: CreationResultsPanelProps) {
   const running = stage === "running";
   const renderedGeneration = running ? Math.max(0, generation - 1) : generation;
-  const visualWidth =
-    type === "image"
-      ? "max-w-[200px] sm:w-[clamp(280px,calc(100vh-520px),360px)] sm:max-w-none"
-      : "max-w-[680px]";
+  const visualWidth = type === "image" ? "w-[clamp(180px,28vw,240px)]" : "w-full max-w-[600px]";
+  const workspaceWidth = type === "image" ? "max-w-[720px]" : "max-w-[1040px]";
   const candidates = Array.from({ length: candidateCount }, (_, index) => index);
   const downloadLabel =
     type === "image" ? "下载这张图片" : type === "video" ? "下载视频说明" : "下载课件预览";
@@ -58,7 +56,7 @@ export function CreationResultsPanel({
     <section
       aria-busy={running}
       aria-label="创作结果"
-      className="mx-auto flex min-h-full max-w-[1040px] flex-col justify-center"
+      className={`mx-auto flex w-full ${workspaceWidth} flex-col justify-start`}
       data-generation={generation}
       data-testid="creation-output-region"
     >
@@ -115,7 +113,7 @@ export function CreationResultsPanel({
           </span>
         </div>
         <div
-          className={`mx-auto w-full ${visualWidth}`}
+          className={`mx-auto ${visualWidth}`}
           data-render-generation={renderedGeneration}
           data-testid="creation-main-visual"
         >

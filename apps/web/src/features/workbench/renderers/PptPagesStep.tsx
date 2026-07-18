@@ -102,7 +102,7 @@ export function PptPagesStep() {
     regenerationTimers.current.add(timer);
   };
   return (
-    <div className="min-h-full px-3 py-5 md:px-5">
+    <div className="min-h-full px-3 py-3 md:px-5 md:py-4">
       <FocusPageHeader
         action={
           approved ? (
@@ -134,8 +134,8 @@ export function PptPagesStep() {
             </Button>
           )
         }
-        description="直接修改文字、数学图形和图片。正文页始终保持纯白背景。"
         eyebrow="当前要做：检查并修改 PPT 正文"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="认识百分数 · 7 页"
       />
@@ -146,7 +146,7 @@ export function PptPagesStep() {
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`}
         />
       ) : null}
-      <div className="mt-5 grid min-h-[620px] gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">
+      <div className="mt-4 grid gap-3 lg:h-[min(620px,calc(100dvh-300px))] lg:min-h-[420px] lg:grid-cols-[148px_minmax(0,1fr)] lg:overflow-hidden">
         <aside className="hidden space-y-2 overflow-y-auto lg:block">
           {pageLabels.map((label, index) => (
             <button
@@ -174,7 +174,7 @@ export function PptPagesStep() {
           ))}
         </aside>
         <section className="flex min-w-0 flex-col">
-          <div className="mb-3 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mb-2 flex min-h-10 flex-nowrap items-center gap-1 overflow-x-auto rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <IconButton
               disabled={approved}
               label="画布设置"
@@ -217,8 +217,14 @@ export function PptPagesStep() {
               <MoreHorizontal aria-hidden="true" />
             </IconButton>
           </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-6">
-            <div className="w-full max-w-5xl">
+          <div
+            className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-2 md:p-3"
+            data-testid="ppt-canvas-stage"
+          >
+            <div
+              className="aspect-video w-full lg:h-full lg:max-h-full lg:w-auto lg:max-w-full"
+              data-testid="ppt-slide-frame"
+            >
               {page === 0 ? (
                 <div className="aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-art-navy)] p-[8%] text-white shadow-[var(--sh-shadow-floating)]">
                   <p className="text-sm [color:var(--sh-artifact-on-dark-muted)]">六年级数学</p>
@@ -226,7 +232,7 @@ export function PptPagesStep() {
                     aria-label="封面标题"
                     contentEditable={!approved}
                     suppressContentEditableWarning
-                    className="mt-3 text-4xl font-bold [color:var(--sh-artifact-on-dark)] outline-none focus:bg-white/10"
+                    className="mt-3 text-[clamp(1.4rem,3vw,2.5rem)] font-bold [color:var(--sh-artifact-on-dark)] outline-none focus:bg-white/10"
                     onBlur={(event) => saveContent("page-0-title", event.currentTarget.textContent)}
                     onInput={() => setSaveState("有未保存修改")}
                   >
@@ -256,7 +262,7 @@ export function PptPagesStep() {
                     aria-label={`第 ${String(page + 1)} 页正文`}
                     contentEditable={!approved}
                     suppressContentEditableWarning
-                    className="mt-4 max-w-[60%] text-3xl font-bold [color:var(--sh-artifact-ink)] outline-none focus:bg-[var(--sh-art-paper-green)]"
+                    className="mt-4 max-w-[60%] text-[clamp(1.2rem,2.4vw,2rem)] font-bold [color:var(--sh-artifact-ink)] outline-none focus:bg-[var(--sh-art-paper-green)]"
                     onBlur={(event) =>
                       saveContent(`page-${String(page)}-body`, event.currentTarget.textContent)
                     }

@@ -31,8 +31,8 @@ export function MarkdownDocument({
 }) {
   const editorId = useId();
   return (
-    <section aria-label={title} className="mt-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-3 py-2">
+    <section aria-label={title} className="mt-4">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-3 py-1.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="grid size-8 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] bg-[var(--sh-brand-50)] text-[var(--sh-brand-700)]">
             <FileText aria-hidden="true" className="size-4" />
@@ -57,7 +57,7 @@ export function MarkdownDocument({
           >
             <button
               aria-pressed={mode === "preview"}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium ${mode === "preview" ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)]"}`}
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium ${mode === "preview" ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)]"}`}
               onClick={() => onModeChange("preview")}
               type="button"
             >
@@ -66,7 +66,7 @@ export function MarkdownDocument({
             </button>
             <button
               aria-pressed={mode === "edit"}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium ${mode === "edit" ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)]"}`}
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-[var(--sh-radius-sm)] px-3 text-sm font-medium ${mode === "edit" ? "bg-[var(--sh-surface-elevated)] text-[var(--sh-ink-strong)] shadow-[var(--sh-shadow-card)]" : "text-[var(--sh-ink-muted)]"}`}
               disabled={readOnly}
               onClick={() => onModeChange("edit")}
               type="button"
@@ -93,7 +93,7 @@ export function MarkdownDocument({
           <span className="sr-only">{ariaLabel}</span>
           <textarea
             aria-label={ariaLabel}
-            className="min-h-[720px] w-full resize-y rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-paper)] px-5 py-6 font-mono text-[15px] leading-8 text-[var(--sh-ink-default)] shadow-[var(--sh-shadow-card)] outline-none transition-[border-color,box-shadow] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)] disabled:cursor-not-allowed disabled:opacity-70 md:px-12"
+            className="min-h-[min(620px,calc(100dvh-280px))] w-full resize-y rounded-[var(--sh-radius-lg)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-paper)] px-5 py-6 font-mono text-[15px] leading-8 text-[var(--sh-ink-default)] shadow-[var(--sh-shadow-card)] outline-none transition-[border-color,box-shadow] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)] disabled:cursor-not-allowed disabled:opacity-70 md:px-12"
             disabled={readOnly}
             id={editorId}
             onChange={(event) => onChange(event.target.value)}

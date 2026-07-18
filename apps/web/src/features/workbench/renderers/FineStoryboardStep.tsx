@@ -77,7 +77,7 @@ export function FineStoryboardStep() {
     );
   };
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button
@@ -93,12 +93,12 @@ export function FineStoryboardStep() {
             {adopted ? "已采用这个片段" : "采用这个结果"}
           </Button>
         }
-        description="选择候选并保存成功后，才会显示为项目里的已采用片段。单个镜头失败不影响其他镜头。"
         eyebrow="当前要做：检查并采用视频片段"
+        hideEyebrow
         status={<StatusBadge status={shot.status} />}
         title={`${shot.id} · ${String(shot.duration)} 秒`}
       />
-      <div className="mt-6 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)_280px]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)_240px]">
         <aside className="space-y-2">
           {shots.map((item, index) => (
             <button
@@ -120,7 +120,7 @@ export function FineStoryboardStep() {
           ))}
         </aside>
         <section className="min-w-0">
-          <div className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-3 md:p-5">
+          <div className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-3">
             <VideoScenePreview />
           </div>
           <div className="mt-3 flex gap-2 overflow-x-auto">
@@ -146,7 +146,7 @@ export function FineStoryboardStep() {
             ))}
           </div>
         </section>
-        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5">
+        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4">
           <h2 className="font-semibold text-[var(--sh-ink-strong)]">镜头内容</h2>
           <div className="mt-4 space-y-4 text-sm">
             <div>

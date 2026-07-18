@@ -71,7 +71,7 @@ export function RoughStoryboardStep() {
     setReorderMessage(`已将故事节拍移到第 ${String(to + 1)} 位`);
   };
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button disabled={approved} onClick={() => persist(items, true)} size="lg">
@@ -79,16 +79,16 @@ export function RoughStoryboardStep() {
             {approved ? "故事镜头已确认" : "确认故事镜头"}
           </Button>
         }
-        description="先检查故事节拍、总时长和画面需求；具体镜头变化会在下一步继续调整。"
         eyebrow="当前要做：安排故事镜头"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={`${String(items.length)} 个故事节拍 · 55 秒`}
       />
-      <div className="mt-8 overflow-x-auto pb-5">
-        <div className="flex min-w-[980px] items-stretch gap-3">
+      <div className="mt-4 pb-4">
+        <div className="grid items-stretch gap-3 md:grid-cols-2 xl:grid-cols-5">
           {items.map((beat, index) => (
             <article
-              className="relative flex min-h-72 w-[220px] shrink-0 flex-col rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
+              className="relative flex min-w-0 flex-col rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3"
               key={beat.title}
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => {
@@ -125,7 +125,7 @@ export function RoughStoryboardStep() {
               <h2 className="mt-3 font-semibold text-[var(--sh-ink-strong)]">{beat.title}</h2>
               <textarea
                 aria-label={`${beat.title}主要事件`}
-                className="mt-3 min-h-24 flex-1 resize-none rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 text-sm leading-6 outline-none focus:border-[var(--sh-brand-500)] focus:bg-[var(--sh-surface-elevated)]"
+                className="mt-3 min-h-20 flex-1 resize-none rounded-[var(--sh-radius-sm)] border border-transparent bg-[var(--sh-surface-soft)] p-2 text-sm leading-5 outline-none focus:border-[var(--sh-brand-500)] focus:bg-[var(--sh-surface-elevated)]"
                 onChange={(event) =>
                   persist(
                     items.map((item, itemIndex) =>
@@ -136,7 +136,7 @@ export function RoughStoryboardStep() {
                 }
                 value={beat.event}
               />
-              <p className="mt-4 flex items-start gap-1.5 text-xs leading-5 text-[var(--sh-ink-muted)]">
+              <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-[var(--sh-ink-muted)]">
                 <Image aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                 {beat.assets}
               </p>

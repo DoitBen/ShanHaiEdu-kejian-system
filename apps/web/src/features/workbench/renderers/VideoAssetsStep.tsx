@@ -19,7 +19,7 @@ export function VideoAssetsStep() {
   const [message, setMessage] = useState("");
   const { openContextDrawer } = useWorkbenchUi();
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Link
@@ -30,15 +30,15 @@ export function VideoAssetsStep() {
             <ArrowRight aria-hidden="true" />
           </Link>
         }
-        description="已准备画面风格、参考图和 4 条生成要求。这里不复制完整生图工作台。"
         eyebrow="当前要做：准备视频所需图片"
+        hideEyebrow
         status={<StatusBadge status="ready" />}
         title="需要生成 4 类图片资产"
       />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {assets.map(([type, title, status], index) => (
           <article
-            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5"
+            className="rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
             key={title}
           >
             <div className="flex items-center justify-between">

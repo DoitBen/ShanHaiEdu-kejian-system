@@ -27,7 +27,7 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
     : (lessonDivision?.status ?? (lessonItems.length > 0 ? "review_required" : "not_ready"));
   const ready = status === "approved" || status === "ready";
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         description={
           isMaterials
@@ -42,11 +42,11 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
         status={<StatusBadge status={status} />}
         title={isMaterials ? "查看教材" : "安排课时"}
       />
-      <div className="mt-6 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-6 text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
+      <div className="mt-4 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 text-center">
+        <span className="mx-auto grid size-11 place-items-center rounded-full bg-[var(--sh-brand-50)] text-[var(--sh-brand-600)]">
           <Icon aria-hidden="true" className="size-6" />
         </span>
-        <h2 className="mt-5 text-lg font-semibold text-[var(--sh-ink-strong)]">
+        <h2 className="mt-3 text-lg font-semibold text-[var(--sh-ink-strong)]">
           {isMaterials
             ? ready
               ? "教材文件已准备"
@@ -59,7 +59,7 @@ export function PreparationStep({ type }: { type: "materials" | "lesson-division
           请在教材与课时页面核对文件信息和课时范围。确认后，后续教案与课件会使用当前版本。
         </p>
         <Link
-          className={`${buttonVariants({ variant: "secondary" })} mt-6`}
+          className={`${buttonVariants({ variant: "secondary" })} mt-4`}
           to={`/app/projects/${projectId}/materials`}
         >
           打开教材与课时

@@ -38,7 +38,7 @@ export function ProjectWorkbenchLayout() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 top-[var(--sh-topbar-height)] z-30 flex flex-col bg-[var(--sh-surface-canvas)]">
-      <header className="flex min-h-[60px] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 md:px-5">
+      <header className="flex min-h-[52px] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 md:px-5">
         <Link
           aria-label="返回项目"
           className="inline-grid size-10 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"

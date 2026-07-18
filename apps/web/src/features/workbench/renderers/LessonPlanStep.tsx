@@ -93,7 +93,7 @@ export function LessonPlanStep() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button disabled={approved} onClick={approvePlan} size="lg">
@@ -101,8 +101,8 @@ export function LessonPlanStep() {
             {approved ? "教案已确认" : "确认教案并继续"}
           </Button>
         }
-        description="逐段检查并直接修改。确认后 PPT 才能开始；课堂导入方案不受影响。"
         eyebrow={`当前要做：修改并确认${lesson?.title ?? "当前课时"}教案`}
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={documentTitle}
       />

@@ -22,7 +22,7 @@ export function FinalVideoStep() {
   const [message, setMessage] = useState("");
   const { openContextDrawer } = useWorkbenchUi();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button
@@ -39,12 +39,12 @@ export function FinalVideoStep() {
             {approved ? "成片已确认" : "确认成片"}
           </Button>
         }
-        description="5 个已采用片段、旁白、音乐和字幕已按时间线合成，结尾停在课堂首问。"
         eyebrow="当前要做：检查课堂导入视频成片"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="果汁标签侦探 · 00:55"
       />
-      <div className="mt-6 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-4 md:p-6">
+      <div className="mt-4 rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-player)] p-3 md:p-4">
         <VideoScenePreview />
       </div>
       <div className="mt-5 grid gap-4 md:grid-cols-4">

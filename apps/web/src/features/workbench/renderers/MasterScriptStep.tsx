@@ -100,7 +100,7 @@ export function MasterScriptStep() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           approved ? (
@@ -133,8 +133,8 @@ export function MasterScriptStep() {
             </Button>
           )
         }
-        description="先完整阅读故事，再切换到编辑视图修改正文。确认后才会安排故事镜头。"
         eyebrow="当前要做：确认完整视频故事"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={title}
       />
@@ -145,7 +145,7 @@ export function MasterScriptStep() {
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`}
         />
       ) : null}
-      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] p-4 text-sm">
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] px-3 py-2 text-xs">
         <strong className="text-[var(--sh-ink-strong)]">课堂交接：</strong>
         <span className="text-[var(--sh-ink-muted)]">
           三张标签并排出现，人物停下选择，等待课堂讨论。

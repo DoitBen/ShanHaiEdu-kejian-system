@@ -20,15 +20,61 @@ test("首页进入项目并恢复课时工作台", async ({ page }) => {
 });
 
 test("三类九套选择不阻塞教案", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 });
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/intro-options`);
-  await expect(page.getByText("选择只决定课堂导入视频，不影响教案通过和 PPT 制作。")).toBeVisible();
+  await expect(page.getByText("选择只决定课堂导入视频，不影响教案通过和 PPT 制作。")).toHaveCount(
+    0,
+  );
+  const optionCards = page.getByRole("button", { name: /方案：/ });
+  await expect(optionCards).toHaveCount(9);
+  const firstRow = await optionCards.evaluateAll((cards) =>
+    cards.slice(0, 3).map((card) => Math.round(card.getBoundingClientRect().y)),
+  );
+  expect(new Set(firstRow).size).toBe(1);
+
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.reload();
+  const selectedSummary = page.getByTestId("intro-selected-summary");
+  await expect(selectedSummary).toBeInViewport();
   await expect(page.getByRole("button", { name: "选择故事方案：失而复得的航海图" })).toBeVisible();
+  await page.getByRole("button", { name: "选择故事方案：失而复得的航海图" }).click();
+  await expect(selectedSummary).toContainText("失而复得的航海图");
   await page.getByRole("button", { name: "采用这套方案并继续" }).click();
   await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
   await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
+});
+
+test("PPT 正文按可用高度完整显示", async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 1280 });
+  await loginAsTeacher(page);
+  await unlockWorkbenchStep(page, projectId, lessonId, "ppt-pages");
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-pages`);
+
+  const stageBox = await page.getByTestId("ppt-canvas-stage").boundingBox();
+  const slideBox = await page.getByTestId("ppt-slide-frame").boundingBox();
+  expect(stageBox).not.toBeNull();
+  expect(slideBox).not.toBeNull();
+  expect(slideBox?.width ?? 0).toBeGreaterThan(600);
+  expect(slideBox?.height ?? 0).toBeGreaterThan(320);
+  expect((slideBox?.y ?? 0) + (slideBox?.height ?? 0)).toBeLessThanOrEqual(
+    (stageBox?.y ?? 0) + (stageBox?.height ?? 0) + 1,
+  );
+  expect((stageBox?.y ?? 0) + (stageBox?.height ?? 0)).toBeLessThanOrEqual(800);
+
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.reload();
+  const mobileStageBox = await page.getByTestId("ppt-canvas-stage").boundingBox();
+  const mobileSlideBox = await page.getByTestId("ppt-slide-frame").boundingBox();
+  expect(mobileStageBox).not.toBeNull();
+  expect(mobileSlideBox).not.toBeNull();
+  expect((mobileSlideBox?.width ?? 0) / (mobileSlideBox?.height ?? 1)).toBeCloseTo(16 / 9, 2);
+  expect(mobileStageBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(
+    (mobileSlideBox?.height ?? 0) + 24,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test("独立创作按创作、选用、保存顺序推进", async ({ page }) => {

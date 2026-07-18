@@ -46,7 +46,7 @@ export function PptOutlineStep() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button
@@ -68,8 +68,8 @@ export function PptOutlineStep() {
             {approved ? "页面安排已确认" : "确认页面安排"}
           </Button>
         }
-        description="每页只承担一个教学任务。调整顺序时，请留意教材知识和例题的先后关系。"
         eyebrow="当前要做：确认 PPT 页面安排"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title={`${String(pages.length)} 页课堂课件`}
       />
@@ -80,10 +80,10 @@ export function PptOutlineStep() {
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`}
         />
       ) : null}
-      <div className="mt-6 space-y-3">
+      <div className="mt-4 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
         {pages.map((page, index) => (
           <article
-            className="flex items-center gap-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4"
+            className="flex min-w-0 items-center gap-2 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3"
             key={page.id}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => {
@@ -126,9 +126,9 @@ export function PptOutlineStep() {
                 }
                 value={page.title}
               />
-              <p className="mt-1 text-sm text-[var(--sh-ink-muted)]">唯一教学任务：{page.task}</p>
+              <p className="mt-1 truncate text-sm text-[var(--sh-ink-muted)]">{page.task}</p>
             </div>
-            <span className="hidden rounded-full bg-[var(--sh-surface-soft)] px-3 py-1 text-xs text-[var(--sh-ink-muted)] md:block">
+            <span className="hidden rounded-full bg-[var(--sh-surface-soft)] px-2 py-1 text-xs text-[var(--sh-ink-muted)] 2xl:block">
               {page.source}
             </span>
             <IconButton

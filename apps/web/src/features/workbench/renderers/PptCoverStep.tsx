@@ -60,7 +60,7 @@ export function PptCoverStep() {
     candidates.find((candidate) => candidate.id === selectedId) ??
     requiredItem(candidates, 0, "默认封面候选");
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           approved ? (
@@ -98,12 +98,12 @@ export function PptCoverStep() {
             </Button>
           )
         }
-        description="选择后，正文会继承这张封面的视觉语言，背景仍保持纯白。"
         eyebrow="当前要做：选择一张 PPT 封面"
+        hideEyebrow
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="认识百分数 · 封面"
       />
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_240px]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
         <section className="rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-4 md:p-6">
           <div className="mx-auto max-w-4xl shadow-[var(--sh-shadow-floating)]">
             <CoverVisual candidate={selected} />

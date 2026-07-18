@@ -155,8 +155,9 @@ test("1440×900 使用上方展示区和底部悬浮输入台", async ({ page })
   expect(previewBox).not.toBeNull();
   expect(composerBox).not.toBeNull();
   expect(promptBox?.width ?? 0).toBeGreaterThanOrEqual(700);
-  expect(previewBox?.width ?? 0).toBeGreaterThanOrEqual(900);
-  expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(360);
+  expect(previewBox?.width ?? 0).toBeGreaterThanOrEqual(620);
+  expect(previewBox?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(760);
+  expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(260);
   expect(promptBox?.y ?? 0).toBeGreaterThan((visualBox?.y ?? 0) + (visualBox?.height ?? 0));
   expect(composerBox?.y ?? 0).toBeGreaterThanOrEqual(
     (outputBox?.y ?? 0) + (outputBox?.height ?? 0) - 1,

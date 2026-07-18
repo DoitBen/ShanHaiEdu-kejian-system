@@ -1,5 +1,5 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { Check, ChevronRight, Clock3, Edit3, Info } from "lucide-react";
+import { Check, ChevronRight, Clock3, Edit3 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
@@ -48,7 +48,7 @@ function OptionCard({
         </strong>
       </div>
       <h3 className="mt-4 font-semibold text-[var(--sh-ink-strong)]">{option.title}</h3>
-      <p className="mt-2 line-clamp-3 text-sm leading-6 text-[var(--sh-ink-muted)]">
+      <p className="mt-2 line-clamp-2 text-sm leading-5 text-[var(--sh-ink-muted)]">
         {option.concept}
       </p>
       <div className="mt-4 flex items-center justify-between text-xs text-[var(--sh-ink-faint)]">
@@ -94,7 +94,7 @@ export function IntroOptionsStep() {
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 md:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
           <Button disabled={adopted} onClick={() => saveSelection(selected, true)} size="lg">
@@ -102,8 +102,8 @@ export function IntroOptionsStep() {
             {adopted ? "已选择此方案" : "采用这套方案并继续"}
           </Button>
         }
-        description="选择只决定课堂导入视频，不影响教案通过和 PPT 制作。"
         eyebrow="当前要做：从三类九套中选择课堂导入"
+        hideEyebrow
         status={<StatusBadge status={adopted ? "approved" : "review_required"} />}
         title="课堂导入设计"
       />
@@ -114,11 +114,7 @@ export function IntroOptionsStep() {
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/master-script`}
         />
       ) : null}
-      <div className="mt-5 flex items-start gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-brand-100)] bg-[var(--sh-brand-50)] px-4 py-3 text-sm text-[var(--sh-ink-default)]">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--sh-brand-600)]" />
-        这些方案先独立创作，再只补充一个最小课程回接。视频会停在课堂首问之前，不提前讲授结论。
-      </div>
-      <div className="mt-6 grid min-h-[640px] gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
         <section>
           <Tabs.Root
             onValueChange={(value) => setFilter(value as "all" | IntroCategory)}
@@ -126,11 +122,11 @@ export function IntroOptionsStep() {
           >
             <Tabs.List
               aria-label="方案类别"
-              className="mb-4 inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
+              className="mb-3 inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
             >
               {categories.map((category) => (
                 <Tabs.Trigger
-                  className="min-h-9 rounded-md px-3 text-sm font-medium text-[var(--sh-ink-muted)] data-[state=active]:bg-[var(--sh-surface-elevated)] data-[state=active]:text-[var(--sh-ink-strong)] data-[state=active]:shadow-sm"
+                  className="min-h-8 rounded-md px-3 text-sm font-medium text-[var(--sh-ink-muted)] data-[state=active]:bg-[var(--sh-surface-elevated)] data-[state=active]:text-[var(--sh-ink-strong)] data-[state=active]:shadow-sm"
                   key={category.value}
                   value={category.value}
                 >
@@ -139,7 +135,52 @@ export function IntroOptionsStep() {
               ))}
             </Tabs.List>
           </Tabs.Root>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2">
+          <div
+            className="sticky top-0 z-10 mb-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-card)] xl:hidden"
+            data-testid="intro-selected-summary"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--sh-brand-600)]">
+                  已选方案 · {selected.score} 分
+                </p>
+                <h2 className="mt-1 truncate font-semibold text-[var(--sh-ink-strong)]">
+                  {selected.title}
+                </h2>
+              </div>
+              <button
+                aria-label="编辑当前方案"
+                className="grid size-9 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
+                onClick={() => openContextDrawer("prompt")}
+                type="button"
+              >
+                <Edit3 aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+            <p className="mt-2 line-clamp-2 text-sm leading-5 text-[var(--sh-ink-muted)]">
+              {selected.concept}
+            </p>
+            <details className="mt-2 text-sm text-[var(--sh-ink-default)]">
+              <summary className="cursor-pointer font-semibold text-[var(--sh-brand-700)]">
+                查看开场与课堂回接
+              </summary>
+              <div className="mt-2 space-y-2 border-t border-[var(--sh-line-subtle)] pt-2 leading-5">
+                <p>
+                  <strong>开场：</strong>
+                  {selected.hook}
+                </p>
+                <p>
+                  <strong>课堂首问：</strong>
+                  {selected.firstQuestion}
+                </p>
+                <p>
+                  <strong>课程回接：</strong>
+                  {selected.courseAnchor}
+                </p>
+              </div>
+            </details>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((option) => (
               <OptionCard
                 active={selected.key === option.key}
@@ -150,7 +191,7 @@ export function IntroOptionsStep() {
             ))}
           </div>
         </section>
-        <aside className="h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-5 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-4">
+        <aside className="hidden h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-3 xl:block xl:max-h-[calc(100dvh-230px)] xl:overflow-y-auto">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[var(--sh-brand-600)]">
@@ -169,7 +210,7 @@ export function IntroOptionsStep() {
               <Edit3 aria-hidden="true" className="size-4" />
             </button>
           </div>
-          <div className="mt-5 space-y-5 text-sm">
+          <div className="mt-4 space-y-4 text-sm">
             <section>
               <h3 className="font-semibold text-[var(--sh-ink-strong)]">独立创意</h3>
               <p className="mt-1 leading-6 text-[var(--sh-ink-muted)]">{selected.concept}</p>
@@ -178,7 +219,7 @@ export function IntroOptionsStep() {
               <h3 className="font-semibold text-[var(--sh-ink-strong)]">开场钩子</h3>
               <p className="mt-1 leading-6 text-[var(--sh-ink-muted)]">{selected.hook}</p>
             </section>
-            <section className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-4">
+            <section className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-3">
               <h3 className="font-semibold text-[var(--sh-ink-strong)]">最小课程回接</h3>
               <p className="mt-2 leading-6 text-[var(--sh-ink-default)]">{selected.courseAnchor}</p>
             </section>
