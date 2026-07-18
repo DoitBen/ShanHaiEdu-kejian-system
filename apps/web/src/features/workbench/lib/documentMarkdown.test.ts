@@ -35,7 +35,12 @@ describe("工作台连续稿件格式", () => {
   });
 
   it("母版剧本保留故事场次与声音意图", () => {
-    const markdown = serializeMasterScript("果汁标签侦探", "让学生发现公平比较的问题。", scenes);
+    const markdown = serializeMasterScript(
+      "果汁标签侦探",
+      "让学生发现公平比较的问题。",
+      scenes,
+      "三张标签并排出现，等待学生判断。",
+    );
     const parsed = parseMasterScript(markdown, {
       scenes,
       summary: "让学生发现公平比较的问题。",
@@ -43,6 +48,7 @@ describe("工作台连续稿件格式", () => {
     });
 
     expect(markdown).toContain("## 场次 1｜标签上的谜题（0:00—0:18）");
+    expect(markdown).toContain("三张标签并排出现，等待学生判断。");
     expect(parsed.scenes).toHaveLength(1);
     expect(parsed.scenes[0]).toMatchObject({
       action: "果汁依次落桌。",

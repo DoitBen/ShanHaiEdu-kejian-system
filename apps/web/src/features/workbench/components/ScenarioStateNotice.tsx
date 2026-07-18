@@ -93,10 +93,10 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
       <div className="flex flex-wrap items-center gap-2 border-b border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4 py-2 text-xs">
         <MessageSquareText aria-hidden="true" className="size-5 text-[var(--sh-brand-600)]" />
         <span className="flex-1 text-[var(--sh-ink-default)]">
-          生成前可以检查并修改业务要求，平台锁定约束保持只读。
+          生成前可以检查并修改内容要求，课程范围和儿童安全要求保持不变。
         </span>
         <Button onClick={() => openContextDrawer("prompt")} size="sm" variant="secondary">
-          查看完整生成指令
+          查看内容要求
         </Button>
       </div>
     );

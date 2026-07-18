@@ -1,12 +1,12 @@
 import {
+  BookOpen,
   Check,
-  Image,
-  LayoutTemplate,
+  CheckCircle2,
   MoreHorizontal,
   PencilLine,
   Plus,
   Replace,
-  Type,
+  Settings2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -38,6 +38,7 @@ type SavedPptPages = {
   approved: boolean;
   page: number;
   content: Record<string, string>;
+  pageRevisions: Record<string, number>;
   regeneratedPages: number[];
 };
 
@@ -45,6 +46,22 @@ const defaultContent: SavedPptPages["content"] = {
   "page-0-subtitle": "从生活中的数据，看见整体与部分",
   "page-0-title": "认识百分数",
 };
+
+function regeneratedContent(page: number, revision: number) {
+  if (page === 0) {
+    return {
+      "page-0-subtitle":
+        revision % 2 === 0 ? "从课堂问题出发，读懂整体与部分" : "从果汁标签出发，读懂整体与部分",
+    };
+  }
+  if (page === 2) return {};
+  return {
+    [`page-${String(page)}-body`]:
+      revision % 2 === 0
+        ? "先观察图中的整体与部分，再用一句话解释这个百分数"
+        : "从生活数据中找到部分与整体的关系，并说出判断理由",
+  };
+}
 
 export function PptPagesStep() {
   const { lessonId = "", projectId = "" } = useParams();
@@ -57,7 +74,9 @@ export function PptPagesStep() {
       : 2;
   const approved = stored?.approved === true;
   const content = { ...defaultContent, ...(stored?.content ?? {}) };
+  const pageRevisions = stored?.pageRevisions ?? {};
   const regeneratedPages = Array.isArray(stored?.regeneratedPages) ? stored.regeneratedPages : [];
+  const pageRevision = pageRevisions[String(page)] ?? 0;
   const [mobilePagesOpen, setMobilePagesOpen] = useState(false);
   const [saveState, setSaveState] = useState("已保存");
   const regenerationTimers = useRef(new Set<number>());
@@ -77,6 +96,7 @@ export function PptPagesStep() {
         approved: latest?.approved ?? approved,
         content: { ...content, ...(latest?.content ?? {}) },
         page: latest?.page ?? page,
+        pageRevisions: latest?.pageRevisions ?? pageRevisions,
         regeneratedPages: latest?.regeneratedPages ?? regeneratedPages,
         ...patch,
       },
@@ -96,13 +116,27 @@ export function PptPagesStep() {
       regenerationTimers.current.delete(timer);
       const latestRegeneratedPages =
         getMockDraft<Partial<SavedPptPages>>(draftKey)?.value.regeneratedPages ?? [];
-      persist({ regeneratedPages: [...new Set([...latestRegeneratedPages, currentPage])] });
+      const latestDraft = getMockDraft<Partial<SavedPptPages>>(draftKey)?.value;
+      const nextRevision = (latestDraft?.pageRevisions?.[String(currentPage)] ?? 0) + 1;
+      persist({
+        content: {
+          ...content,
+          ...(latestDraft?.content ?? {}),
+          ...regeneratedContent(currentPage, nextRevision),
+        },
+        pageRevisions: {
+          ...pageRevisions,
+          ...(latestDraft?.pageRevisions ?? {}),
+          [String(currentPage)]: nextRevision,
+        },
+        regeneratedPages: [...new Set([...latestRegeneratedPages, currentPage])],
+      });
       setSaveState("已重新生成并保存");
     }, 500);
     regenerationTimers.current.add(timer);
   };
   return (
-    <div className="min-h-full px-3 py-3 md:px-5 md:py-4">
+    <div className="min-h-full px-3 py-3 md:px-4 md:py-3">
       <FocusPageHeader
         action={
           approved ? (
@@ -146,14 +180,15 @@ export function PptPagesStep() {
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-export`}
         />
       ) : null}
-      <div className="mt-4 grid gap-3 lg:h-[min(620px,calc(100dvh-300px))] lg:min-h-[420px] lg:grid-cols-[148px_minmax(0,1fr)] lg:overflow-hidden">
-        <aside className="hidden space-y-2 overflow-y-auto lg:block">
+      <div className="mt-3 grid gap-3 lg:h-[min(680px,calc(100dvh-255px))] lg:min-h-0 lg:grid-cols-[132px_minmax(0,1fr)] lg:overflow-hidden">
+        <aside className="hidden space-y-1.5 overflow-y-auto lg:block">
           {pageLabels.map((label, index) => (
             <button
               aria-pressed={page === index}
-              className={`w-full rounded-[var(--sh-radius-sm)] border p-2 text-left ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)]"}`}
+              className={`w-full rounded-[var(--sh-radius-sm)] border p-1.5 text-left ${page === index ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)]"}`}
               key={label}
               onClick={() => selectPage(index)}
+              title={label}
               type="button"
             >
               <div className="aspect-video rounded bg-[var(--sh-artifact-paper)] p-2 shadow-sm">
@@ -174,27 +209,27 @@ export function PptPagesStep() {
           ))}
         </aside>
         <section className="flex min-w-0 flex-col">
-          <div className="mb-2 flex min-h-10 flex-nowrap items-center gap-1 overflow-x-auto rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mb-1.5 flex min-h-9 flex-nowrap items-center gap-1 overflow-x-auto rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-paper)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <IconButton
               disabled={approved}
-              label="画布设置"
+              label="查看检查结果"
               onClick={() => openContextDrawer("checks")}
             >
-              <LayoutTemplate aria-hidden="true" />
+              <CheckCircle2 aria-hidden="true" />
             </IconButton>
             <IconButton
               disabled={approved}
-              label="替换主视觉"
+              label="查看参考内容"
               onClick={() => openContextDrawer("references")}
             >
-              <Image aria-hidden="true" />
+              <BookOpen aria-hidden="true" />
             </IconButton>
             <IconButton
               disabled={approved}
-              label="文字设置"
+              label="编辑内容要求"
               onClick={() => openContextDrawer("prompt")}
             >
-              <Type aria-hidden="true" />
+              <Settings2 aria-hidden="true" />
             </IconButton>
             <Button
               className="shrink-0"
@@ -206,7 +241,11 @@ export function PptPagesStep() {
               <Replace aria-hidden="true" />
               重新生成本页
             </Button>
-            <span className="sr-only text-xs text-[var(--sh-success)] sm:not-sr-only sm:ml-auto sm:shrink-0">
+            <span
+              aria-live="polite"
+              className="sr-only text-xs text-[var(--sh-success)] sm:not-sr-only sm:ml-auto sm:shrink-0"
+              role="status"
+            >
               第 {page + 1} 页{saveState}
             </span>
             <IconButton
@@ -218,11 +257,11 @@ export function PptPagesStep() {
             </IconButton>
           </div>
           <div
-            className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-2 md:p-3"
+            className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[var(--sh-radius-md)] bg-[var(--sh-surface-stage)] p-1.5 md:p-2 lg:[container-type:size]"
             data-testid="ppt-canvas-stage"
           >
             <div
-              className="aspect-video w-full lg:h-full lg:max-h-full lg:w-auto lg:max-w-full"
+              className="aspect-video w-full lg:w-[min(100%,177.7778cqh)]"
               data-testid="ppt-slide-frame"
             >
               {page === 0 ? (
@@ -252,7 +291,19 @@ export function PptPagesStep() {
                   </p>
                 </div>
               ) : page === 2 ? (
-                <PercentSlidePreview />
+                <div className="relative aspect-video">
+                  <PercentSlidePreview variant={1} />
+                  {pageRevision > 0 ? (
+                    <p
+                      className="absolute bottom-[8%] left-[49%] max-w-[40%] rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)]/94 px-[2.5%] py-[1.5%] text-[clamp(0.55rem,1.2vw,0.9rem)] font-semibold text-[var(--sh-artifact-ink)] shadow-[var(--sh-shadow-card)]"
+                      data-testid="ppt-regenerated-note"
+                    >
+                      {pageRevision % 2 === 0
+                        ? "再比较：50 格和 37 格有什么不同？"
+                        : "先观察：涂色部分占整体多少？"}
+                    </p>
+                  ) : null}
+                </div>
               ) : (
                 <div className="relative aspect-video rounded-[var(--sh-radius-sm)] bg-[var(--sh-artifact-paper)] p-[7%] text-[var(--sh-artifact-ink)] shadow-[var(--sh-shadow-floating)]">
                   <p className="text-sm font-semibold [color:var(--sh-art-green)]">

@@ -26,7 +26,7 @@ export function FocusPageHeader({
           <span className="sr-only">{eyebrow}</span>
         ) : null}
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h1 className="break-words text-[24px] font-semibold leading-tight text-[var(--sh-ink-strong)] md:text-[26px]">
+          <h1 className="break-words text-[22px] font-semibold leading-tight text-[var(--sh-ink-strong)] md:text-[24px]">
             {title}
           </h1>
           {status}

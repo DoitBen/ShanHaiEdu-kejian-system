@@ -40,7 +40,8 @@ test("新老师可按首页引导进入并用课堂建议补全要求", async ({
   await expect(page.locator("body")).not.toContainText(engineeringCopy);
   await expect(page.getByText("第一次使用？建议先画一张教学图片")).toBeVisible();
   await page.getByRole("link", { name: "去画一张" }).click();
-  await expect(page.getByText("先从这一步开始")).toBeVisible();
+  await expect(page.getByText("正在打开课堂作品")).toBeHidden({ timeout: 15_000 });
+  await expect(page.getByText("先从这一步开始 · 画一张教学图片", { exact: true })).toBeVisible();
 
   const description = page.getByLabel("画面内容");
   await chooseSelect(page, "创作模型", "细节增强");
@@ -157,7 +158,9 @@ test("1440×900 使用上方展示区和底部悬浮输入台", async ({ page })
   expect(promptBox?.width ?? 0).toBeGreaterThanOrEqual(700);
   expect(previewBox?.width ?? 0).toBeGreaterThanOrEqual(620);
   expect(previewBox?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(760);
+  expect(visualBox?.height ?? 0).toBeGreaterThanOrEqual(180);
   expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(260);
+  expect((visualBox?.width ?? 0) / (visualBox?.height ?? 1)).toBeCloseTo(1, 2);
   expect(promptBox?.y ?? 0).toBeGreaterThan((visualBox?.y ?? 0) + (visualBox?.height ?? 0));
   expect(composerBox?.y ?? 0).toBeGreaterThanOrEqual(
     (outputBox?.y ?? 0) + (outputBox?.height ?? 0) - 1,
@@ -216,7 +219,13 @@ test("390px 下输入台固定可用并能展开画面细节", async ({ page }) 
   expect(visualBox?.height ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(280);
   const composerBox = await page.getByTestId("creation-composer-panel").boundingBox();
   expect((composerBox?.y ?? 844) + (composerBox?.height ?? 0)).toBeLessThanOrEqual(844);
-  await expect(page.getByRole("textbox", { name: "创作要求" })).toBeInViewport();
+  const prompt = page.getByRole("textbox", { name: "创作要求" });
+  await expect(prompt).toBeInViewport();
+  const promptHeight = await prompt.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+  }));
+  expect(promptHeight.scrollHeight).toBeLessThanOrEqual(promptHeight.clientHeight);
   await page.getByRole("button", { name: "调整模型、比例和画面细节" }).click();
   await page.getByRole("button", { name: "画面细节" }).click();
   await expect(page.getByRole("complementary", { name: "画面细节调整" })).toBeVisible();

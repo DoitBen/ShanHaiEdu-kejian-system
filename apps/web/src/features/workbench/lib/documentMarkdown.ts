@@ -131,7 +131,12 @@ function labeledLines(scene: ScriptScene) {
   ];
 }
 
-export function serializeMasterScript(title: string, summary: string, scenes: ScriptScene[]) {
+export function serializeMasterScript(
+  title: string,
+  summary: string,
+  scenes: ScriptScene[],
+  handoff: string,
+) {
   return [
     `# ${title}`,
     `> 视频导入母版剧本 · ${String(scenes.length)} 个场次 · 先让学生发现问题，再把问题带回课堂`,
@@ -148,7 +153,7 @@ export function serializeMasterScript(title: string, summary: string, scenes: Sc
       ];
     }),
     "## 课堂交接",
-    "三张标签并排出现，人物停下选择，把最后一个问题留给课堂讨论。",
+    handoff,
   ].join("\n");
 }
 

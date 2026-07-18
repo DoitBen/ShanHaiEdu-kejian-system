@@ -116,14 +116,14 @@ describe("管理端 Mock 操作", () => {
     );
     await user.click(screen.getByRole("button", { name: "添加成员" }));
     expect(screen.getByRole("dialog", { name: "添加成员" })).toBeInTheDocument();
-    await user.type(screen.getByLabelText("姓名"), "赵老师");
-    await user.type(screen.getByLabelText("账号"), "zhao@example.edu");
+    fireEvent.change(screen.getByLabelText("姓名"), { target: { value: "赵老师" } });
+    fireEvent.change(screen.getByLabelText("账号"), { target: { value: "zhao@example.edu" } });
     await user.click(screen.getByRole("button", { name: "取消" }));
     expect(screen.queryByText("赵老师")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "添加成员" }));
-    await user.type(screen.getByLabelText("姓名"), "赵老师");
-    await user.type(screen.getByLabelText("账号"), "zhao@example.edu");
+    fireEvent.change(screen.getByLabelText("姓名"), { target: { value: "赵老师" } });
+    fireEvent.change(screen.getByLabelText("账号"), { target: { value: "zhao@example.edu" } });
     await chooseSelect("角色", "内容管理员");
     await chooseSelect("权限范围", "内容中心");
     await user.click(screen.getByRole("button", { name: "确认添加" }));

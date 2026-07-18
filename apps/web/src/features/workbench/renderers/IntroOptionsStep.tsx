@@ -1,9 +1,20 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { Check, ChevronRight, Clock3, Edit3 } from "lucide-react";
+import { Check, ChevronRight, Clock3, Edit3, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
 import type { IntroCategory, IntroOption } from "@/features/intro-options/model";
+import { markIntroDependentsStale } from "@/features/intro-options/invalidateDependents";
+import {
+  adoptPreviewedIntroOption,
+  getIntroOptionRevision,
+  getPreviewedIntroOptionRevision,
+  isPreviewAdopted,
+  previewIntroOption,
+  readIntroOptionsDraft,
+  resolveIntroOption,
+  returnToAdoptedIntroOption,
+} from "@/features/intro-options/state";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import { NextStepNotice } from "@/features/workbench/components/NextStepNotice";
 import { Button } from "@/shared/ui/Button";
@@ -21,10 +32,12 @@ const categories: Array<{ value: "all" | IntroCategory; label: string }> = [
 
 function OptionCard({
   active,
+  adopted,
   onSelect,
   option,
 }: {
   active: boolean;
+  adopted: boolean;
   onSelect: () => void;
   option: IntroOption;
 }) {
@@ -34,7 +47,7 @@ function OptionCard({
     <button
       aria-label={`选择${categoryLabel}方案：${option.title}`}
       aria-pressed={active}
-      className={`w-full rounded-[var(--sh-radius-md)] border p-4 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 ${active ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] hover:border-[var(--sh-brand-300)]"}`}
+      className={`w-full rounded-[var(--sh-radius-md)] border p-2.5 text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 sm:p-3 ${active ? "border-[var(--sh-brand-500)] bg-[var(--sh-brand-50)] shadow-[var(--sh-shadow-card)]" : "border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] hover:border-[var(--sh-brand-300)]"}`}
       onClick={onSelect}
       type="button"
     >
@@ -42,23 +55,32 @@ function OptionCard({
         <span className="rounded-full bg-[var(--sh-surface-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--sh-brand-600)]">
           {categoryLabel}
         </span>
-        <strong className="text-lg text-[var(--sh-brand-600)]">
+        <strong className="text-base text-[var(--sh-brand-600)] sm:text-lg">
           {option.score}
           <span className="ml-0.5 text-xs font-medium text-[var(--sh-ink-faint)]">分</span>
         </strong>
       </div>
-      <h3 className="mt-4 font-semibold text-[var(--sh-ink-strong)]">{option.title}</h3>
-      <p className="mt-2 line-clamp-2 text-sm leading-5 text-[var(--sh-ink-muted)]">
+      <h3 className="mt-1.5 text-sm font-semibold text-[var(--sh-ink-strong)] sm:mt-2 sm:text-base">
+        {option.title}
+      </h3>
+      <p className="mt-1 line-clamp-2 text-xs leading-5 text-[var(--sh-ink-muted)] sm:text-sm lg:max-xl:hidden">
         {option.concept}
       </p>
-      <div className="mt-4 flex items-center justify-between text-xs text-[var(--sh-ink-faint)]">
+      <div className="mt-1.5 flex items-center justify-between text-[11px] text-[var(--sh-ink-faint)] sm:mt-2 sm:text-xs">
         <span className="flex items-center gap-1">
           <Clock3 aria-hidden="true" className="size-3.5" />约 {option.duration} 秒
         </span>
-        <span className="flex items-center gap-1 font-semibold text-[var(--sh-brand-600)]">
-          查看详情
-          <ChevronRight aria-hidden="true" className="size-3.5" />
-        </span>
+        {adopted ? (
+          <span className="flex items-center gap-1 font-semibold text-[var(--sh-success-strong)]">
+            <Check aria-hidden="true" className="size-3.5" />
+            当前采用
+          </span>
+        ) : (
+          <span className="flex items-center gap-1 font-semibold text-[var(--sh-brand-600)]">
+            查看详情
+            <ChevronRight aria-hidden="true" className="size-3.5" />
+          </span>
+        )}
       </div>
     </button>
   );
@@ -70,22 +92,43 @@ export function IntroOptionsStep() {
   const { openContextDrawer } = useWorkbenchUi();
   const [filter, setFilter] = useState<"all" | IntroCategory>("all");
   const draftKey = `project:${projectId}:lesson:${lessonId}:intro-options`;
-  const stored = runtime.drafts[draftKey]?.value as
-    { adopted?: boolean; selectedKey?: string } | undefined;
-  const selected =
-    introOptions.find((option) => option.key === stored?.selectedKey) ??
-    requiredItem(introOptions, 0, "默认课堂导入方案");
-  const adopted = stored?.adopted === true;
-  const saveSelection = (option: IntroOption, nextAdopted: boolean) => {
-    saveMockDraft(
-      draftKey,
-      { adopted: nextAdopted, selectedKey: option.key },
-      { lessonId, nodeKey: "intro-options", projectId },
-    );
+  const defaultOption = requiredItem(introOptions, 0, "默认课堂导入方案");
+  const stored = readIntroOptionsDraft(runtime.drafts[draftKey]?.value, defaultOption.key);
+  const selectedBase =
+    introOptions.find((option) => option.key === stored.previewKey) ?? defaultOption;
+  const selected = resolveIntroOption(
+    selectedBase,
+    stored,
+    getPreviewedIntroOptionRevision(stored),
+  );
+  const adoptedBase = introOptions.find((option) => option.key === stored.adoptedKey);
+  const hasAdoptedOption = adoptedBase !== undefined;
+  const previewIsAdopted = isPreviewAdopted(stored);
+  const savePreview = (option: IntroOption) => {
+    saveMockDraft(draftKey, previewIntroOption(stored, option.key), {
+      lessonId,
+      nodeKey: "intro-options",
+      projectId,
+    });
+  };
+  const returnToAdoptedSelection = () => {
+    saveMockDraft(draftKey, returnToAdoptedIntroOption(stored), {
+      lessonId,
+      nodeKey: "intro-options",
+      projectId,
+    });
+  };
+  const adoptSelection = () => {
+    const next = adoptPreviewedIntroOption(stored);
+    const changed =
+      stored.adoptedKey !== next.adoptedKey || stored.adoptedRevision !== next.adoptedRevision;
+    saveMockDraft(draftKey, next, { lessonId, nodeKey: "intro-options", projectId });
     updateMockNodeState(projectId, lessonId, "intro-options", {
-      status: nextAdopted ? "approved" : "review_required",
+      stale_reason: null,
+      status: "approved",
       title: "选择课堂导入",
     });
+    if (changed) markIntroDependentsStale(runtime, projectId, lessonId);
   };
   const visible = useMemo(
     () =>
@@ -94,27 +137,34 @@ export function IntroOptionsStep() {
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-4 md:px-6 md:py-5">
+    <div className="mx-auto max-w-[1440px] px-3 py-3 md:px-5 md:py-4">
       <FocusPageHeader
         action={
-          <Button disabled={adopted} onClick={() => saveSelection(selected, true)} size="lg">
-            <Check aria-hidden="true" />
-            {adopted ? "已选择此方案" : "采用这套方案并继续"}
-          </Button>
+          previewIsAdopted ? undefined : (
+            <Button
+              className="hidden md:inline-flex"
+              disabled={previewIsAdopted}
+              onClick={adoptSelection}
+              size="md"
+            >
+              <Check aria-hidden="true" />
+              {hasAdoptedOption ? "改用这套方案" : "采用这套方案并继续"}
+            </Button>
+          )
         }
         eyebrow="当前要做：从三类九套中选择课堂导入"
         hideEyebrow
-        status={<StatusBadge status={adopted ? "approved" : "review_required"} />}
+        status={<StatusBadge status={hasAdoptedOption ? "approved" : "review_required"} />}
         title="课堂导入设计"
       />
-      {adopted ? (
+      {hasAdoptedOption ? (
         <NextStepNotice
-          detail="课堂导入方案已经选好，可以把它写成完整故事。"
+          detail={`已采用“${adoptedBase.title}”，可以继续编写完整故事。`}
           label="编写母版剧本"
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/master-script`}
         />
       ) : null}
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
+      <div className="mt-3 grid gap-3 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
         <section>
           <Tabs.Root
             onValueChange={(value) => setFilter(value as "all" | IntroCategory)}
@@ -122,7 +172,7 @@ export function IntroOptionsStep() {
           >
             <Tabs.List
               aria-label="方案类别"
-              className="mb-3 inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
+              className="mb-2 inline-flex rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] p-1"
             >
               {categories.map((category) => (
                 <Tabs.Trigger
@@ -136,31 +186,39 @@ export function IntroOptionsStep() {
             </Tabs.List>
           </Tabs.Root>
           <div
-            className="sticky top-0 z-10 mb-3 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-card)] xl:hidden"
+            className="sticky top-0 z-10 mb-2 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-2.5 shadow-[var(--sh-shadow-card)] xl:hidden"
             data-testid="intro-selected-summary"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[var(--sh-brand-600)]">
-                  已选方案 · {selected.score} 分
+                  {previewIsAdopted ? "当前采用" : "正在预览"} · {selected.score} 分
                 </p>
                 <h2 className="mt-1 truncate font-semibold text-[var(--sh-ink-strong)]">
                   {selected.title}
                 </h2>
               </div>
-              <button
-                aria-label="编辑当前方案"
-                className="grid size-9 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
-                onClick={() => openContextDrawer("prompt")}
-                type="button"
-              >
-                <Edit3 aria-hidden="true" className="size-4" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                {!previewIsAdopted && adoptedBase ? (
+                  <Button onClick={returnToAdoptedSelection} size="sm" variant="quiet">
+                    <RotateCcw aria-hidden="true" />
+                    返回当前方案
+                  </Button>
+                ) : null}
+                <button
+                  aria-label="编辑当前方案"
+                  className="grid size-9 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
+                  onClick={() => openContextDrawer("prompt")}
+                  type="button"
+                >
+                  <Edit3 aria-hidden="true" className="size-4" />
+                </button>
+              </div>
             </div>
-            <p className="mt-2 line-clamp-2 text-sm leading-5 text-[var(--sh-ink-muted)]">
+            <p className="mt-1 line-clamp-1 text-sm leading-5 text-[var(--sh-ink-muted)]">
               {selected.concept}
             </p>
-            <details className="mt-2 text-sm text-[var(--sh-ink-default)]">
+            <details className="mt-1 text-sm text-[var(--sh-ink-default)] md:hidden">
               <summary className="cursor-pointer font-semibold text-[var(--sh-brand-700)]">
                 查看开场与课堂回接
               </summary>
@@ -179,38 +237,60 @@ export function IntroOptionsStep() {
                 </p>
               </div>
             </details>
+            {!previewIsAdopted ? (
+              <Button className="mt-2 w-full md:hidden" onClick={adoptSelection} size="sm">
+                <Check aria-hidden="true" />
+                {hasAdoptedOption ? "改用这套方案" : "采用这套方案并继续"}
+              </Button>
+            ) : null}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((option) => (
-              <OptionCard
-                active={selected.key === option.key}
-                key={option.key}
-                onSelect={() => saveSelection(option, false)}
-                option={option}
-              />
-            ))}
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+            {visible.map((option) => {
+              const active = selected.key === option.key;
+              const latestRevision = getIntroOptionRevision(stored, option.key);
+              return (
+                <OptionCard
+                  active={active}
+                  adopted={
+                    stored.adoptedKey === option.key &&
+                    (active ? previewIsAdopted : stored.adoptedRevision === latestRevision)
+                  }
+                  key={option.key}
+                  onSelect={() => savePreview(option)}
+                  option={active ? selected : resolveIntroOption(option, stored, latestRevision)}
+                />
+              );
+            })}
           </div>
         </section>
-        <aside className="hidden h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-4 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-3 xl:block xl:max-h-[calc(100dvh-230px)] xl:overflow-y-auto">
+        <aside className="hidden h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-3 xl:block xl:max-h-[calc(100dvh-190px)] xl:overflow-y-auto">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[var(--sh-brand-600)]">
-                推荐度 {selected.score} 分
+                {previewIsAdopted ? "当前采用" : "正在预览"} · 推荐度 {selected.score} 分
               </p>
               <h2 className="mt-1 text-xl font-bold text-[var(--sh-ink-strong)]">
                 {selected.title}
               </h2>
             </div>
-            <button
-              aria-label="编辑方案"
-              className="grid size-10 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
-              onClick={() => openContextDrawer("prompt")}
-              type="button"
-            >
-              <Edit3 aria-hidden="true" className="size-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {!previewIsAdopted && adoptedBase ? (
+                <Button onClick={returnToAdoptedSelection} size="sm" variant="quiet">
+                  <RotateCcw aria-hidden="true" />
+                  返回当前方案
+                </Button>
+              ) : null}
+              <button
+                aria-label="编辑方案"
+                className="grid size-10 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)]"
+                onClick={() => openContextDrawer("prompt")}
+                type="button"
+              >
+                <Edit3 aria-hidden="true" className="size-4" />
+              </button>
+            </div>
           </div>
-          <div className="mt-4 space-y-4 text-sm">
+          <div className="mt-3 space-y-3 text-sm">
             <section>
               <h3 className="font-semibold text-[var(--sh-ink-strong)]">独立创意</h3>
               <p className="mt-1 leading-6 text-[var(--sh-ink-muted)]">{selected.concept}</p>

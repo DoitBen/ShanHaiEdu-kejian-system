@@ -16,6 +16,7 @@ test("首页进入项目并恢复课时工作台", async ({ page }) => {
   await expect(page).toHaveURL(
     new RegExp(`/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`),
   );
+  await expect(page.getByText("正在打开课堂作品")).toBeHidden({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "百分数的意义" }).first()).toBeVisible();
 });
 
@@ -23,6 +24,7 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
   await page.setViewportSize({ height: 900, width: 1440 });
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/intro-options`);
+  await expect(page.getByText("正在打开课堂作品")).toBeHidden({ timeout: 15_000 });
   await expect(page.getByText("选择只决定课堂导入视频，不影响教案通过和 PPT 制作。")).toHaveCount(
     0,
   );
@@ -33,6 +35,17 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
   );
   expect(new Set(firstRow).size).toBe(1);
 
+  await page.setViewportSize({ height: 768, width: 1024 });
+  await page.reload();
+  const lastOptionBox = await optionCards.last().boundingBox();
+  const taskBarBox = await page.getByText("状态已同步", { exact: true }).boundingBox();
+  expect(lastOptionBox).not.toBeNull();
+  expect(taskBarBox).not.toBeNull();
+  expect((lastOptionBox?.y ?? 0) + (lastOptionBox?.height ?? 0)).toBeLessThanOrEqual(
+    taskBarBox?.y ?? 0,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
+
   await page.setViewportSize({ height: 844, width: 390 });
   await page.reload();
   const selectedSummary = page.getByTestId("intro-selected-summary");
@@ -41,10 +54,102 @@ test("三类九套选择不阻塞教案", async ({ page }) => {
   await page.getByRole("button", { name: "选择故事方案：失而复得的航海图" }).click();
   await expect(selectedSummary).toContainText("失而复得的航海图");
   await page.getByRole("button", { name: "采用这套方案并继续" }).click();
-  await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
+  await expect(selectedSummary).toContainText("当前采用");
+  await expect(page.getByRole("button", { name: "当前采用方案" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "选择科普方案：会变色的百格窗" }).click();
+  await expect(page.getByRole("button", { name: "改用这套方案" })).toBeEnabled();
   await expect(page.getByRole("link", { name: "编写母版剧本", exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: "已选择此方案" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "改用这套方案" })).toBeEnabled();
+  await page.getByRole("button", { name: "选择故事方案：失而复得的航海图" }).click();
+  await expect(selectedSummary).toContainText("当前采用");
+  await expect(page.getByRole("button", { name: "当前采用方案" })).toHaveCount(0);
+  await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
+  await expect(page.getByRole("button", { name: "确认教案并继续" })).toBeVisible();
+});
+
+test("改用课堂导入方案后旧母版剧本需要按新方案更新", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 });
+  await loginAsTeacher(page);
+  const introUrl = `/app/projects/${projectId}/lessons/${lessonId}/work/intro-options`;
+  const scriptUrl = `/app/projects/${projectId}/lessons/${lessonId}/work/master-script`;
+
+  await page.goto(introUrl);
+  await page.getByRole("button", { name: "采用这套方案并继续" }).click();
+  const firstEditButton = page.getByRole("button", { name: "编辑方案" });
+  await firstEditButton.click();
+  const firstDrawer = page.getByRole("dialog", { name: "内容要求" });
+  await firstDrawer
+    .getByRole("textbox", { name: "你希望怎样调整" })
+    .fill("增加一次学生观察标签的过程");
+  await firstDrawer.getByRole("button", { name: "按新要求重新生成" }).click();
+  await expect(firstDrawer.getByRole("status")).toContainText("新方案已生成");
+  await firstDrawer.getByRole("button", { name: "查看新方案" }).click();
+  await expect(firstEditButton).toBeFocused();
+  await expect(page.getByRole("button", { name: "改用这套方案" })).toBeEnabled();
+  await page.setViewportSize({ height: 844, width: 390 });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "返回当前方案" })).toBeVisible();
+  await page.getByRole("button", { name: "返回当前方案" }).click();
+  await expect(page.getByTestId("intro-selected-summary")).toContainText("当前采用");
+  await expect(page.getByRole("button", { name: "返回当前方案" })).toHaveCount(0);
+  await expect(page.getByText("增加一次学生观察标签的过程")).toHaveCount(0);
+  await page.setViewportSize({ height: 900, width: 1440 });
+  await page.goto(scriptUrl);
+  await expect(page.getByRole("heading", { name: "果汁标签侦探" }).first()).toBeVisible();
+  await expect(page.getByText("增加一次学生观察标签的过程")).toHaveCount(0);
+  await page.getByRole("button", { name: "确认母版剧本" }).click();
+
+  await page.goto(introUrl);
+  await page.getByRole("button", { name: "选择科普方案：会变色的百格窗" }).click();
+  const editButton = page.getByRole("button", { name: "编辑方案" });
+  await editButton.click();
+  const drawer = page.getByRole("dialog", { name: "内容要求" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(editButton).toBeFocused();
+  await editButton.click();
+  await expect(drawer).toBeVisible();
+  const drawerBox = await drawer.boundingBox();
+  expect(drawerBox?.width ?? 0).toBeGreaterThanOrEqual(380);
+  expect(drawerBox?.width ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(420);
+  await expect(drawer.getByText("平台锁定约束")).toHaveCount(0);
+  await expect(drawer.getByText(/账号|密钥|结构校验/)).toHaveCount(0);
+  await drawer
+    .getByRole("textbox", { name: "你希望怎样调整" })
+    .fill("增加学生观察百格窗变化的过程，减少旁白");
+  await drawer.getByRole("button", { name: "按新要求重新生成" }).click();
+  await expect(drawer.getByRole("status")).toContainText("正在按新要求准备方案");
+  await expect(drawer.getByRole("status")).toContainText("新方案已生成");
+  await drawer.getByRole("button", { name: "查看新方案" }).click();
+  await expect(editButton).toBeFocused();
+  await expect(
+    page.getByText(/新版本重点强化“增加学生观察百格窗变化的过程，减少旁白”/).last(),
+  ).toBeVisible();
+  await expect(page.getByText(/先请学生说出观察，再直接提问/).last()).toBeVisible();
+  await expect(page.getByText(/先说说你观察到了什么/).last()).toBeVisible();
+  await page.getByRole("button", { name: "改用这套方案" }).click();
+
+  await page.goto(scriptUrl);
+  await expect(page.getByRole("heading", { name: "果汁标签侦探" }).first()).toBeVisible();
+  await expect(page.getByText(/课堂导入已经改用“会变色的百格窗”/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "根据新方案更新剧本" })).toBeVisible();
+  await page.getByRole("button", { name: "根据新方案更新剧本" }).click();
+  await expect(page.getByRole("heading", { name: "会变色的百格窗" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "确认母版剧本" })).toBeVisible();
+  await expect(
+    page
+      .getByTestId("markdown-preview")
+      .getByText("镜头定格在 37 格亮起的完整百格窗。 画面停住，不再补充旁白，把判断留给学生。", {
+        exact: true,
+      }),
+  ).toBeVisible();
+  await expect(page.getByText(/三张标签并排出现/)).toHaveCount(0);
+  await expect(
+    page.getByText(/新版本重点强化“增加学生观察百格窗变化的过程，减少旁白”/).last(),
+  ).toBeVisible();
 });
 
 test("PPT 正文按可用高度完整显示", async ({ page }) => {
@@ -52,6 +157,15 @@ test("PPT 正文按可用高度完整显示", async ({ page }) => {
   await loginAsTeacher(page);
   await unlockWorkbenchStep(page, projectId, lessonId, "ppt-pages");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-pages`);
+
+  await expect(page.getByRole("button", { name: "查看检查结果" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "查看参考内容" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "编辑内容要求" })).toBeVisible();
+  const slideImage = page.locator('[role="img"] img');
+  await expect(slideImage).toHaveAttribute("src", "/assets/creation/slide-percent-grid.svg");
+  await page.getByRole("button", { name: "重新生成本页" }).click();
+  await expect(page.getByRole("status")).toContainText("已重新生成并保存");
+  await expect(page.getByTestId("ppt-regenerated-note")).toBeVisible();
 
   const stageBox = await page.getByTestId("ppt-canvas-stage").boundingBox();
   const slideBox = await page.getByTestId("ppt-slide-frame").boundingBox();
@@ -63,6 +177,20 @@ test("PPT 正文按可用高度完整显示", async ({ page }) => {
     (stageBox?.y ?? 0) + (stageBox?.height ?? 0) + 1,
   );
   expect((stageBox?.y ?? 0) + (stageBox?.height ?? 0)).toBeLessThanOrEqual(800);
+
+  await page.setViewportSize({ height: 768, width: 1024 });
+  await page.reload();
+  const mediumStageBox = await page.getByTestId("ppt-canvas-stage").boundingBox();
+  const mediumSlideBox = await page.getByTestId("ppt-slide-frame").boundingBox();
+  expect(mediumStageBox).not.toBeNull();
+  expect(mediumSlideBox).not.toBeNull();
+  expect((mediumSlideBox?.width ?? 0) / (mediumSlideBox?.height ?? 1)).toBeCloseTo(16 / 9, 2);
+  const mediumTopGap = (mediumSlideBox?.y ?? 0) - (mediumStageBox?.y ?? 0);
+  const mediumBottomGap =
+    (mediumStageBox?.y ?? 0) +
+    (mediumStageBox?.height ?? 0) -
+    ((mediumSlideBox?.y ?? 0) + (mediumSlideBox?.height ?? 0));
+  expect(Math.abs(mediumTopGap - mediumBottomGap)).toBeLessThanOrEqual(2);
 
   await page.setViewportSize({ height: 844, width: 390 });
   await page.reload();

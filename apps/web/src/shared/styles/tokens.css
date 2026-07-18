@@ -198,7 +198,7 @@
   --sh-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sh-topbar-height: 60px;
   --sh-project-sidebar-width: 240px;
-  --sh-advanced-drawer-width: 320px;
+  --sh-advanced-drawer-width: 400px;
 }
 
 @media (prefers-reduced-motion: reduce) {

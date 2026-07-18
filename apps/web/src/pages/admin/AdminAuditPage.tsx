@@ -30,7 +30,7 @@ const records: AuditRecord[] = [
     result: "成功",
   },
   {
-    action: "修改完整生成指令",
+    action: "修改内容要求",
     object: "PPT 第 3 页主视觉",
     user: "林若晴",
     time: "今天 11:02",

@@ -1,6 +1,8 @@
-import { Check, PencilLine, Plus } from "lucide-react";
+import { AlertTriangle, Check, PencilLine, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+import { introOptions } from "@/features/intro-options/data";
+import { readIntroOptionsDraft, resolveIntroOption } from "@/features/intro-options/state";
 import {
   MarkdownDocument,
   type DocumentMode,
@@ -11,62 +13,64 @@ import {
   serializeMasterScript,
   type ScriptScene,
 } from "@/features/workbench/lib/documentMarkdown";
+import {
+  createMasterScriptFromIntro,
+  masterScriptNeedsRefresh,
+} from "@/features/workbench/lib/masterScriptFromIntro";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import { saveMockDraft, updateMockNodeState, useMockRuntime } from "@/shared/api/mocks/runtime";
 import { Button } from "@/shared/ui/Button";
 import { FocusPageHeader } from "@/shared/ui/FocusPageHeader";
 import { StatusBadge } from "@/shared/ui/StatusBadge";
 
-const scenes: ScriptScene[] = [
-  {
-    title: "标签上的谜题",
-    duration: "0:00—0:18",
-    action: "三瓶同样大小的果汁依次被放到桌面，镜头靠近瓶身上不同的数字标签。",
-    narration: "运动会结束后，三个小组带来了看起来一样多的果汁。",
-    dialogue: "哪一瓶的果汁含量更高？",
-    sound: "轻快木琴；瓶子落桌的清脆声。",
-  },
-  {
-    title: "只看数字够吗",
-    duration: "0:18—0:38",
-    action: "人物举起写着 35、40、42 的三张标签，来回比较后露出疑惑。",
-    narration: "标签上的数字不同，可只看数字真的能公平比较吗？",
-    dialogue: "我们还缺少什么信息？",
-    sound: "音乐短暂停顿；纸张翻动声。",
-  },
-  {
-    title: "把问题带回课堂",
-    duration: "0:38—0:55",
-    action: "三张完整标签并排，果汁含量与整瓶容量的关系被框出，但不出现结论。",
-    narration: "如果每瓶的总容量不同，怎样说清果汁占整瓶的多少？",
-    dialogue: "",
-    sound: "音乐收束，保留两秒安静思考。",
-  },
-];
-
-const defaultTitle = "果汁标签侦探";
-const defaultSummary =
-  "用一个必须公平比较的真实选择，让学生意识到只看部分数量不够，需要描述部分与整体的关系。";
-
 export function MasterScriptStep() {
   const { lessonId = "", projectId = "" } = useParams();
   const runtime = useMockRuntime();
+  const defaultOption = introOptions[0];
+  if (!defaultOption) throw new Error("缺少课堂导入方案");
+  const introDraft = readIntroOptionsDraft(
+    runtime.drafts[`project:${projectId}:lesson:${lessonId}:intro-options`]?.value,
+    defaultOption.key,
+  );
+  const adoptedOptionBase =
+    introOptions.find((option) => option.key === introDraft.adoptedKey) ?? defaultOption;
+  const adoptedOption = resolveIntroOption(
+    adoptedOptionBase,
+    introDraft,
+    introDraft.adoptedRevision,
+  );
+  const generated = createMasterScriptFromIntro(adoptedOption);
   const draftKey = `project:${projectId}:lesson:${lessonId}:master-script`;
   const saved = runtime.drafts[draftKey]?.value as
-    { markdown?: string; scenes?: ScriptScene[]; summary?: string; title?: string } | undefined;
-  const initialItems = saved?.scenes ?? scenes;
-  const initialTitle = saved?.title ?? defaultTitle;
-  const initialSummary = saved?.summary ?? defaultSummary;
+    | {
+        markdown?: string;
+        scenes?: ScriptScene[];
+        sourceIntroKey?: string;
+        sourceIntroRevision?: number;
+        summary?: string;
+        title?: string;
+      }
+    | undefined;
+  const initialItems = saved?.scenes ?? generated.scenes;
+  const initialTitle = saved?.title ?? generated.title;
+  const initialSummary = saved?.summary ?? generated.summary;
   const [items, setItems] = useState(initialItems);
   const [title, setTitle] = useState(initialTitle);
   const [summary, setSummary] = useState(initialSummary);
   const [markdown, setMarkdown] = useState(
-    saved?.markdown ?? serializeMasterScript(initialTitle, initialSummary, initialItems),
+    saved?.markdown ??
+      serializeMasterScript(initialTitle, initialSummary, initialItems, adoptedOption.handoff),
   );
   const [mode, setMode] = useState<DocumentMode>("preview");
   const [dirty, setDirty] = useState(false);
-  const approved =
-    runtime.nodeStates[`${projectId}:${lessonId}:master-script`]?.status === "approved";
+  const nodeStatus = runtime.nodeStates[`${projectId}:${lessonId}:master-script`]?.status;
+  const stale =
+    nodeStatus === "stale" ||
+    masterScriptNeedsRefresh(saved, {
+      key: introDraft.adoptedKey ?? adoptedOption.key,
+      revision: introDraft.adoptedRevision ?? 0,
+    });
+  const approved = nodeStatus === "approved" && !stale;
   const { openContextDrawer } = useWorkbenchUi();
 
   const persistScript = () => {
@@ -76,10 +80,49 @@ export function MasterScriptStep() {
     setSummary(parsed.summary);
     saveMockDraft(
       draftKey,
-      { markdown, scenes: parsed.scenes, summary: parsed.summary, title: parsed.title },
+      {
+        markdown,
+        scenes: parsed.scenes,
+        sourceIntroKey: introDraft.adoptedKey,
+        sourceIntroRevision: introDraft.adoptedRevision,
+        summary: parsed.summary,
+        title: parsed.title,
+      },
       { lessonId, nodeKey: "master-script", projectId },
     );
     setDirty(false);
+  };
+
+  const refreshFromAdoptedOption = () => {
+    const next = createMasterScriptFromIntro(adoptedOption);
+    const nextMarkdown = serializeMasterScript(
+      next.title,
+      next.summary,
+      next.scenes,
+      adoptedOption.handoff,
+    );
+    setItems(next.scenes);
+    setTitle(next.title);
+    setSummary(next.summary);
+    setMarkdown(nextMarkdown);
+    setDirty(false);
+    saveMockDraft(
+      draftKey,
+      {
+        markdown: nextMarkdown,
+        scenes: next.scenes,
+        sourceIntroKey: introDraft.adoptedKey,
+        sourceIntroRevision: introDraft.adoptedRevision,
+        summary: next.summary,
+        title: next.title,
+      },
+      { lessonId, nodeKey: "master-script", projectId },
+    );
+    updateMockNodeState(projectId, lessonId, "master-script", {
+      stale_reason: null,
+      status: "review_required",
+      title: "编写母版剧本",
+    });
   };
 
   const addScene = () => {
@@ -95,7 +138,7 @@ export function MasterScriptStep() {
       },
     ];
     setItems(nextItems);
-    setMarkdown(serializeMasterScript(title, summary, nextItems));
+    setMarkdown(serializeMasterScript(title, summary, nextItems, adoptedOption.handoff));
     setDirty(true);
   };
 
@@ -103,10 +146,16 @@ export function MasterScriptStep() {
     <div className="mx-auto max-w-5xl px-4 py-4 md:px-6 md:py-5">
       <FocusPageHeader
         action={
-          approved ? (
+          stale ? (
+            <Button onClick={refreshFromAdoptedOption} size="lg">
+              <RefreshCw aria-hidden="true" />
+              根据新方案更新剧本
+            </Button>
+          ) : approved ? (
             <Button
               onClick={() =>
                 updateMockNodeState(projectId, lessonId, "master-script", {
+                  stale_reason: null,
                   status: "review_required",
                   title: "编写母版剧本",
                 })
@@ -122,6 +171,7 @@ export function MasterScriptStep() {
               onClick={() => {
                 persistScript();
                 updateMockNodeState(projectId, lessonId, "master-script", {
+                  stale_reason: null,
                   status: "approved",
                   title: "编写母版剧本",
                 });
@@ -135,7 +185,9 @@ export function MasterScriptStep() {
         }
         eyebrow="当前要做：确认完整视频故事"
         hideEyebrow
-        status={<StatusBadge status={approved ? "approved" : "review_required"} />}
+        status={
+          <StatusBadge status={stale ? "stale" : approved ? "approved" : "review_required"} />
+        }
         title={title}
       />
       {approved ? (
@@ -145,24 +197,31 @@ export function MasterScriptStep() {
           to={`/app/projects/${projectId}/lessons/${lessonId}/work/rough-storyboard`}
         />
       ) : null}
-      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] px-3 py-2 text-xs">
-        <strong className="text-[var(--sh-ink-strong)]">课堂交接：</strong>
-        <span className="text-[var(--sh-ink-muted)]">
-          三张标签并排出现，人物停下选择，等待课堂讨论。
-        </span>
-        <button
-          className="ml-auto font-semibold text-[var(--sh-brand-600)]"
-          onClick={() => openContextDrawer("references")}
-          type="button"
-        >
-          查看选定方案
-        </button>
-      </div>
+      {stale ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] px-3 py-2 text-sm">
+          <AlertTriangle aria-hidden="true" className="size-4 shrink-0 text-[var(--sh-warning)]" />
+          <span className="min-w-0 flex-1 text-[var(--sh-ink-default)]">
+            课堂导入已经改用“{adoptedOption.title}”。旧稿暂时保留为只读，更新后再确认。
+          </span>
+        </div>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[var(--sh-radius-sm)] border border-[var(--sh-warning)]/30 bg-[var(--sh-warning-soft)] px-3 py-2 text-xs">
+          <strong className="text-[var(--sh-ink-strong)]">课堂交接：</strong>
+          <span className="text-[var(--sh-ink-muted)]">{adoptedOption.handoff}</span>
+          <button
+            className="ml-auto font-semibold text-[var(--sh-brand-600)]"
+            onClick={() => openContextDrawer("references")}
+            type="button"
+          >
+            查看选定方案
+          </button>
+        </div>
+      )}
       <MarkdownDocument
         ariaLabel="母版剧本正文"
         dirty={dirty}
         extraActions={
-          approved ? undefined : (
+          approved || stale ? undefined : (
             <Button onClick={addScene} size="sm" variant="quiet">
               <Plus aria-hidden="true" />
               增加场次
@@ -181,7 +240,7 @@ export function MasterScriptStep() {
         }}
         onModeChange={setMode}
         onSave={persistScript}
-        readOnly={approved}
+        readOnly={approved || stale}
         title="完整故事稿"
       />
     </div>

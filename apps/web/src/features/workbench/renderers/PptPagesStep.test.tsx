@@ -3,6 +3,7 @@ import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PptPagesStep } from "@/features/workbench/renderers/PptPagesStep";
+import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
 import {
   getMockDraft,
   resetMockRuntime,
@@ -10,7 +11,11 @@ import {
   updateMockNodeState,
 } from "@/shared/api/mocks/runtime";
 
-type PptPagesDraft = { regeneratedPages?: number[] };
+type PptPagesDraft = {
+  content?: Record<string, string>;
+  pageRevisions?: Record<string, number>;
+  regeneratedPages?: number[];
+};
 const draftKey = "project:project-a:lesson:lesson-a:ppt-pages";
 
 function renderStep() {
@@ -31,6 +36,7 @@ function renderStep() {
 describe("PptPagesStep delayed regeneration", () => {
   beforeEach(() => {
     resetMockRuntime();
+    useWorkbenchUi.setState({ contextDrawerOpen: false, contextTab: "references" });
     vi.useFakeTimers();
   });
 
@@ -47,6 +53,36 @@ describe("PptPagesStep delayed regeneration", () => {
     expect(getMockDraft<PptPagesDraft>(draftKey)?.value.regeneratedPages).toEqual([2, 3]);
   });
 
+  it("重新生成后画布内容真实变化", async () => {
+    const { container } = renderStep();
+    const previewImage = container.querySelector('[role="img"] img');
+    expect(previewImage).toHaveAttribute("src", "/assets/creation/slide-percent-grid.svg");
+    expect(screen.queryByTestId("ppt-regenerated-note")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "重新生成本页" }));
+    await act(() => vi.advanceTimersByTimeAsync(500));
+
+    expect(previewImage).toHaveAttribute("src", "/assets/creation/slide-percent-grid.svg");
+    expect(screen.getByTestId("ppt-regenerated-note")).toHaveTextContent(
+      "先观察：涂色部分占整体多少？",
+    );
+    expect(getMockDraft<PptPagesDraft>(draftKey)?.value.pageRevisions).toMatchObject({ "2": 1 });
+  });
+
+  it("工具名称与打开的内容面板一致", () => {
+    renderStep();
+
+    fireEvent.click(screen.getByRole("button", { name: "查看检查结果" }));
+    expect(useWorkbenchUi.getState()).toMatchObject({
+      contextDrawerOpen: true,
+      contextTab: "checks",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "查看参考内容" }));
+    expect(useWorkbenchUi.getState().contextTab).toBe("references");
+    fireEvent.click(screen.getByRole("button", { name: "编辑内容要求" }));
+    expect(useWorkbenchUi.getState().contextTab).toBe("prompt");
+  });
+
   it("卸载时取消尚未执行的重做任务", async () => {
     const { unmount } = renderStep();
     fireEvent.click(screen.getByRole("button", { name: "重新生成本页" }));
@@ -57,10 +93,20 @@ describe("PptPagesStep delayed regeneration", () => {
     expect(getMockDraft<PptPagesDraft>(draftKey)).toBeUndefined();
   });
 
+  it("重新生成时通过状态区域播报进度和完成结果", async () => {
+    renderStep();
+    fireEvent.click(screen.getByRole("button", { name: "重新生成本页" }));
+    expect(screen.getByRole("status")).toHaveTextContent("正在重新生成");
+
+    await act(() => vi.advanceTimersByTimeAsync(500));
+
+    expect(screen.getByRole("status")).toHaveTextContent("已重新生成并保存");
+  });
+
   it("确认后的 PPT 默认锁定，明确重新编辑后才开放内容", () => {
     saveMockDraft(
       draftKey,
-      { approved: true, content: {}, page: 0, regeneratedPages: [] },
+      { approved: true, content: {}, page: 0, pageRevisions: {}, regeneratedPages: [] },
       { lessonId: "lesson-a", nodeKey: "ppt-pages", projectId: "project-a" },
     );
     updateMockNodeState("project-a", "lesson-a", "ppt-pages", {
