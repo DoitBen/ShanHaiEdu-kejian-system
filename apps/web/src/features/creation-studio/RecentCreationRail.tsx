@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock3, Sparkles } from "lucide-react";
+import { ArrowUpRight, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
 
@@ -15,9 +15,6 @@ export function RecentCreationRail({ className = "" }: { className?: string }) {
             最近作品
           </h2>
         </div>
-        <span className="grid size-9 place-items-center rounded-full bg-[var(--sh-brand-50)] text-[var(--sh-brand-700)]">
-          <Sparkles aria-hidden="true" className="size-4" />
-        </span>
       </div>
 
       <Link

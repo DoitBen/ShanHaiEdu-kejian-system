@@ -1,4 +1,4 @@
-import { Check, Download, PencilLine, RefreshCw, WandSparkles } from "lucide-react";
+import { Check, Download, PencilLine, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useWorkbenchUi } from "@/features/workbench/model/workbenchUi";
@@ -136,7 +136,6 @@ export function PptCoverStep() {
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
         <Button disabled={approved} onClick={() => openContextDrawer("prompt")} variant="secondary">
-          <WandSparkles aria-hidden="true" />
           提出修改
         </Button>
         <Button

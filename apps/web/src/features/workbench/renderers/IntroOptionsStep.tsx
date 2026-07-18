@@ -1,5 +1,5 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { Check, ChevronRight, Clock3, Edit3, Info, Sparkles } from "lucide-react";
+import { Check, ChevronRight, Clock3, Edit3, Info } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { introOptions } from "@/features/intro-options/data";
@@ -179,10 +179,7 @@ export function IntroOptionsStep() {
               <p className="mt-1 leading-6 text-[var(--sh-ink-muted)]">{selected.hook}</p>
             </section>
             <section className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-warning-soft)] p-4">
-              <h3 className="flex items-center gap-2 font-semibold text-[var(--sh-ink-strong)]">
-                <Sparkles aria-hidden="true" className="size-4 text-[var(--sh-warning)]" />
-                最小课程回接
-              </h3>
+              <h3 className="font-semibold text-[var(--sh-ink-strong)]">最小课程回接</h3>
               <p className="mt-2 leading-6 text-[var(--sh-ink-default)]">{selected.courseAnchor}</p>
             </section>
             <section>

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
+import { ChevronDown, ChevronUp, LoaderCircle, Plus, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { CreationParameterBar } from "@/features/creation-studio/CreationParameterBar";
 import type {
@@ -130,9 +130,7 @@ export function CreationComposer({
                 aria-hidden="true"
                 className="hidden animate-spin motion-reduce:animate-none sm:block"
               />
-            ) : (
-              <Sparkles aria-hidden="true" className="hidden sm:block" />
-            )}
+            ) : null}
             <span className="sm:hidden">{labels.compact}</span>
             <span className="hidden sm:inline">{labels.full}</span>
           </Button>

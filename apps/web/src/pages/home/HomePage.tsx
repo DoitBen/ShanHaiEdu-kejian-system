@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  BookOpen,
-  Image,
-  PlaySquare,
-  Presentation,
-  Sparkles,
-  Upload,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Image, PlaySquare, Presentation, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { LessonSummary } from "@/entities/project/model";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
@@ -110,14 +102,9 @@ export function HomePage() {
 
           <section aria-labelledby="creative-title" className="mt-5">
             <div className="mb-3 flex items-center justify-between gap-3 px-1">
-              <div className="flex items-center gap-2">
-                <span className="grid size-8 place-items-center rounded-full bg-[var(--sh-brand-100)] text-[var(--sh-brand-700)]">
-                  <Sparkles aria-hidden="true" className="size-4" />
-                </span>
-                <h2 className="text-lg font-semibold" id="creative-title">
-                  选择一件作品，马上开始
-                </h2>
-              </div>
+              <h2 className="text-lg font-semibold" id="creative-title">
+                选择一件作品，马上开始
+              </h2>
               <Link className="text-sm font-medium text-[var(--sh-brand-700)]" to="/app/creation">
                 进入创作中心
               </Link>

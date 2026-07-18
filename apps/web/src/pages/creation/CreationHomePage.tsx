@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, PackageOpen, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, PackageOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
 import { RecentCreationRail } from "@/features/creation-studio/RecentCreationRail";
@@ -28,10 +28,7 @@ export function CreationHomePage() {
                 选一种作品，画面、要求和下一步都在同一张创作桌上。
               </p>
             </div>
-            <div className="flex items-center gap-3 rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-50)] px-3 py-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--sh-surface-elevated)] text-[var(--sh-brand-700)] shadow-[var(--sh-shadow-card)]">
-                <Sparkles aria-hidden="true" className="size-4" />
-              </span>
+            <div className="rounded-[var(--sh-radius-md)] bg-[var(--sh-brand-50)] px-3 py-2.5">
               <div>
                 <p className="text-xs font-medium text-[var(--sh-ink-strong)]">
                   第一次使用？建议先画一张教学图片

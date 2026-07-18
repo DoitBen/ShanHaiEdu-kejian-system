@@ -1,4 +1,4 @@
-import { Clock3, Sparkles } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import { useState } from "react";
 import { CreativeResultVisual } from "@/features/creation-studio/CreativeResultVisual";
 import type { CreationSettings, StudioConfig, StudioType } from "@/features/creation-studio/model";
@@ -82,8 +82,7 @@ export function CreationSetupPanel({
               variant={selectedInspiration}
             />
           </div>
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--sh-surface-elevated)]/92 px-3 py-1.5 text-xs font-medium text-[var(--sh-brand-700)] shadow-[var(--sh-shadow-card)] backdrop-blur-sm">
-            <Sparkles aria-hidden="true" className="size-3.5" />
+          <span className="absolute bottom-3 left-3 inline-flex items-center rounded-full bg-[var(--sh-surface-elevated)]/92 px-3 py-1.5 text-xs font-medium text-[var(--sh-brand-700)] shadow-[var(--sh-shadow-card)] backdrop-blur-sm">
             灵感预览
           </span>
         </div>
