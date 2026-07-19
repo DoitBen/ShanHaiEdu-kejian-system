@@ -7,7 +7,7 @@ const projectId = "01960000-0000-7000-8000-000000000001";
 const lessonId = "01960000-0000-7000-8000-000000000101";
 const runtimeErrors = new WeakMap<Page, string[]>();
 const internalCopy =
-  /\b(?:mock|debug|test|todo)\b|AI生成|生成器|验收|信息饱满版|(?:A|B|C)版|工具名|mockServiceWorker|setupWorker/i;
+  /\b(?:mock|debug|test|todo)\b|AI生成|生成器|验收|信息饱满版|(?:A|B|C)版|工具名|mockServiceWorker|setupWorker|后台任务|局部重试|上游内容|候选/i;
 
 test.beforeEach(({ page }) => {
   const errors: string[] = [];
@@ -227,13 +227,14 @@ test("390 课时工作台无横向溢出且用户文案纯净", async ({ page },
   });
 });
 
-test("390 封面与视频候选保持紧凑且可横向选择", async ({ page }) => {
+test("390 封面与视频备选保持紧凑且可横向选择", async ({ page }) => {
   await page.setViewportSize({ height: 844, width: 390 });
   await loginAsTeacher(page);
   await unlockWorkbenchStep(page, projectId, lessonId, "ppt-cover");
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/ppt-cover`);
   const coverCandidate = page.getByRole("button", { name: "选择百格光窗" });
   await expect(coverCandidate).toBeVisible();
+  await expect(page.getByText("3 张备选封面")).toBeVisible();
   expect(
     (await coverCandidate.boundingBox())?.width ?? Number.POSITIVE_INFINITY,
   ).toBeLessThanOrEqual(160);

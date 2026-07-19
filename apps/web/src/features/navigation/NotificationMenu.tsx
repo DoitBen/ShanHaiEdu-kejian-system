@@ -11,7 +11,7 @@ const notifications = [
   },
   {
     title: "1 张图片需要处理",
-    detail: "已完成内容不受影响，可以只重试失败项",
+    detail: "已完成内容不受影响，只重新处理未完成内容",
     to: "/app/tasks",
   },
 ];

@@ -134,7 +134,7 @@ export function FinalVideoStep() {
               status: "running",
               title: "合成完整视频",
             });
-            setMessage("重新合成任务已加入任务中心。");
+            setMessage("重新合成已开始，可在处理进度中查看。");
           }}
           size="sm"
           variant="quiet"

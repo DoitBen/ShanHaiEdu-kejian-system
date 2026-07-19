@@ -64,7 +64,7 @@ test("封面重新生成和下载预览均有结果", async ({ page }) => {
   await unlockWorkbenchStep(page, projectId, lessonId, "ppt-cover");
   await page.goto(`${workUrl}/ppt-cover`);
   await page.getByRole("button", { name: "重新生成" }).click();
-  await expect(page.getByText("已生成并切换到新的封面候选")).toBeVisible();
+  await expect(page.getByText("已生成并切换到新的备选封面")).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "下载预览" }).click();
   const download = await downloadPromise;
@@ -87,21 +87,21 @@ test("资产检查和最终视频重新合成进入任务中心", async ({ page 
   await unlockWorkbenchStep(page, projectId, lessonId, "final-video");
   await page.goto(`${workUrl}/final-video`);
   await page.getByRole("button", { name: "重新合成" }).click();
-  await expect(page.getByText("重新合成任务已加入任务中心")).toBeVisible();
+  await expect(page.getByText("重新合成已开始，可在处理进度中查看")).toBeVisible();
   await page.goto("/app/tasks");
   await expect(page.getByText("课堂导入视频重新合成")).toBeVisible();
 });
 
-test("镜头候选和局部重做状态刷新后保留", async ({ page }) => {
+test("镜头备选和单个镜头重做状态刷新后保留", async ({ page }) => {
   await loginAsTeacher(page);
   await unlockWorkbenchStep(page, projectId, lessonId, "fine-storyboard");
   await page.goto(`${workUrl}/fine-storyboard`);
-  const candidate = page.getByRole("button", { name: "候选 2" });
+  const candidate = page.getByRole("button", { name: "备选片段 2" });
   await candidate.click();
   await page.getByRole("button", { name: "只重做这个镜头" }).click();
-  await expect(page.getByText("镜头 2 已重新加入制作队列")).toBeVisible();
+  await expect(page.getByText("镜头 2 已开始重新制作")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: "候选 2" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "备选片段 2" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

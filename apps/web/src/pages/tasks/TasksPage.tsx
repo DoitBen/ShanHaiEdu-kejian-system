@@ -211,10 +211,10 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
                   <Button
                     onClick={() =>
                       updateMockTask(task.id, {
-                        detail: "失败图片已重新加入队列，其余已完成内容保持不变",
+                        detail: "失败图片已开始重新处理，其余已完成内容保持不变",
                         progress: 0,
                         retry_count: task.retry_count + 1,
-                        stage: "等待局部重试",
+                        stage: "等待重新处理",
                         status: "queued",
                       })
                     }
@@ -222,7 +222,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
                     variant="secondary"
                   >
                     <RotateCcw aria-hidden="true" />
-                    只重试失败项
+                    重新处理未完成内容
                   </Button>
                 ) : task.status === "running" || task.status === "paused" ? (
                   <Button
@@ -247,7 +247,7 @@ export function TasksPage({ projectOnly = false }: { projectOnly?: boolean }) {
                   </Button>
                 ) : task.status === "queued" ? (
                   <span className="rounded-full bg-[var(--sh-brand-50)] px-3 py-1.5 text-xs font-medium text-[var(--sh-brand-700)]">
-                    已加入等待队列
+                    已进入等待处理
                   </span>
                 ) : (
                   <span className="text-xs text-[var(--sh-ink-muted)]">当前无需操作</span>

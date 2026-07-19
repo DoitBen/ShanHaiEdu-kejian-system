@@ -39,7 +39,7 @@ export function AdminUsagePage() {
     const current = tasks.find((task) => task.title === job.title);
     if (current) {
       updateMockTask(current.id, {
-        detail: `${job.reason}；已提交局部重试`,
+        detail: `${job.reason}；已提交重新处理`,
         stage: "等待重试",
         status: "queued",
         progress: 0,
@@ -49,7 +49,7 @@ export function AdminUsagePage() {
     }
     createMockTask({
       title: job.title,
-      detail: `${job.reason}；已提交局部重试`,
+      detail: `${job.reason}；已提交重新处理`,
       stage: "等待重试",
       status: "queued",
       progress: 0,

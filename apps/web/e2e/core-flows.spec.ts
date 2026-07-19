@@ -310,12 +310,18 @@ test("空项目、部分成功和过期内容提供明确处理入口", async ({
   await page.goto(
     `/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan?scenario=node_partial`,
   );
-  await expect(page.getByRole("button", { name: "只重试失败项" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "重新处理未完成内容" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/后台任务|局部重试|上游内容|候选/);
   await page.goto(
     `/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan?scenario=node_stale`,
   );
   await expect(page.getByRole("button", { name: "根据新内容更新" })).toBeVisible();
   await expect(page.getByRole("button", { name: "继续使用当前版本" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/后台任务|局部重试|上游内容|候选/);
+  await page.goto(
+    `/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan?scenario=node_running`,
+  );
+  await expect(page.getByRole("button", { name: "查看处理进度" })).toBeVisible();
 });
 
 test("保存冲突显示替换和另存为选择", async ({ page }) => {
@@ -332,12 +338,12 @@ test("保存冲突显示替换和另存为选择", async ({ page }) => {
   await expect(page.getByLabel("另存为项目通用素材")).toBeVisible();
 });
 
-test("任务中心可以恢复实时更新并处理局部重试", async ({ page }) => {
+test("任务中心可以恢复实时更新并重新处理未完成内容", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/tasks");
   await page.getByRole("button", { name: "恢复更新" }).click();
   await expect(page.getByText("进度实时更新中")).toBeVisible();
   await page.getByRole("button", { name: "等待处理" }).click();
-  await page.getByRole("button", { name: "只重试失败项" }).click();
-  await expect(page.getByText("失败图片已重新加入队列")).toBeVisible();
+  await page.getByRole("button", { name: "重新处理未完成内容" }).click();
+  await expect(page.getByText("失败图片已开始重新处理")).toBeVisible();
 });

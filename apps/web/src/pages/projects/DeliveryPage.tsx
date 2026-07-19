@@ -252,7 +252,7 @@ export function DeliveryPage() {
                   : "等待全部批准"}
           </Button>
         }
-        description="交付只包含已启用分支的当前批准版本，不包含中间候选和失败结果。"
+        description="交付只包含已启用内容的当前确认版本，不包含未采用的备选作品和未完成内容。"
         title="项目交付"
       />
       <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">

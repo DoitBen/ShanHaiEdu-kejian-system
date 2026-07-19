@@ -39,7 +39,7 @@ test("过期内容选择更新后退出过期状态", async ({ page }) => {
     `/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan?scenario=node_stale`,
   );
   await page.getByRole("button", { name: "根据新内容更新" }).click();
-  await expect(page.getByText("上游内容已批准新版本")).not.toBeVisible();
+  await expect(page.getByText("相关内容已经更新")).not.toBeVisible();
 });
 
 test("预算暂停可以确认并恢复", async ({ page }) => {
@@ -101,16 +101,16 @@ test("PPT 页面排序刷新后仍保留", async ({ page }) => {
   await expect(page.locator('input[aria-label="第 2 页标题"]')).toHaveValue("百格图里的 37%");
 });
 
-test("任务局部重试刷新后仍保留结果", async ({ page }) => {
+test("任务重新处理刷新后仍保留结果", async ({ page }) => {
   await loginAsTeacher(page);
   await page.goto("/app/tasks");
   await page.getByRole("button", { name: "等待处理" }).click();
-  await page.getByRole("button", { name: "只重试失败项" }).click();
+  await page.getByRole("button", { name: "重新处理未完成内容" }).click();
   await page.reload();
   await page.getByRole("button", { name: "等待处理" }).click();
   const queuedTask = page.locator("article").filter({ hasText: "平行四边形的面积 · PPT 图片" });
-  await expect(queuedTask.getByText("失败图片已重新加入队列")).toBeVisible();
-  await expect(queuedTask.getByText("已加入等待队列")).toBeVisible();
+  await expect(queuedTask.getByText("失败图片已开始重新处理")).toBeVisible();
+  await expect(queuedTask.getByText("已进入等待处理")).toBeVisible();
   await expect(queuedTask.getByRole("link", { name: "去确认" })).toHaveCount(0);
 });
 

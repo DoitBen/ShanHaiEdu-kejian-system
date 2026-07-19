@@ -340,7 +340,7 @@ export function ProjectResultsPage() {
             })}
             {visible.length === 0 ? (
               <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 xl:col-span-3">
-                当前筛选下还没有已保存成果。请先在创作中心采用候选并保存到本项目。
+                当前筛选下还没有已保存成果。请先在创作中心选中作品并保存到本项目。
               </p>
             ) : otherVisible.length === 0 ? (
               <p className="rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-elevated)] p-6 text-sm text-[var(--sh-ink-muted)] sm:col-span-2 xl:col-span-3">

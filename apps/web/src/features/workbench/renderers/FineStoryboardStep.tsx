@@ -156,7 +156,7 @@ export function FineStoryboardStep() {
                 type="button"
               >
                 <div className="aspect-video rounded bg-[var(--sh-art-blue)]" />
-                <span className="mt-1 block text-xs font-semibold">候选 {candidate}</span>
+                <span className="mt-1 block text-xs font-semibold">备选片段 {candidate}</span>
               </button>
             ))}
           </div>
@@ -199,7 +199,7 @@ export function FineStoryboardStep() {
                   [shot.id]: (saved?.retryCounts?.[shot.id] ?? 0) + 1,
                 },
               });
-              setMessage(`${shot.id} 已重新加入制作队列，其他镜头保持不变。`);
+              setMessage(`${shot.id} 已开始重新制作，其他镜头保持不变。`);
             }}
             variant="secondary"
           >

@@ -23,7 +23,7 @@ export const projects: ProjectSummary[] = [
     grade: "五年级",
     textbookEdition: "苏教版",
     currentLesson: "第 2 课时 · 面积公式应用",
-    nextAction: "从 3 张候选中选择 PPT 封面",
+    nextAction: "从 3 张备选封面中选择 PPT 封面",
     progressLabel: "封面待选择",
     updatedAt: "昨天 16:40",
   },

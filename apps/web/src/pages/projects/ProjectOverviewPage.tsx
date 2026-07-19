@@ -184,7 +184,7 @@ export function ProjectOverviewPage() {
                 </h2>
                 <p className="mt-2 text-sm text-[var(--sh-ink-muted)]">
                   {budgetResumed
-                    ? "9 张 PPT 图片已重新加入制作队列，其他任务保持原状态。"
+                    ? "9 张 PPT 图片已开始重新制作，其他任务保持原状态。"
                     : "继续制作 9 张 PPT 图片预计需要 4.20 元。确认后仅恢复这一批任务。"}
                 </p>
                 {!budgetResumed ? (

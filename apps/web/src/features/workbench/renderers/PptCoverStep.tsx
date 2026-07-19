@@ -59,7 +59,7 @@ export function PptCoverStep() {
   };
   const selected =
     candidates.find((candidate) => candidate.id === selectedId) ??
-    requiredItem(candidates, 0, "默认封面候选");
+    requiredItem(candidates, 0, "默认备选封面");
   return (
     <WorkbenchPageFrame width="workspace">
       <FocusPageHeader
@@ -114,7 +114,7 @@ export function PptCoverStep() {
           </div>
         </section>
         <aside className="min-w-0">
-          <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">3 张候选</p>
+          <p className="text-sm font-semibold text-[var(--sh-ink-strong)]">3 张备选封面</p>
           <div className="mt-3 flex w-full max-w-full gap-3 overflow-x-auto pb-1 lg:block lg:space-y-3 lg:overflow-visible lg:pb-0">
             {candidates.map((candidate) => (
               <button
@@ -125,7 +125,7 @@ export function PptCoverStep() {
                 key={candidate.id}
                 onClick={() => {
                   selectCover(candidate.id);
-                  setMessage(`已切换到“${candidate.label}”候选`);
+                  setMessage(`已切换到备选封面“${candidate.label}”`);
                 }}
                 type="button"
               >
@@ -147,7 +147,7 @@ export function PptCoverStep() {
           onClick={() => {
             const nextId = (selectedId % candidates.length) + 1;
             selectCover(nextId);
-            setMessage("已生成并切换到新的封面候选");
+            setMessage("已生成并切换到新的备选封面");
           }}
           variant="quiet"
         >
@@ -157,7 +157,7 @@ export function PptCoverStep() {
         <Button
           onClick={() =>
             downloadExampleFile(
-              `认识百分数_封面候选${String(selectedId)}.svg`,
+              `认识百分数_备选封面${String(selectedId)}.svg`,
               `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#6B5344"/><circle cx="1030" cy="170" r="90" fill="#C98A5C"/><text x="110" y="280" fill="#FFF9F2" font-size="76" font-family="sans-serif" font-weight="700">认识百分数</text><text x="110" y="370" fill="#E8DCCE" font-size="34" font-family="sans-serif">${selected.label}</text></svg>`,
               "image/svg+xml;charset=utf-8",
             )

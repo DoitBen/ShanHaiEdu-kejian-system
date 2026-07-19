@@ -27,14 +27,14 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
       createMockTask({
         detail:
           action === "retry-partial"
-            ? "只重新处理失败项，已完成内容保持不变"
-            : "已按当前内容创建新的处理任务",
+            ? "只重新处理未完成内容，其他内容保持不变"
+            : "已按当前内容开始更新作品",
         node_run_id: `${projectId}:${lessonId}:${stepKey}`,
         progress: 0,
         project_id: projectId,
         stage: "等待处理",
         status: "queued",
-        title: action === "retry-partial" ? "失败项局部重试" : "内容更新任务",
+        title: action === "retry-partial" ? "重新处理未完成内容" : "按新内容更新作品",
       });
     }
     const next = new URLSearchParams(searchParams);
@@ -49,7 +49,7 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
           系统正在准备当前作品。可以离开页面，返回后会从最新阶段继续显示。
         </span>
         <Button onClick={() => void navigate("/app/tasks")} size="sm" variant="quiet">
-          查看后台任务
+          查看处理进度
         </Button>
       </div>
     );
@@ -59,10 +59,10 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
       <div className="flex flex-wrap items-center gap-2 border-b border-[var(--sh-warning)]/20 bg-[var(--sh-warning-soft)] px-4 py-2 text-xs">
         <AlertTriangle aria-hidden="true" className="size-5 text-[var(--sh-warning)]" />
         <span className="flex-1 text-[var(--sh-ink-default)]">
-          8 项已完成，1 项需要处理。已完成内容保持不变，可以只重试失败项。
+          8 项已完成，1 项需要处理。已完成内容保持不变，只重新处理未完成内容。
         </span>
         <Button onClick={() => resolveScenario("retry-partial")} size="sm" variant="secondary">
-          只重试失败项
+          重新处理未完成内容
         </Button>
       </div>
     );
@@ -73,7 +73,7 @@ export function ScenarioStateNotice({ scenario }: { scenario: string | null }) {
         <div className="flex flex-wrap items-center gap-2">
           <AlertTriangle aria-hidden="true" className="size-5 text-[var(--sh-warning)]" />
           <span className="flex-1 text-[var(--sh-ink-default)]">
-            上游内容已批准新版本，当前作品可能需要更新。旧版本不会被自动删除。
+            相关内容已经更新，当前作品可能需要同步。原来的作品不会自动删除。
           </span>
           <Button onClick={() => resolveScenario("refresh-stale")} size="sm">
             根据新内容更新

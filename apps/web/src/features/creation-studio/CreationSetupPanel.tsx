@@ -41,7 +41,7 @@ export function CreationSetupPanel({
             0 个作品
           </span>
           <span className="rounded-full bg-[var(--sh-surface-elevated)] px-3 py-1.5 shadow-[var(--sh-shadow-card)]">
-            队列空闲
+            可以开始创作
           </span>
         </div>
       </div>
