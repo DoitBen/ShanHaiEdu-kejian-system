@@ -173,7 +173,10 @@ export function CreationStudioPage({ type }: { type: StudioType }) {
   }[stage];
 
   return (
-    <div className="flex h-[calc(100vh-var(--sh-topbar-height))] flex-col overflow-hidden bg-[var(--sh-surface-canvas)]">
+    <div
+      className="sh-creation-studio flex h-[calc(100dvh-var(--sh-topbar-height))] flex-col overflow-hidden bg-[var(--sh-surface-canvas)]"
+      data-testid="creation-studio"
+    >
       <header className="flex min-h-12 shrink-0 flex-wrap items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)]/88 px-4 shadow-[var(--sh-shadow-card)] backdrop-blur-sm md:px-6">
         <Link
           aria-label="返回创作中心"

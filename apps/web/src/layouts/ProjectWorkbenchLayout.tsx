@@ -37,8 +37,11 @@ export function ProjectWorkbenchLayout() {
   useProjectEvents(projectId);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[var(--sh-topbar-height)] z-30 flex flex-col bg-[var(--sh-surface-canvas)]">
-      <header className="flex min-h-[52px] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 md:px-5">
+    <div
+      className="relative flex min-h-[calc(100dvh-var(--sh-topbar-height))] flex-col bg-[var(--sh-surface-canvas)]"
+      data-testid="project-workbench"
+    >
+      <header className="sticky top-[var(--sh-topbar-height)] z-30 flex min-h-[52px] items-center gap-3 border-b border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)]/96 px-3 shadow-[var(--sh-shadow-card)] backdrop-blur-sm md:px-5">
         <Link
           aria-label="返回项目"
           className="inline-grid size-10 shrink-0 place-items-center rounded-[var(--sh-radius-sm)] text-[var(--sh-ink-muted)] hover:bg-[var(--sh-surface-soft)] hover:text-[var(--sh-ink-strong)]"
@@ -88,10 +91,10 @@ export function ProjectWorkbenchLayout() {
         </IconButton>
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex flex-1 items-start">
         <aside
           className={cn(
-            "hidden shrink-0 overflow-y-auto border-r border-[var(--sh-line-default)] bg-[var(--sh-brand-50)] transition-[width] duration-[var(--sh-duration-normal)] md:block",
+            "hidden shrink-0 border-r border-[var(--sh-line-default)] bg-[var(--sh-brand-50)] transition-[width] duration-[var(--sh-duration-normal)] md:sticky md:top-[calc(var(--sh-topbar-height)+52px)] md:block md:max-h-[calc(100dvh-var(--sh-topbar-height)-52px)] md:overflow-y-auto",
             sidebarCollapsed ? "w-16" : "w-[var(--sh-project-sidebar-width)]",
           )}
         >
@@ -107,7 +110,7 @@ export function ProjectWorkbenchLayout() {
           <ProjectStepNavigation base={base} collapsed={sidebarCollapsed} />
         </aside>
 
-        <section className="min-w-0 flex-1 overflow-y-auto">
+        <section className="min-w-0 flex-1" data-testid="workbench-content">
           <Outlet />
         </section>
       </div>

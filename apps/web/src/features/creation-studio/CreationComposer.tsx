@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, LoaderCircle, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronUp, LoaderCircle, Plus, Settings2, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { CreationParameterBar } from "@/features/creation-studio/CreationParameterBar";
 import type {
@@ -63,6 +63,10 @@ export function CreationComposer({
     : hasUnappliedChanges
       ? "有修改，重新创作后生效"
       : "本地草稿已保存";
+  const toggleMobileDetails = () => {
+    if (advancedOpen) onAdvancedOpenChange(false);
+    setMobileDetailsOpen((value) => !value);
+  };
 
   return (
     <section
@@ -91,7 +95,7 @@ export function CreationComposer({
         className="mx-auto max-w-[1040px] rounded-[22px] border border-[var(--sh-line-default)] bg-[var(--sh-surface-elevated)]/96 p-3 shadow-[var(--sh-shadow-modal)] backdrop-blur-xl"
         data-testid="creation-composer-panel"
       >
-        <div className="flex items-center justify-between gap-3 px-1 text-xs">
+        <div className="sh-creation-status-line flex items-center justify-between gap-3 px-1 text-xs">
           <p className="truncate font-medium text-[var(--sh-brand-700)]">
             {stage === "draft" ? `先从这一步开始 · ${config.entryTitle}` : "继续调整这件作品"}
           </p>
@@ -111,7 +115,7 @@ export function CreationComposer({
             <span className="sr-only">{inputLabel}</span>
             <textarea
               aria-label={inputLabel}
-              className="min-h-24 max-h-32 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 py-2.5 text-sm leading-5 text-[var(--sh-ink-default)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--sh-ink-faint)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)] disabled:cursor-wait disabled:opacity-65 sm:min-h-20"
+              className="sh-creation-prompt min-h-24 max-h-32 w-full resize-y rounded-[var(--sh-radius-sm)] border border-[var(--sh-line-default)] bg-[var(--sh-surface-canvas)] px-3 py-2.5 text-sm leading-5 text-[var(--sh-ink-default)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--sh-ink-faint)] hover:border-[var(--sh-line-strong)] focus:border-[var(--sh-brand-500)] focus:shadow-[var(--sh-shadow-focus)] disabled:cursor-wait disabled:opacity-65 sm:min-h-20"
               disabled={running}
               onChange={(event) => onDescriptionChange(event.target.value)}
               placeholder="说说你希望画面呈现什么，也可以补充想调整的地方……"
@@ -134,12 +138,20 @@ export function CreationComposer({
             <span className="sm:hidden">{labels.compact}</span>
             <span className="hidden sm:inline">{labels.full}</span>
           </Button>
+          <IconButton
+            aria-expanded={mobileDetailsOpen}
+            className="sh-creation-short-settings hidden self-end"
+            label={mobileDetailsOpen ? "收起创作参数" : "调整创作参数"}
+            onClick={toggleMobileDetails}
+          >
+            <Settings2 aria-hidden="true" />
+          </IconButton>
         </div>
 
         <button
           aria-expanded={mobileDetailsOpen}
-          className="mt-2 flex min-h-9 w-full items-center justify-between rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-3 text-xs font-semibold text-[var(--sh-brand-700)] sm:hidden"
-          onClick={() => setMobileDetailsOpen((value) => !value)}
+          className="sh-creation-mobile-toggle mt-2 flex min-h-9 w-full items-center justify-between rounded-[var(--sh-radius-sm)] bg-[var(--sh-surface-soft)] px-3 text-xs font-semibold text-[var(--sh-brand-700)] sm:hidden"
+          onClick={toggleMobileDetails}
           type="button"
         >
           {mobileDetailsOpen ? "收起创作参数" : "调整模型、比例和画面细节"}
@@ -150,7 +162,7 @@ export function CreationComposer({
           )}
         </button>
         <div
-          className={`${mobileDetailsOpen ? "flex" : "hidden"} mt-2 min-w-0 flex-col gap-1.5 sm:flex sm:flex-row sm:items-center sm:gap-2`}
+          className={`sh-creation-details ${mobileDetailsOpen ? "flex" : "hidden"} mt-2 min-w-0 flex-col gap-1.5 sm:flex sm:flex-row sm:items-center sm:gap-2`}
         >
           <div aria-label="课堂创作建议" className="flex shrink-0 gap-2 overflow-x-auto">
             {teacherPromptSuggestions[type].slice(0, 1).map((suggestion) => (
@@ -176,7 +188,10 @@ export function CreationComposer({
             <CreationParameterBar
               advancedOpen={advancedOpen}
               disabled={running}
-              onAdvancedOpenChange={onAdvancedOpenChange}
+              onAdvancedOpenChange={(open) => {
+                if (open) setMobileDetailsOpen(false);
+                onAdvancedOpenChange(open);
+              }}
               onPromptReview={onPromptReview}
               onSettingsChange={onSettingsChange}
               settings={settings}

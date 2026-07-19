@@ -4,7 +4,6 @@ import { cn } from "@/shared/lib/cn";
 type WorkbenchPageFrameProps = {
   children: ReactNode;
   className?: string;
-  fitViewport?: boolean;
   width?: "document" | "narrow" | "standard" | "workspace" | "wide";
 };
 
@@ -19,7 +18,6 @@ const widthClasses = {
 export function WorkbenchPageFrame({
   children,
   className,
-  fitViewport = false,
   width = "standard",
 }: WorkbenchPageFrameProps) {
   return (
@@ -27,7 +25,6 @@ export function WorkbenchPageFrame({
       className={cn(
         "mx-auto min-h-full w-full px-3 py-3 md:px-5 md:py-4",
         widthClasses[width],
-        fitViewport && "lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden",
         className,
       )}
     >

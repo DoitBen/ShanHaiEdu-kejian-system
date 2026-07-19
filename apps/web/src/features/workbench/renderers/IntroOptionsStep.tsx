@@ -181,7 +181,7 @@ export function IntroOptionsStep() {
             </Tabs.List>
           </Tabs.Root>
           <div
-            className="sticky top-0 z-10 mb-2 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-2.5 shadow-[var(--sh-shadow-card)] xl:hidden"
+            className="sticky top-[calc(var(--sh-topbar-height)+52px)] z-10 mb-2 rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-2.5 shadow-[var(--sh-shadow-card)] xl:hidden"
             data-testid="intro-selected-summary"
           >
             <div className="flex items-start justify-between gap-3">
@@ -258,7 +258,10 @@ export function IntroOptionsStep() {
             })}
           </div>
         </section>
-        <aside className="hidden h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-3 xl:block xl:max-h-[calc(100dvh-190px)] xl:overflow-y-auto">
+        <aside
+          className="hidden h-fit rounded-[var(--sh-radius-md)] border border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] p-3 shadow-[var(--sh-shadow-card)] xl:sticky xl:top-[calc(var(--sh-topbar-height)+64px)] xl:block xl:max-h-[calc(100dvh-var(--sh-topbar-height)-112px)] xl:overflow-y-auto"
+          data-testid="intro-details-panel"
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-[var(--sh-brand-600)]">

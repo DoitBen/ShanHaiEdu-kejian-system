@@ -199,10 +199,24 @@ test("390 课时工作台无横向溢出且用户文案纯净", async ({ page },
   await loginAsTeacher(page);
   await page.goto(`/app/projects/${projectId}/lessons/${lessonId}/work/lesson-plan`);
   await captureVisiblePage(page, testInfo, "lesson-plan-390", "百分数的意义", "教学内容");
-  const workbenchScroller = page.locator("section.min-w-0.flex-1.overflow-y-auto").first();
-  await workbenchScroller.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  const heading = page
+    .locator('[data-slot="page-header"]')
+    .getByRole("heading", { exact: true, name: "百分数的意义与读写" });
+  const headingBox = await heading.boundingBox();
+  expect(headingBox).not.toBeNull();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.mouse.move((headingBox?.x ?? 0) + 8, (headingBox?.y ?? 0) + 12);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.mouse.wheel(0, 4_000);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2,
+      ),
+    )
+    .toBe(true);
+  await expect(page.getByRole("heading", { name: "教学反思" })).toBeInViewport();
   await expect(page.locator("body")).not.toContainText(internalCopy);
   await auditScrollableContent(page);
   await auditAccessibility(page);

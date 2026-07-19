@@ -39,7 +39,7 @@ export function CreationResultsPanel({
   const visualWidth =
     type === "image"
       ? "w-[clamp(168px,22vw,220px)]"
-      : "w-full max-w-[min(600px,max(240px,calc((100dvh-430px)*1.7778)))]";
+      : "w-full max-w-[min(600px,max(240px,calc((100dvh-520px)*1.7778)))]";
   const workspaceWidth = type === "image" ? "max-w-[720px]" : "max-w-[1040px]";
   const candidates = Array.from({ length: candidateCount }, (_, index) => index);
   const downloadLabel =

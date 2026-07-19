@@ -100,7 +100,7 @@ export function CreationBatchPage() {
     });
   };
   return (
-    <div className="flex min-h-[calc(100vh-var(--sh-topbar-height))] flex-col bg-[var(--sh-surface-canvas)]">
+    <div className="flex min-h-[calc(100dvh-var(--sh-topbar-height))] flex-col bg-[var(--sh-surface-canvas)]">
       <header className="flex min-h-14 items-center gap-3 border-b border-[var(--sh-line-subtle)] bg-[var(--sh-surface-elevated)] px-4">
         <Link
           aria-label="返回创作中心"

@@ -137,7 +137,7 @@ export function PptPagesStep() {
     regenerationTimers.current.add(timer);
   };
   return (
-    <WorkbenchPageFrame fitViewport width="wide">
+    <WorkbenchPageFrame width="wide">
       <FocusPageHeader
         action={
           approved ? (
@@ -185,7 +185,7 @@ export function PptPagesStep() {
         status={<StatusBadge status={approved ? "approved" : "review_required"} />}
         title="认识百分数 · 7 页"
       />
-      <div className="mt-3 grid gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[116px_minmax(0,1fr)] lg:overflow-hidden">
+      <div className="mt-3 grid gap-3 lg:h-[max(420px,min(680px,calc(100dvh-255px)))] lg:min-h-0 lg:grid-cols-[116px_minmax(0,1fr)] lg:overflow-hidden">
         <aside className="hidden space-y-1.5 overflow-y-auto lg:block">
           {pageLabels.map((label, index) => (
             <button
