@@ -51,6 +51,19 @@
 - 协议：REST `/api/v2`、SSE、OpenAPI 3.1、JSON Schema。
 - 模型：文本、图片、视频和TTS全部经过服务端模型网关。
 
+## 本地运行前端基线
+
+`apps/web` 当前提供阶段0的Mock-first可运行前端，用于产品评审、交互验证和后端联调准备，不代表真实生产闭环已经完成。
+
+```powershell
+cd apps\web
+npm ci
+npm run generate:api
+npm run dev
+```
+
+浏览器访问 `http://localhost:5173/app`。开发环境默认使用确定性Mock数据；演示账号、环境变量、测试命令和真实API边界见 [apps/web/README.md](apps/web/README.md)。真实认证、上传、业务API和模型调用完成前，不得把本地演示或静态构建部署为生产系统。
+
 ## 目标代码结构
 
 ```text

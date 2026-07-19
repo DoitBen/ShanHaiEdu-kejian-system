@@ -5,7 +5,11 @@
 规范路径：`apps/web/docs/DEPLOYMENT.md`
 替换规则：部署方式变化时在本文件原位更新
 
-## 生产构建
+## 当前交付边界
+
+当前前端是阶段0的Mock-first工程基线。`npm run build`用于验证类型、打包和开发内容边界；由于真实认证和完整业务API尚未接入，且源码仍包含Mock Runtime代码，该产物不得作为生产发布批准。
+
+## 构建验证
 
 ```powershell
 cd apps\web
@@ -17,9 +21,18 @@ npm run typecheck
 npm test
 npm run build:storybook
 npm run build
+npx playwright test --project=chromium --workers=2
 ```
 
-生产产物位于 `apps/web/dist`。部署前设置：
+构建产物位于 `apps/web/dist`。进入生产部署前必须同时满足：
+
+1. 真实认证bootstrap、Cookie、CSRF和权限合同完成并通过安全测试；
+2. 项目、上传、任务、SSE、成果和保存冲突完成真实API联调；
+3. 生产入口不再依赖Mock Runtime、演示数据或浏览器本地业务状态；
+4. 真实环境的前端CI、合同测试和关键浏览器流程通过；
+5. 有可访问预览、发布标识、监控和可验证回滚产物。
+
+满足前置条件后设置：
 
 ```text
 VITE_API_MODE=real
@@ -27,7 +40,7 @@ VITE_API_BASE_URL=/api/v2
 VITE_RELEASE_VERSION=<发布标识>
 ```
 
-不要把 `.env.local`、真实教材、签名下载地址、服务密钥或 Mock 数据复制到产物目录。
+不要把 `.env.local`、真实教材、签名下载地址、服务密钥、Mock数据或演示凭据复制到产物目录。
 
 ## Web 服务器要求
 

@@ -7,6 +7,8 @@
 
 这是山海教育课件系统的 React 教师端与管理端。实现严格遵循仓库 `docs/frontend/`、`docs/workflows/` 和 `contracts/` 的现行设计，只包含前端源码、Mock、Storybook 和测试。
 
+当前交付定位为阶段0的Mock-first前端基线：可运行、可测试、可评审，用于准备真实API联调；真实认证和完整业务API尚未接入，因此不是生产发布版本。
+
 ## 技术栈
 
 - React 19、TypeScript 严格模式、Vite、React Router；
@@ -20,7 +22,7 @@
 
 ```powershell
 cd apps\web
-npm install
+npm ci
 npm run generate:api
 npm run dev
 ```
@@ -73,11 +75,13 @@ npm run test:e2e
 ## Mock 与真实 API
 
 - Mock Service Worker 只在开发模式且 `VITE_API_MODE=mock` 时动态加载；
-- 生产构建不会启动或引用 Mock Worker；
+- 静态构建不会启动或引用Mock Worker，也不包含开发演示凭据，但当前源码仍包含Mock Runtime代码；
 - 上传教材目前只保存文件名、大小和类型等元数据，不读取或解析教材正文；
 - 核心 Mock 端点和本地运行时覆盖项目、教材元数据、工作台、三类九套、提示词、创作包、生成任务、成果版本、保存冲突和模拟事件更新；
 - API 客户端已支持 Cookie、`Idempotency-Key`、`If-Match` 和统一错误包，但真实认证、上传和完整业务联调仍依赖后端，不得把当前 Mock 闭环描述为真实生产闭环；
 - SSE 只触发 TanStack Query 刷新，不直接拼装业务对象。
+
+`npm run build`当前只证明类型、打包和开发内容边界通过，不代表产物已满足生产部署条件。生产发布前必须完成真实认证与API联调，并通过独立检查确认Mock Runtime和演示数据不进入发布产物。
 
 ## 目录结构
 

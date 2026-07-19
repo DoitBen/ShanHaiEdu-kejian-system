@@ -6,6 +6,10 @@
 
 实施责任：独立前端承接方负责`apps/web`、Figma、Storybook、MSW、前端测试和真实API联调；Codex负责Issue #2中的后端平台与共享合同，不代做生产界面。前端任务以GitHub Issue #4为入口。
 
+## 当前实施状态
+
+本目录描述生产级目标，不等于当前完成度。截至2026-07-19，`apps/web`已形成阶段0的Mock-first可运行基线，具备源码、Mock模式、Storybook、自动化测试和构建验证；真实认证、真实API联调、Figma源文件和生产发布验收尚未完成。当前状态以仓库根目录`CURRENT_STATUS.md`为准。
+
 ## 1. 产品形态
 
 教师端是创作台，不是臃肿的流程控制台。工作流、任务、版本和模型运行存在于系统内部，界面首先突出当前作品、当前任务和唯一主操作。
@@ -47,6 +51,8 @@
 13. `../../contracts/`
 
 设计令牌在 `design-tokens/`，逐页、逐组件和最终交付验收表在 `checklists/`。前端包元数据见 `manifest.json`。
+
+当前对外交付 ZIP 只包含现行产品、工作流、工程规范与共享合同，不替代 `apps/web` 源码。修改本目录或包内依赖文档后，在仓库根目录运行 `py -3 scripts\build_frontend_package.py`；Linux或macOS使用 `python3 scripts/build_frontend_package.py`。该命令统一更新校验和与 `deliverables/shanhaiedu-frontend-package.zip`，仓库检查会验证该包可由当前源文件确定性重建。
 
 ## 4. 完成定义
 

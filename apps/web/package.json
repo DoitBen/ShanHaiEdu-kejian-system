@@ -12,7 +12,7 @@
     "format:write": "prettier --write .",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -b --pretty false",
-    "generate:api": "openapi-typescript ../../contracts/api-surface.openapi.yaml -o src/generated/api-schema.ts",
+    "generate:api": "openapi-typescript ../../contracts/api-surface.openapi.yaml -o src/generated/api-schema.ts && prettier --write src/generated/api-schema.ts",
     "test": "vitest run --maxWorkers=2",
     "test:watch": "vitest --maxWorkers=2",
     "storybook": "storybook dev -p 6006",
